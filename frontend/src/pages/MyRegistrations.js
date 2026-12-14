@@ -1,5 +1,97 @@
 // Chủ sở hữu: TV3 — xem docs/phan-cong-nghiep-vu.md
-// TODO(TV3): GET /registrations/mine?tab=; sửa thông tin, huỷ (BR-34, BR-35)
+// "Sự kiện đã đăng ký": tab Sắp tới / Đã qua theo giờ kết thúc (BR-28); sửa thông tin (BR-34), huỷ (BR-35).
+import { useEffect, useState } from 'react';
+import { Alert, Button, Nav, Spinner, Table } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
+import { errMsg } from '../api';
+import { cancelRegistration, mockNow, myRegistrations } from '../mocks/api';
+import { formatShort, formatTime, weekday } from '../dateUtils';
+import { CategoryLabel, StatusTag } from '../components/EventBits';
+import ConfirmModal from '../components/ConfirmModal';
+import PageHeader from '../components/PageHeader';
+
+const phoneView = (p) => p.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3');
+
 export default function MyRegistrations() {
-  return <h3>Sự kiện tôi đã đăng ký</h3>;
+  const [tab, setTab] = useState('upcoming');
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState('');
+  const [tick, setTick] = useState(0);
+  const [cancel, setCancel] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    // TODO(TV3): api.get('/registrations/mine', { params: { tab } }); mock lấy cả hai tab một lần để đếm số trên tab
+    myRegistrations().then((list) => alive && setRows(list), (err) => alive && setError(errMsg(err)));
+    return () => { alive = false; };
+  }, [tick]);
+
+  const now = mockNow(); // TODO(TV3): new Date()
+  const upcoming = (rows || []).filter((x) => new Date(x.event.endTime) > now);
+  const past = (rows || []).filter((x) => new Date(x.event.endTime) <= now);
+  const shown = tab === 'upcoming' ? upcoming : past;
+
+  return (
+    <>
+      <PageHeader title="Sự kiện đã đăng ký" sub="Sửa thông tin được đến khi đóng đăng ký; huỷ được trước giờ bắt đầu.">
+        <Button as={Link} to="/open" variant="outline-dark">Tìm sự kiện đang mở</Button>
+      </PageHeader>
+      <Nav variant="underline" activeKey={tab} onSelect={(k) => setTab(k)} className="mb-3">
+        <Nav.Item><Nav.Link eventKey="upcoming">Sắp tới <span className="mono text-ink-2">({upcoming.length})</span></Nav.Link></Nav.Item>
+        <Nav.Item><Nav.Link eventKey="past">Đã qua <span className="mono text-ink-2">({past.length})</span></Nav.Link></Nav.Item>
+      </Nav>
+      {error && <Alert variant="danger">{error}</Alert>}
+      {!rows && !error && <div className="py-5 text-center"><Spinner animation="border" role="status"><span className="visually-hidden">Đang tải…</span></Spinner></div>}
+      {rows && !shown.length && (
+        <p className="text-ink-2 text-center py-5">{tab === 'upcoming' ? <>Bạn chưa đăng ký sự kiện nào sắp tới. <Link to="/open">Xem sự kiện đang mở</Link>.</> : 'Chưa có sự kiện nào đã qua.'}</p>
+      )}
+      {!!shown.length && (
+        <div className="sheet" style={{ overflowX: 'auto' }}>
+          <Table style={{ minWidth: 900 }}>
+            <thead><tr><th style={{ width: '27%' }}>Sự kiện</th><th style={{ width: '15%' }}>Thời gian</th><th style={{ width: '20%' }}>Địa điểm</th><th style={{ width: '22%' }}>Thông tin đăng ký</th><th style={{ width: '16%' }}>Thao tác</th></tr></thead>
+            <tbody>
+              {shown.map(({ registration: r, event: e }) => {
+                const closed = now >= new Date(e.regCloseAt), started = now >= new Date(e.startTime);
+                return (
+                  <tr key={r._id}>
+                    <td><div className="d-flex flex-column gap-1">
+                      <Link to={`/events/${e._id}`} className="fw-semibold text-decoration-none">{e.title}</Link>
+                      <CategoryLabel name={e.category} /><StatusTag status={e.status} />
+                    </div></td>
+                    <td>{weekday(e.startTime)}<br /><span className="mono">{formatShort(e.startTime)}</span><br /><span className="mono text-ink-2">đến {formatTime(e.endTime)}</span></td>
+                    <td>{e.mode !== 'online' ? e.location : (
+                      <div className="d-flex flex-column gap-1">
+                        <span>Online · {e.online?.platform}</span>
+                        {e.online?.link ? (
+                          <><a href={e.online.link} target="_blank" rel="noreferrer">{e.online.link.replace(/^https?:\/\//, '')}</a>
+                            <span className="mono" style={{ fontSize: 13 }}>ID {e.online.meetingId} · MK {e.online.password}</span></>
+                        ) : <span className="text-ink-2" style={{ fontSize: 13 }}>Link và mật khẩu hiện lúc <span className="mono">{formatShort(e.startTime)}</span></span>}
+                      </div>
+                    )}</td>
+                    <td><div className="d-flex flex-column gap-1" style={{ fontSize: 13 }}>
+                      <span>SĐT <span className="mono">{phoneView(r.phone)}</span></span>
+                      <span>Ghi chú: {r.note || 'không có'}</span>
+                      <span className="text-ink-2">Đăng ký lúc <span className="mono">{formatShort(r.createdAt)}</span></span>
+                      <span className="text-ink-2">{closed ? 'Đã đóng đăng ký' : <>Sửa được đến <span className="mono">{formatShort(e.regCloseAt)}</span></>}</span>
+                    </div></td>
+                    <td><div className="d-flex flex-column gap-2">
+                      {closed
+                        ? <Button size="sm" variant="outline-dark" disabled title="Đăng ký đã đóng, không sửa được thông tin">Sửa thông tin</Button>
+                        : <Button size="sm" as={Link} to={`/events/${e._id}/register`} variant="outline-dark">Sửa thông tin</Button>}
+                      <Button size="sm" variant="outline-danger" disabled={started} onClick={() => setCancel(e)}>Huỷ đăng ký</Button>
+                    </div></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </Table>
+        </div>
+      )}
+      <ConfirmModal
+        show={!!cancel} onHide={() => setCancel(null)} title="Huỷ đăng ký?" confirmLabel="Huỷ đăng ký"
+        body={cancel ? `Bạn sẽ mất chỗ trong “${cancel.title}”. Nếu còn hạn và còn chỗ, bạn có thể đăng ký lại.` : ''}
+        onConfirm={async () => { await cancelRegistration(cancel._id); setTick((t) => t + 1); }} // TODO(TV3): api.delete(`/events/${id}/register`)
+      />
+    </>
+  );
 }
