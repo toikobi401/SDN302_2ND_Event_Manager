@@ -9,7 +9,7 @@ Cập nhật 14/12/2026. Nhóm 3 thành viên; mỗi người làm **trọn mộ
 | | Mảng | Mã BR phụ trách | Trang |
 |---|---|---|---|
 | **TV1** | Tài khoản, quyền truy cập & trang công khai | BR-01…09, BR-30, BR-41…45 | Đăng nhập, Đăng ký tài khoản, Hồ sơ, Quản lý tài khoản, Đang mở đăng ký, Chi tiết sự kiện |
-| **TV2** | Sự kiện & thời gian | BR-10…29 | Tạo / Sửa sự kiện, Quản lý sự kiện (admin) |
+| **TV2** | Sự kiện & thời gian | BR-10…29, BR-49 | Tạo / Sửa sự kiện, Quản lý sự kiện (admin) |
 | **TV3** | Đăng ký tham gia & lịch | BR-31…40 | Sự kiện (lịch chung), Lịch của tôi, Đăng ký tham gia, Sự kiện tôi đã đăng ký, Người tham gia |
 
 BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc của **cả ba**.
@@ -41,7 +41,8 @@ BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc c�
   _id, title, description, category,              // category: 1 trong 6 danh mục (BR-17)
   startTime, endTime, regOpenAt, regCloseAt,      // ISO string (UTC)
   mode: 'offline' | 'online', location,           // location khi offline
-  online: { platform, link, meetingId, password, guide },  // ẩn link/ID/mật khẩu/hướng dẫn nếu người xem không có quyền (BR-16): chỉ còn { platform }
+  online: { platform, link, meetingId, password, guide },  // lọc theo người xem và thời điểm (BR-16, BR-49): người khác chỉ có { platform };
+                                                           // đã đăng ký: có guide, có link/meetingId/password khi đang diễn ra; người tạo / admin: đủ
   capacity, registeredCount, coverUrl,            // coverUrl: null nếu không có ảnh
   createdBy: { _id, name },
   status: 'ended' | 'ongoing' | 'not_open' | 'closed' | 'full' | 'open',  // BR-27, backend tính
@@ -56,7 +57,7 @@ BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc c�
 | `middleware/auth.js`: `auth`, `optionalAuth` (có token thì gắn `req.user`, không có thì cho qua), `requireAdmin`, `signToken` | TV1 | cả nhóm |
 | `constants/categories.js`: danh sách 6 danh mục + màu | TV2 | TV1 (API danh mục), TV2 |
 | `models/Event.js` (bản mới) và `utils/eventStatus.js`: `getEventStatus(event, registeredCount, now)` | TV2 | TV1, TV3 |
-| `utils/eventJson.js`: `toEventJSON(event, { registeredCount, isRegistered, canSeeOnline })` | TV2 | TV1, TV3 |
+| `utils/eventJson.js`: `toEventJSON(event, { registeredCount, isRegistered, viewer, now })`, tự lọc thông tin online theo BR-16 / BR-49 | TV2 | TV1, TV3 |
 | `models/Registration.js` và `utils/registrationStats.js`: `registrationStats(eventIds, userId)` → `{ counts: Map, mine: Set }` | TV3 | TV1, TV2 |
 | `tests/helpers.js`: `setup`, `api`, `createUser` | TV1 | cả nhóm |
 
@@ -92,7 +93,7 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
 | DELETE | /api/users/:id | admin | BR-43, BR-44 |
 | GET | /api/public/categories | công khai | đọc từ `constants/categories.js` của TV2 |
 | GET | /api/public/events/open | công khai (`optionalAuth`) | `?q=&category=&mode=`; chỉ trả sự kiện `status = 'open'`, xếp theo `regCloseAt` tăng dần (BR-39) |
-| GET | /api/public/events/:id | công khai (`optionalAuth`) | chi tiết; `canSeeOnline` = đã đăng ký / người tạo / admin (BR-16) |
+| GET | /api/public/events/:id | công khai (`optionalAuth`) | chi tiết; thông tin online lọc bằng `toEventJSON` (BR-16, BR-49) |
 
 **Trang**
 - **Đăng nhập / Đăng ký tài khoản:** sau khi đăng nhập, quay về trang trước đó (BR-02).
@@ -111,14 +112,14 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
 **Nghiệm thu**
 - [ ] Test: đăng ký có gửi `role` vẫn ra `user`; email trùng khác hoa thường → 409; token của user vừa bị khoá → 403; đổi mật khẩu sai mật khẩu hiện tại → 400.
 - [ ] Test: xoá tài khoản khoá 29 ngày → 400; khoá 30 ngày → xoá đúng phạm vi ở BR-44.
-- [ ] Test: khách gọi `/public/events/:id` của sự kiện online không thấy `link`/`password`; người đã đăng ký thì thấy.
+- [ ] Test: khách gọi `/public/events/:id` của sự kiện online không thấy `link`/`password`. Người đã đăng ký: trước giờ bắt đầu chỉ thấy `guide`; đang diễn ra thì thấy `link`/`meetingId`/`password`; đã kết thúc thì không thấy (BR-49).
 - [ ] Bằng tay: khách mở trang Chi tiết → bấm Đăng ký → đăng nhập → quay lại đúng sự kiện.
 
 ---
 
 ## TV2 — Sự kiện & thời gian
 
-**Quy tắc phụ trách:** BR-10…29.
+**Quy tắc phụ trách:** BR-10…29, BR-49 (lọc thông tin online trong `toEventJSON`).
 - Các trường dữ liệu, giới hạn 3 sự kiện, quyền sửa/xoá.
 - Số chỗ không được nhỏ hơn số người đã đăng ký (BR-14).
 - Xoá sự kiện thì xoá luôn các lượt đăng ký của nó.
@@ -162,7 +163,7 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
   - Sửa sự kiện đã bắt đầu → 400.
   - Sửa Mở ĐK khi đã mở → 400.
 - [ ] Test: tạo sự kiện thứ 4 → 400; giảm số chỗ dưới số đã đăng ký → 400; người khác sửa → 403.
-- [ ] Test: response không lộ `online.link` cho người không có quyền.
+- [ ] Test `toEventJSON`: không lộ `online.link`/`password`/`meetingId` cho người không có quyền, và cho người đã đăng ký khi sự kiện chưa bắt đầu hoặc đã kết thúc (BR-49).
 - [ ] Bằng tay: `datetime-local` không lệch múi giờ khi sửa; upload ảnh > 2 MB bị từ chối.
 - [ ] `db/events.json` có đủ các trường mới. Có ít nhất một sự kiện cho mỗi trạng thái: chưa mở, đang mở, hết chỗ, đã đóng, đã kết thúc.
 

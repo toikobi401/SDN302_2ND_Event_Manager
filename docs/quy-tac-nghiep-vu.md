@@ -74,7 +74,7 @@ Cập nhật: 14/12/2026 · Nguồn sự thật về nghiệp vụ của dự á
   - Sửa bằng `doc.set()` + `save()` để validator chạy.
 - **BR-14 — Số chỗ tối đa** không được nhỏ hơn số người đã đăng ký. **[đề xuất]**
 - **BR-15 — Xoá sự kiện** thì xoá luôn mọi lượt đăng ký của nó. **[chốt]**
-- **BR-16 — Thông tin họp online** (link, Meeting ID, mật khẩu, hướng dẫn) chỉ trả về cho người **đã đăng ký**, **người tạo** và **admin**. Người khác chỉ biết sự kiện là online và dùng nền tảng nào. **[chốt]**
+- **BR-16 — Thông tin họp online** (link, Meeting ID, mật khẩu, hướng dẫn) chỉ dành cho người **đã đăng ký**, **người tạo** và **admin**. Người khác chỉ biết sự kiện là online và dùng nền tảng nào. Người đã đăng ký thấy phần nào, vào lúc nào: theo **BR-49**. **[chốt]**
 - **BR-17 — Danh mục cố định**, khai báo một lần và dùng chung cho backend (validate enum) và frontend. **[chốt: cố định; tên & màu: đề xuất]**
 
 | Danh mục | Màu |
@@ -87,6 +87,13 @@ Cập nhật: 14/12/2026 · Nguồn sự thật về nghiệp vụ của dự á
 | Khác | `#6B7280` |
 
 - **BR-18 — Id không hợp lệ.** Id sai định dạng hoặc không tồn tại → 404 `Không tìm thấy`. **[đề xuất]**
+- **BR-49 — Thời điểm hiện thông tin vào phòng họp** (sự kiện online). **[chốt]**
+  - **Link cuộc họp, mật khẩu và Meeting ID** chỉ hiện cho người **đã đăng ký** khi sự kiện **đang diễn ra**: Bắt đầu ≤ now < Kết thúc.
+    - Trước giờ bắt đầu: hiện "Link và mật khẩu hiện lúc 18:00, 22/12/2026".
+    - Sau khi kết thúc: ẩn đi, hiện "Sự kiện đã kết thúc".
+  - **Hướng dẫn tham gia** hiện ngay sau khi đăng ký, để người tham gia chuẩn bị trước.
+  - Backend **không trả** link, mật khẩu, Meeting ID ngoài khoảng thời gian trên. Không chỉ ẩn ở frontend.
+  - **Người tạo và admin** luôn thấy đủ thông tin, vì họ là người nhập. **[đề xuất]**
 
 ## D. Thời gian & cửa sổ đăng ký
 
@@ -231,16 +238,14 @@ Các thay đổi so với bản trước khi thêm cửa sổ đăng ký:
 | "Đã diễn ra" khi now ≥ Bắt đầu | Tách thành **Đang diễn ra** và **Đã kết thúc**; thêm **Chưa mở đăng ký** (BR-27) |
 | Tab Sắp tới / Đã qua chưa định nghĩa | Tính theo giờ Kết thúc (BR-28) |
 | Sửa thông tin đăng ký "đến hạn đăng ký" | Đến khi đăng ký đóng, kể cả đóng sớm; mở lại thì sửa lại được (BR-34) |
+| Người đã đăng ký thấy link/mật khẩu họp ngay sau khi đăng ký | Chỉ thấy trong lúc sự kiện đang diễn ra; hướng dẫn thấy ngay (BR-49) |
 | Huỷ đăng ký trước giờ bắt đầu | Giữ nguyên; thêm việc trả lại chỗ (BR-35) |
 
 ## J. Tài liệu & code còn lệch
 
 Những tài liệu và code dưới đây viết trước các quyết định ở file này và chưa được cập nhật. Khi gặp mâu thuẫn, làm theo file này.
 
-- **Thiết kế UI trên canvas:**
-  - Chưa có trường Mở ĐK / Đóng ĐK. Form tạo/sửa vẫn có một ô "Hạn đăng ký" không bắt buộc.
-  - Chưa có nút "Đóng đăng ký".
-  - Chưa có các trạng thái *Chưa mở đăng ký*, *Đang diễn ra*, *Đã kết thúc* (vẫn dùng "Đã diễn ra").
+- **Thiết kế UI trên canvas:** đã theo nhóm D và BR-49 (cập nhật 14/12/2026). Chỉ vẽ một phần trạng thái; ví dụ trang Sửa chỉ minh hoạ trường hợp đăng ký đã đóng.
 - [docs/superpowers/specs/2026-12-14-event-manager-design.md](superpowers/specs/2026-12-14-event-manager-design.md)
   - Còn mảng `Event.participants`.
   - Ghi "không làm lịch dạng lưới tháng".
