@@ -53,7 +53,7 @@ Cách nhập dữ liệu mẫu và danh sách tài khoản demo: xem [README.md]
 ## Làm việc nhóm & Git
 
 - **Mỗi file có một chủ sở hữu**, ghi ở comment đầu file và trong `docs/phan-cong-nghiep-vu.md`. Chỉ sửa file thuộc phần việc đang làm; cần sửa file người khác hoặc file dùng chung (`app.js`, `routes/*`, `App.js`, `api.js`, model) thì nói rõ trong PR.
-- **Nhánh:** mỗi người một nhánh (`tv1/...`, `tv2/...`, `tv3/...`), merge vào `main` qua pull request. `main` phải luôn chạy được.
+- **Nhánh:** `main` (bản ổn định), `development` (nhánh gộp code của nhóm), nhánh cá nhân `tv1/...`, `tv2/...`, `tv3/...`. **Cấm push hoặc merge thẳng vào `main`.** Chỉ push lên nhánh cá nhân; đưa code vào `development` bằng pull request có review. Chi tiết: `docs/phan-cong-nghiep-vu.md` mục 1.
 - **Commit message** theo kiểu `feat(backend): …`, `fix: …`, `docs: …`, `chore(frontend): …`.
 - **Không commit:** `.env`, `node_modules`, `build`.
 - **Không cài thêm package** khi chưa báo nhóm, để tránh conflict `package-lock.json`.

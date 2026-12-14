@@ -29,7 +29,15 @@ BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc c�
 ## 1. Quy ước chung (cả nhóm)
 
 **Git**
-- `main` luôn chạy được. Mỗi người một nhánh: `tv1/...`, `tv2/...`, `tv3/...`. Merge bằng pull request, cần ít nhất 1 người review.
+- **Các nhánh:**
+  - `main`: bản ổn định để nộp và demo.
+  - `development`: nhánh gộp code của cả nhóm.
+  - Nhánh cá nhân: `tv1/...`, `tv2/...`, `tv3/...`.
+- **Cấm push hoặc merge thẳng vào `main`.** Kể cả chủ repo cũng không push trực tiếp lên `main`.
+- **Mỗi người chỉ push lên nhánh cá nhân của mình.** Không push lên nhánh của người khác, không push thẳng lên `development`.
+- **Đưa code vào `development` bằng pull request** từ nhánh cá nhân; cần ít nhất 1 người khác review. Trước khi tạo PR, `npm test` của backend phải qua và frontend phải build được, để `development` luôn chạy được.
+- **Tạo nhánh cá nhân từ `development`** và thường xuyên cập nhật từ `development` (`git pull origin development`), để giảm conflict.
+- **`development` → `main`:** chỉ chủ repo làm, qua pull request, ở các mốc nộp bài hoặc demo mà cả nhóm đã thống nhất. **[đề xuất]**
 - Chỉ sửa file mình sở hữu (dòng đầu mỗi file ghi chủ sở hữu). Cần sửa file dùng chung hoặc file người khác (`app.js`, `routes/*`, model, `App.js`, `api.js`) thì **báo trước** và ghi rõ trong PR.
 - Commit message theo dạng `feat(backend): …`, `fix: …`, `docs: …`. Code liên quan tới một quy tắc thì ghi mã BR trong comment, test hoặc PR (ví dụ `// BR-22`).
 - Không commit `.env`. Không cài thêm package khi chưa báo nhóm.
