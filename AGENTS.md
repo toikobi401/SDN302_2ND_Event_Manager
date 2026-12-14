@@ -47,6 +47,7 @@ Cách nhập dữ liệu mẫu và danh sách tài khoản demo: xem [README.md]
   - Chữ hiển thị bằng tiếng Việt; dùng component React-Bootstrap.
   - Giao diện theo **[docs/DESIGN.md](docs/DESIGN.md)**: token, quy ước trình bày và văn bản. Hình mẫu là artboard *Thành phần & quy ước* trên canvas. Không đưa lại màu Tailwind mặc định, badge pill, hay Card cho từng sự kiện.
   - Danh mục và màu khai báo **một lần**, dùng chung cho backend và frontend.
+- **Ảnh bìa:** chỉ qua `uploadCover`. File nằm ở `backend/uploads/` (đã gitignore), DB chỉ lưu đường dẫn `/uploads/<tên file>`. Đổi hoặc xoá thì gọi `removeUpload` cho ảnh cũ. Không lưu file vào DB, không dùng tên file người dùng gửi.
 - **Ngày giờ** (BR-19 … BR-29): mọi so sánh thời gian làm ở backend theo giờ server; lưu UTC; hiển thị `vi-VN`. Với `<input type="datetime-local">`, chuyển bằng giờ địa phương, **không dùng `toISOString().slice(0,16)`** (sẽ lệch múi giờ).
 
 ## Làm việc nhóm & Git
@@ -67,6 +68,6 @@ Cách nhập dữ liệu mẫu và danh sách tài khoản demo: xem [README.md]
 
 ## Trạng thái hiện tại
 
-- Backend: model `User` và `Event` (bản mới), seed, routes đã nối sẵn. Chưa có model `Registration`. Controller và middleware `auth` vẫn là stub trả `501`.
+- Backend: model `User`, `Event`, `Registration`; upload ảnh bìa (`middleware/upload.js`); seed; routes đã nối sẵn. Controller và middleware `auth` vẫn là stub trả `501`. `npm test` có test cho upload và model Registration.
 - Frontend mới có khung trang và router.
 - Thiết kế UI đã vượt trước code. Spec và plan trong `docs/superpowers/` đã lỗi thời (mục J); giao việc theo `docs/phan-cong-nghiep-vu.md`.

@@ -253,4 +253,4 @@ Những tài liệu và code dưới đây viết trước các quyết định 
   - Ghi mọi trang đều cần đăng nhập.
 - [docs/superpowers/plans/2026-12-14-event-manager.md](superpowers/plans/2026-12-14-event-manager.md): theo thiết kế cũ.
 - [docs/phan-cong-nghiep-vu.md](phan-cong-nghiep-vu.md): còn `ParticipantsModal`, chưa chia việc cho các trang và quy tắc mới.
-- **Code:** đã có model `Event` theo BR-10/17/19 (14/12/2026). Chưa có model `Registration` (TV3), dù dữ liệu mẫu `db/registrations.json` đã có sẵn.
+- **Code:** đã có model `Event` (BR-10/17/19), `Registration` (BR-32/38) và upload ảnh bìa (BR-10) ngày 14/12/2026. Controller vẫn là stub.

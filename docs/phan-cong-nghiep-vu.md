@@ -21,10 +21,10 @@ BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc c�
 - **Khung backend MVC:** mọi route bên dưới **đã được nối sẵn** tới controller stub, trả `501 Chưa cài đặt`. Error handler nằm trong `app.js`.
 - **Khung frontend:** mọi trang đã có trong router (`App.js`) dưới dạng stub `TODO(TVx)`.
 - **Gọi API:** `frontend/src/api.js` (axios, gắn sẵn token) và `errMsg(err)`.
-- **Model hiện có:** `User` và `Event` (bản mới theo BR-10, BR-17, BR-19, kèm `constants/categories.js`). `Event` chỉ kiểm tra ràng buộc không phụ thuộc thời điểm hiện tại; các quy tắc theo *now* (BR-20…26) TV2 kiểm tra ở controller. Chưa có `Registration` (TV3).
+- **Model hiện có:** `User` và `Event` (bản mới theo BR-10, BR-17, BR-19, kèm `constants/categories.js`). `Event` chỉ kiểm tra ràng buộc không phụ thuộc thời điểm hiện tại; các quy tắc theo *now* (BR-20…26) TV2 kiểm tra ở controller. Đã có `Registration` (BR-32, BR-38: SĐT, ghi chú, unique theo cặp sự kiện + user).
 - **Dữ liệu mẫu:** `backend/db/` đã theo mô hình mới: 6 tài khoản, 7 sự kiện đủ các trạng thái, 11 lượt đăng ký. Cách nhập xem README.
 - **Đã cài:** express, mongoose, jsonwebtoken, bcryptjs, dotenv, cors, mongodb-memory-server, react-router-dom, axios.
-- **Chưa cài `multer`** (upload ảnh): TV2 cài trong PR đầu tiên và báo cả nhóm.
+- **Upload ảnh bìa đã sẵn:** `multer` đã cài. `middleware/upload.js` có `uploadCover` (đã gắn vào `POST/PUT /api/events`, trường file `cover`) và `removeUpload`. File lưu ở `backend/uploads/` (không commit); DB lưu đường dẫn `/uploads/<uuid>.jpg|png`; ảnh xem qua `GET /uploads/...`. Request lỗi thì error handler tự xoá ảnh vừa lưu.
 
 ## 1. Quy ước chung (cả nhóm)
 
@@ -148,7 +148,7 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
 - **Component dùng chung:** `ConfirmModal`, `dateUtils` (`toLocalInput`, `formatTime`, `groupByDay`).
 
 **File sở hữu**
-- Backend: `models/Event.js`, `constants/categories.js`, `utils/eventStatus.js`, `utils/eventJson.js`, `controllers/eventController.js`, `routes/events.js`, `tests/events.test.js`, `tests/eventTime.test.js`, `db/events.json`.
+- Backend: `models/Event.js`, `constants/categories.js`, `middleware/upload.js`, `tests/upload.test.js`, `utils/eventStatus.js`, `utils/eventJson.js`, `controllers/eventController.js`, `routes/events.js`, `tests/events.test.js`, `tests/eventTime.test.js`, `db/events.json`.
 - Frontend: `pages/EventForm.js`, `pages/AdminEvents.js`, `components/ConfirmModal.js`, `dateUtils.js`, `dateUtils.test.js`.
 
 **Nghiệm thu**
@@ -201,7 +201,7 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
 - **Người tham gia** (`/events/:id/participants`): bảng; API trả 403 thì hiện màn hình "không có quyền".
 
 **File sở hữu**
-- Backend: `models/Registration.js`, `utils/registrationStats.js`, `controllers/registrationController.js`, `routes/registrations.js`, `tests/registration.test.js`, `db/registrations.json`.
+- Backend: `models/Registration.js`, `tests/registration.model.test.js`, `utils/registrationStats.js`, `controllers/registrationController.js`, `routes/registrations.js`, `tests/registration.test.js`, `db/registrations.json`.
 - Frontend: `pages/Events.js`, `pages/MySchedule.js`, `pages/EventRegister.js`, `pages/MyRegistrations.js`, `pages/Participants.js`, `components/EventList.js`, `components/EventCalendar.js`.
 
 **Nghiệm thu**
