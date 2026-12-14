@@ -65,9 +65,7 @@ Cập nhật: 14/12/2026 · Nguồn sự thật về nghiệp vụ của dự á
 | Số chỗ tối đa | ✓ | Số nguyên ≥ 1 |
 | Ảnh bìa | | JPG/PNG, tối đa 2 MB, upload lên backend. Không có ảnh → nền màu danh mục kèm ô ngày. *(Giới hạn dung lượng: **[đề xuất]**)* |
 
-- **BR-11 — Mỗi user sở hữu tối đa 3 sự kiện**; admin không giới hạn. **[chốt]**
-  - Xoá bớt thì được tạo lại.
-  - Tạo cái thứ 4 → 400 `Bạn chỉ được tạo tối đa 3 sự kiện`.
+- **BR-11** *(đã bỏ 14/12/2026)*: ~~Mỗi user sở hữu tối đa 3 sự kiện~~. Không còn giới hạn số sự kiện mỗi tài khoản. **[chốt]**
 - **BR-12 — Sửa/xoá sự kiện:** chỉ người tạo hoặc admin; người khác → 403 `Không có quyền`. **[chốt]**
 - **BR-13 — Khi sửa** **[đề xuất]**
   - Chỉ nhận các trường ở BR-10; mọi trường khác (`createdBy`, …) bị bỏ qua.

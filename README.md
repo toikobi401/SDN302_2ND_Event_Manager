@@ -41,7 +41,7 @@ mongoimport --uri "mongodb://127.0.0.1:27017/event_manager" --collection events 
 | Tài khoản | Mật khẩu | Tình huống để demo |
 |---|---|---|
 | admin@example.com | admin123 | admin, tạo 2 sự kiện |
-| an@example.com | 123456 | đã đủ **3/3** sự kiện (1 sự kiện đã qua) |
+| an@example.com | 123456 | tạo 3 sự kiện (1 sự kiện đã qua, 1 sự kiện hết chỗ) |
 | binh@example.com | 123456 | 1 sự kiện, đã đăng ký sự kiện của An và admin |
 | chi@example.com | 123456 | không tạo sự kiện, đăng ký nhiều nhất |
 | dung@example.com | 123456 | **bị khoá 35 ngày** → admin xoá được; có 1 sự kiện và 1 lượt đăng ký để thấy dọn dữ liệu |

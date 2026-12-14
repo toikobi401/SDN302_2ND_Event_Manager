@@ -120,7 +120,7 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
 ## TV2 — Sự kiện & thời gian
 
 **Quy tắc phụ trách:** BR-10…29, BR-49 (lọc thông tin online trong `toEventJSON`).
-- Các trường dữ liệu, giới hạn 3 sự kiện, quyền sửa/xoá.
+- Các trường dữ liệu, quyền sửa/xoá. (BR-11 giới hạn 3 sự kiện đã bỏ.)
 - Số chỗ không được nhỏ hơn số người đã đăng ký (BR-14).
 - Xoá sự kiện thì xoá luôn các lượt đăng ký của nó.
 - Thứ tự các mốc thời gian; khoá trường Mở ĐK khi đã mở (BR-21); chỉ gia hạn Đóng ĐK (BR-22); đóng sớm (BR-23); mở lại (BR-24).
@@ -133,7 +133,7 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
 | Method | Đường dẫn | Quyền | Ghi chú |
 |---|---|---|---|
 | GET | /api/events | đăng nhập | `?tab=upcoming|past&q=&owner=`; mọi sự kiện, xếp theo `startTime`; dùng cho trang Sự kiện (TV3) và Quản lý sự kiện |
-| POST | /api/events | đăng nhập | `multipart/form-data` (ảnh bìa); BR-10, BR-11, BR-19, BR-20 |
+| POST | /api/events | đăng nhập | `multipart/form-data` (ảnh bìa); BR-10, BR-19, BR-20 |
 | PUT | /api/events/:id | người tạo / admin | BR-13, BR-14, BR-21, BR-22, BR-25, BR-26 |
 | DELETE | /api/events/:id | người tạo / admin | BR-15 (xoá kèm Registration) |
 | POST | /api/events/:id/close | người tạo / admin | BR-23: `regCloseAt = now`, chỉ khi đang mở |
@@ -144,7 +144,6 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
   - Trường bị khoá thì hiện tắt kèm lý do (BR-21, BR-26).
   - Đóng ĐK chỉ cho chọn mốc muộn hơn mốc hiện tại.
   - Trang Sửa có nút "Đóng đăng ký" (BR-23), số người tham gia, và vùng xoá sự kiện.
-  - Bộ đếm `n/3` khi tạo.
 - **Quản lý sự kiện** (`/admin/events`): tab Sắp tới / Đã qua, tìm theo tên, lọc theo người tạo.
 - **Component dùng chung:** `ConfirmModal`, `dateUtils` (`toLocalInput`, `formatTime`, `groupByDay`).
 
@@ -162,7 +161,7 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
   - Dời giờ bắt đầu sớm hơn Đóng ĐK → 400.
   - Sửa sự kiện đã bắt đầu → 400.
   - Sửa Mở ĐK khi đã mở → 400.
-- [ ] Test: tạo sự kiện thứ 4 → 400; giảm số chỗ dưới số đã đăng ký → 400; người khác sửa → 403.
+- [ ] Test: giảm số chỗ dưới số đã đăng ký → 400; người khác sửa → 403.
 - [ ] Test `toEventJSON`: không lộ `online.link`/`password`/`meetingId` cho người không có quyền, và cho người đã đăng ký khi sự kiện chưa bắt đầu hoặc đã kết thúc (BR-49).
 - [ ] Bằng tay: `datetime-local` không lệch múi giờ khi sửa; upload ảnh > 2 MB bị từ chối.
 - [ ] `db/events.json` có đủ các trường mới. Có ít nhất một sự kiện cho mỗi trạng thái: chưa mở, đang mở, hết chỗ, đã đóng, đã kết thúc.
