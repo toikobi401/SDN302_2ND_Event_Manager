@@ -21,8 +21,8 @@ BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc c�
 - **Khung backend MVC:** mọi route bên dưới **đã được nối sẵn** tới controller stub, trả `501 Chưa cài đặt`. Error handler nằm trong `app.js`.
 - **Khung frontend:** mọi trang đã có trong router (`App.js`) dưới dạng stub `TODO(TVx)`.
 - **Gọi API:** `frontend/src/api.js` (axios, gắn sẵn token) và `errMsg(err)`.
-- **Model hiện có:** `User` (dùng được luôn) và `Event` (**bản cũ**, TV2 phải sửa, xem mục TV2).
-- **Dữ liệu mẫu:** `backend/db/` theo mô hình cũ; TV2 và TV3 cập nhật (xem nghiệm thu từng người).
+- **Model hiện có:** `User` và `Event` (bản mới theo BR-10, BR-17, BR-19, kèm `constants/categories.js`). `Event` chỉ kiểm tra ràng buộc không phụ thuộc thời điểm hiện tại; các quy tắc theo *now* (BR-20…26) TV2 kiểm tra ở controller. Chưa có `Registration` (TV3).
+- **Dữ liệu mẫu:** `backend/db/` đã theo mô hình mới: 6 tài khoản, 7 sự kiện đủ các trạng thái, 11 lượt đăng ký. Cách nhập xem README.
 - **Đã cài:** express, mongoose, jsonwebtoken, bcryptjs, dotenv, cors, mongodb-memory-server, react-router-dom, axios.
 - **Chưa cài `multer`** (upload ảnh): TV2 cài trong PR đầu tiên và báo cả nhóm.
 
@@ -164,7 +164,7 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
 - [ ] Test: giảm số chỗ dưới số đã đăng ký → 400; người khác sửa → 403.
 - [ ] Test `toEventJSON`: không lộ `online.link`/`password`/`meetingId` cho người không có quyền, và cho người đã đăng ký khi sự kiện chưa bắt đầu hoặc đã kết thúc (BR-49).
 - [ ] Bằng tay: `datetime-local` không lệch múi giờ khi sửa; upload ảnh > 2 MB bị từ chối.
-- [ ] `db/events.json` có đủ các trường mới. Có ít nhất một sự kiện cho mỗi trạng thái: chưa mở, đang mở, hết chỗ, đã đóng, đã kết thúc.
+- [x] `db/events.json` có đủ các trường mới. Có ít nhất một sự kiện cho mỗi trạng thái: chưa mở, đang mở, hết chỗ, đã đóng, đã kết thúc.
 
 ---
 
@@ -209,5 +209,5 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
 - [ ] Test: hai request đăng ký cùng lúc vào chỗ cuối cùng → chỉ một request thành công (BR-36).
 - [ ] Test: sửa thông tin sau khi đóng đăng ký → 400; mở lại (TV2 gia hạn) thì sửa được; huỷ sau giờ bắt đầu → 400.
 - [ ] Test: người không phải người tạo gọi `/participants` → 403.
-- [ ] `db/registrations.json` khớp với `db/events.json`.
+- [x] `db/registrations.json` khớp với `db/events.json`.
 - [ ] Bằng tay: chuyển Chi tiết ↔ Lịch; chọn ngày trong lịch → hiện dòng giờ; bấm vào khối sự kiện → hiện thẻ chi tiết với đúng các nút theo quyền.

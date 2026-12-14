@@ -5,21 +5,26 @@
     },
     "title": "Họp CLB Lập trình",
     "description": "Họp định kỳ tháng 12, phân công dự án cuối kỳ.",
-    "location": "Phòng 305",
+    "category": "Khác",
     "startTime": {
       "$date": "2026-12-10T12:00:00.000Z"
     },
     "endTime": {
       "$date": "2026-12-10T14:00:00.000Z"
     },
+    "regOpenAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "regCloseAt": {
+      "$date": "2026-12-10T12:00:00.000Z"
+    },
+    "mode": "offline",
+    "location": "Phòng 305",
+    "capacity": 30,
+    "coverImage": null,
     "createdBy": {
       "$oid": "665a00000000000000000002"
     },
-    "participants": [
-      {
-        "$oid": "665a00000000000000000003"
-      }
-    ],
     "createdAt": {
       "$date": "2026-12-01T01:00:00.000Z"
     },
@@ -33,24 +38,26 @@
     },
     "title": "Hội thảo AI trong giáo dục",
     "description": "Chia sẻ ứng dụng AI vào việc học và giảng dạy.",
-    "location": "Hội trường A",
+    "category": "Hội thảo",
     "startTime": {
       "$date": "2026-12-16T02:00:00.000Z"
     },
     "endTime": {
       "$date": "2026-12-16T04:00:00.000Z"
     },
+    "regOpenAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "regCloseAt": {
+      "$date": "2026-12-15T16:59:00.000Z"
+    },
+    "mode": "offline",
+    "location": "Hội trường A",
+    "capacity": 100,
+    "coverImage": null,
     "createdBy": {
       "$oid": "665a00000000000000000002"
     },
-    "participants": [
-      {
-        "$oid": "665a00000000000000000003"
-      },
-      {
-        "$oid": "665a00000000000000000004"
-      }
-    ],
     "createdAt": {
       "$date": "2026-12-01T01:00:00.000Z"
     },
@@ -64,29 +71,31 @@
     },
     "title": "Workshop ReactJS cơ bản",
     "description": "Thực hành dựng giao diện với React và React-Bootstrap. Mang laptop.",
-    "location": "Phòng Lab 2",
+    "category": "Workshop",
     "startTime": {
       "$date": "2026-12-18T07:00:00.000Z"
     },
     "endTime": {
       "$date": "2026-12-18T09:30:00.000Z"
     },
+    "regOpenAt": {
+      "$date": "2026-11-01T01:00:00.000Z"
+    },
+    "regCloseAt": {
+      "$date": "2026-12-18T05:00:00.000Z"
+    },
+    "mode": "offline",
+    "location": "Phòng Lab 2",
+    "capacity": 2,
+    "coverImage": null,
     "createdBy": {
       "$oid": "665a00000000000000000002"
     },
-    "participants": [
-      {
-        "$oid": "665a00000000000000000004"
-      },
-      {
-        "$oid": "665a00000000000000000005"
-      }
-    ],
     "createdAt": {
-      "$date": "2026-12-01T01:00:00.000Z"
+      "$date": "2026-11-01T01:00:00.000Z"
     },
     "updatedAt": {
-      "$date": "2026-12-01T01:00:00.000Z"
+      "$date": "2026-11-01T01:00:00.000Z"
     }
   },
   {
@@ -95,24 +104,26 @@
     },
     "title": "Giải chạy bộ gây quỹ",
     "description": "Chạy 5km gây quỹ học bổng cho sinh viên khó khăn.",
-    "location": "Công viên Thống Nhất",
+    "category": "Thể thao",
     "startTime": {
       "$date": "2026-12-19T23:00:00.000Z"
     },
     "endTime": {
       "$date": "2026-12-20T02:00:00.000Z"
     },
+    "regOpenAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "regCloseAt": {
+      "$date": "2026-12-13T16:59:00.000Z"
+    },
+    "mode": "offline",
+    "location": "Công viên Thống Nhất",
+    "capacity": 200,
+    "coverImage": null,
     "createdBy": {
       "$oid": "665a00000000000000000003"
     },
-    "participants": [
-      {
-        "$oid": "665a00000000000000000002"
-      },
-      {
-        "$oid": "665a00000000000000000004"
-      }
-    ],
     "createdAt": {
       "$date": "2026-12-01T01:00:00.000Z"
     },
@@ -126,26 +137,37 @@
     },
     "title": "Chia sẻ kinh nghiệm thực tập",
     "description": "Anh chị khoá trước chia sẻ về phỏng vấn và thực tập.",
-    "location": "Phòng 201",
+    "category": "Hội thảo",
     "startTime": {
       "$date": "2026-12-22T11:00:00.000Z"
     },
     "endTime": {
       "$date": "2026-12-22T13:00:00.000Z"
     },
+    "regOpenAt": {
+      "$date": "2026-12-05T01:00:00.000Z"
+    },
+    "regCloseAt": {
+      "$date": "2026-12-22T05:00:00.000Z"
+    },
+    "mode": "online",
+    "online": {
+      "platform": "Zoom",
+      "link": "https://zoom.us/j/84522319907",
+      "meetingId": "845 2231 9907",
+      "password": "TT2612",
+      "guide": "Vào trước 5 phút, đổi tên hiển thị thành họ tên thật."
+    },
+    "capacity": 50,
+    "coverImage": null,
     "createdBy": {
       "$oid": "665a00000000000000000005"
     },
-    "participants": [
-      {
-        "$oid": "665a00000000000000000004"
-      }
-    ],
     "createdAt": {
-      "$date": "2026-12-01T01:00:00.000Z"
+      "$date": "2026-11-01T01:00:00.000Z"
     },
     "updatedAt": {
-      "$date": "2026-12-01T01:00:00.000Z"
+      "$date": "2026-11-01T01:00:00.000Z"
     }
   },
   {
@@ -154,27 +176,26 @@
     },
     "title": "Ngày hội việc làm IT 2026",
     "description": "Gặp gỡ doanh nghiệp, nộp CV trực tiếp.",
-    "location": "Sảnh chính",
+    "category": "Khác",
     "startTime": {
       "$date": "2026-12-28T01:00:00.000Z"
     },
     "endTime": {
       "$date": "2026-12-28T10:00:00.000Z"
     },
+    "regOpenAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "regCloseAt": {
+      "$date": "2026-12-27T16:59:00.000Z"
+    },
+    "mode": "offline",
+    "location": "Sảnh chính",
+    "capacity": 300,
+    "coverImage": null,
     "createdBy": {
       "$oid": "665a00000000000000000001"
     },
-    "participants": [
-      {
-        "$oid": "665a00000000000000000002"
-      },
-      {
-        "$oid": "665a00000000000000000003"
-      },
-      {
-        "$oid": "665a00000000000000000004"
-      }
-    ],
     "createdAt": {
       "$date": "2026-12-01T01:00:00.000Z"
     },
@@ -188,17 +209,26 @@
     },
     "title": "Tổng kết học kỳ",
     "description": "Tổng kết hoạt động và khen thưởng.",
-    "location": "Hội trường B",
+    "category": "Khác",
     "startTime": {
       "$date": "2027-01-05T07:00:00.000Z"
     },
     "endTime": {
       "$date": "2027-01-05T09:00:00.000Z"
     },
+    "regOpenAt": {
+      "$date": "2026-12-20T01:00:00.000Z"
+    },
+    "regCloseAt": {
+      "$date": "2027-01-04T16:59:00.000Z"
+    },
+    "mode": "offline",
+    "location": "Hội trường B",
+    "capacity": 150,
+    "coverImage": null,
     "createdBy": {
       "$oid": "665a00000000000000000001"
     },
-    "participants": [],
     "createdAt": {
       "$date": "2026-12-01T01:00:00.000Z"
     },

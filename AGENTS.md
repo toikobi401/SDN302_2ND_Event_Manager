@@ -20,7 +20,7 @@ Không tự sửa nghiệp vụ. Nếu quy tắc thiếu hoặc mâu thuẫn, h�
   - `app.js` chỉ dựng app (để test); `index.js` kết nối DB rồi listen.
 - **Frontend** `frontend/`: create-react-app (React 19), React-Bootstrap, react-router-dom, axios.
 - **Test backend:** `node:test` + `fetch` có sẵn + `mongodb-memory-server`.
-- **Dữ liệu mẫu:** `backend/db/users.json`, `backend/db/events.json`, định dạng MongoDB Extended JSON.
+- **Dữ liệu mẫu:** `backend/db/users.json`, `events.json`, `registrations.json`, định dạng MongoDB Extended JSON. Mốc "bây giờ" của dữ liệu là 14/12/2026.
 
 ## Chạy dự án
 
@@ -67,6 +67,6 @@ Cách nhập dữ liệu mẫu và danh sách tài khoản demo: xem [README.md]
 
 ## Trạng thái hiện tại
 
-- Backend mới có model, seed, routes đã nối sẵn. Controller và middleware `auth` vẫn là stub trả `501`.
+- Backend: model `User` và `Event` (bản mới), seed, routes đã nối sẵn. Chưa có model `Registration`. Controller và middleware `auth` vẫn là stub trả `501`.
 - Frontend mới có khung trang và router.
-- Thiết kế UI đã vượt trước code. Theo `docs/quy-tac-nghiep-vu.md` mục J, model `Event`, dữ liệu mẫu và các tài liệu spec/plan/phân công **cần cập nhật** trước khi code các tính năng mới: collection `Registration`, các trường danh mục, hình thức online, số chỗ, Mở ĐK / Đóng ĐK, ảnh bìa, và API công khai cho khách.
+- Thiết kế UI đã vượt trước code. Spec và plan trong `docs/superpowers/` đã lỗi thời (mục J); giao việc theo `docs/phan-cong-nghiep-vu.md`.

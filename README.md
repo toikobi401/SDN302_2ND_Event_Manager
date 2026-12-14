@@ -27,23 +27,25 @@ npm start                # http://localhost:3000, gọi thẳng API ở :5000
 
 ## Dữ liệu mẫu
 
-`backend/db/` chứa dữ liệu mẫu cho 2 collection (`users.json`, `events.json`, định dạng MongoDB Extended JSON).
+`backend/db/` chứa dữ liệu mẫu cho 3 collection (`users.json`, `events.json`, `registrations.json`, định dạng MongoDB Extended JSON). Các mốc thời gian tính theo ngày 14/12/2026, khi đó 7 sự kiện có đủ các trạng thái: đã kết thúc, đang mở, hết chỗ, đã đóng đăng ký, chưa mở đăng ký.
 
-Nhập bằng **MongoDB Compass**: tạo DB `event_manager` → collection `users` → *Add Data → Import JSON* → chọn `users.json`; làm tương tự với `events`.
+Nhập bằng **MongoDB Compass**: tạo DB `event_manager` → collection `users` → *Add Data → Import JSON* → chọn `users.json`; làm tương tự với `events` và `registrations`. Sau đó tạo index unique `{ event: 1, user: 1 }` cho `registrations`.
 Hoặc dòng lệnh (cần MongoDB Database Tools):
 
 ```bash
 cd backend/db
 mongoimport --uri "mongodb://127.0.0.1:27017/event_manager" --collection users  --jsonArray --drop --file users.json
 mongoimport --uri "mongodb://127.0.0.1:27017/event_manager" --collection events --jsonArray --drop --file events.json
+mongoimport --uri "mongodb://127.0.0.1:27017/event_manager" --collection registrations --jsonArray --drop --file registrations.json
+mongosh "mongodb://127.0.0.1:27017/event_manager" --eval 'db.registrations.createIndex({ event: 1, user: 1 }, { unique: true })'
 ```
 
 | Tài khoản | Mật khẩu | Tình huống để demo |
 |---|---|---|
-| admin@example.com | admin123 | admin, tạo 2 sự kiện |
-| an@example.com | 123456 | tạo 3 sự kiện (1 sự kiện đã qua, 1 sự kiện hết chỗ) |
-| binh@example.com | 123456 | 1 sự kiện, đã đăng ký sự kiện của An và admin |
-| chi@example.com | 123456 | không tạo sự kiện, đăng ký nhiều nhất |
+| admin@example.com | admin123 | admin, tạo 2 sự kiện (1 đang mở, 1 chưa mở đăng ký) |
+| an@example.com | 123456 | tạo 3 sự kiện (1 đã kết thúc, 1 đang mở, 1 hết chỗ); đã đăng ký 2 sự kiện |
+| binh@example.com | 123456 | tạo 1 sự kiện đã đóng đăng ký (để thử gia hạn mở lại); đã đăng ký 3 sự kiện |
+| chi@example.com | 123456 | không tạo sự kiện, đã đăng ký 5 sự kiện (có 1 sự kiện online Zoom) |
 | dung@example.com | 123456 | **bị khoá 35 ngày** → admin xoá được; có 1 sự kiện và 1 lượt đăng ký để thấy dọn dữ liệu |
 | ha@example.com | 123456 | **bị khoá 5 ngày** → nút Xoá hiện "còn 25 ngày" |
 

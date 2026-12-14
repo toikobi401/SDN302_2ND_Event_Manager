@@ -253,5 +253,4 @@ Những tài liệu và code dưới đây viết trước các quyết định 
   - Ghi mọi trang đều cần đăng nhập.
 - [docs/superpowers/plans/2026-12-14-event-manager.md](superpowers/plans/2026-12-14-event-manager.md): theo thiết kế cũ.
 - [docs/phan-cong-nghiep-vu.md](phan-cong-nghiep-vu.md): còn `ParticipantsModal`, chưa chia việc cho các trang và quy tắc mới.
-- **Code:** `backend/models/Event.js` còn mảng `participants`, chưa có các trường mới, chưa có `Registration`.
-- **Dữ liệu mẫu:** `backend/db/*.json` và DB `event_manager` trên máy chưa có các trường mới.
+- **Code:** đã có model `Event` theo BR-10/17/19 (14/12/2026). Chưa có model `Registration` (TV3), dù dữ liệu mẫu `db/registrations.json` đã có sẵn.
