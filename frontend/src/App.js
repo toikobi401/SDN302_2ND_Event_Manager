@@ -1,25 +1,58 @@
-import logo from './logo.svg';
-import './App.css';
+import { Container, Nav, Navbar, Button } from 'react-bootstrap';
+import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { useAuth } from './AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Events from './pages/Events';
+import MySchedule from './pages/MySchedule';
+import AdminUsers from './pages/AdminUsers';
 
-function App() {
+export default function App() {
+  const { user, logout } = useAuth();
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <>
+      <Navbar bg="dark" variant="dark" expand="md" className="mb-4">
+        <Container>
+          <Navbar.Brand as={Link} to="/events">Event Manager</Navbar.Brand>
+          <Navbar.Toggle />
+          <Navbar.Collapse>
+            <Nav className="me-auto">
+              <Nav.Link as={Link} to="/events">Sự kiện</Nav.Link>
+              <Nav.Link as={Link} to="/my-schedule">Lịch của tôi</Nav.Link>
+              {user?.role === 'admin' && (
+                <Nav.Link as={Link} to="/admin/users">Quản lý tài khoản</Nav.Link>
+              )}
+            </Nav>
+            {user ? (
+              <Nav className="align-items-md-center gap-2">
+                <Navbar.Text>{user.name}</Navbar.Text>
+                <Button size="sm" variant="outline-light" onClick={logout}>Đăng xuất</Button>
+              </Nav>
+            ) : (
+              <Nav>
+                <Nav.Link as={Link} to="/login">Đăng nhập</Nav.Link>
+                <Nav.Link as={Link} to="/register">Đăng ký</Nav.Link>
+              </Nav>
+            )}
+          </Navbar.Collapse>
+        </Container>
+      </Navbar>
+
+      <Container>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/events" element={<ProtectedRoute><Events /></ProtectedRoute>} />
+          <Route path="/my-schedule" element={<ProtectedRoute><MySchedule /></ProtectedRoute>} />
+          <Route
+            path="/admin/users"
+            element={<ProtectedRoute adminOnly><AdminUsers /></ProtectedRoute>}
+          />
+          <Route path="*" element={<Navigate to="/events" replace />} />
+        </Routes>
+      </Container>
+    </>
   );
 }
-
-export default App;
