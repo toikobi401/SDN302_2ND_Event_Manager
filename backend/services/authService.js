@@ -98,11 +98,11 @@ async function login(data) {
   return createSession(user);
 }
 
-async function sessionUser(session, optional = false) {
-  const user = await User.findById(session.user);
+async function activeUser(userId, optional = false) {
+  const user = await User.findById(userId);
   if (!user || user.lockedAt) {
     // BR-08: thu hồi mọi phiên của tài khoản đã xoá/bị khoá.
-    await RefreshSession.deleteMany({ user: session.user });
+    await RefreshSession.deleteMany({ user: userId });
     if (optional) return null;
     fail(user ? 403 : 401, user ? 'Tài khoản đã bị khoá' : 'Vui lòng đăng nhập');
   }
@@ -112,14 +112,21 @@ async function sessionUser(session, optional = false) {
 async function authenticate(token, { optional = false } = {}) {
   const claims = token && verifyToken(token);
   const valid = claims && mongoose.isObjectIdOrHexString(claims.id) && mongoose.isObjectIdOrHexString(claims.sessionId);
-  const session = valid && await RefreshSession.findOne({
+  if (!valid) {
+    if (optional) return null;
+    fail(401, 'Vui lòng đăng nhập');
+  }
+  // BR-08, BR-42: user bị khoá vẫn trả 403 dù phiên đã được thu hồi ngay khi khoá.
+  const user = await activeUser(claims.id, optional);
+  if (!user) return null;
+  const session = await RefreshSession.findOne({
     _id: claims.sessionId, user: claims.id, expiresAt: { $gt: new Date() },
   });
   if (!session) {
     if (optional) return null;
     fail(401, 'Vui lòng đăng nhập');
   }
-  return sessionUser(session, optional);
+  return user;
 }
 
 async function refresh(refreshToken) {
@@ -127,7 +134,7 @@ async function refresh(refreshToken) {
   const tokenHash = hashRefreshToken(refreshToken);
   const session = await RefreshSession.findOne({ tokenHash, expiresAt: { $gt: new Date() } });
   if (!session) fail(401, 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
-  const user = await sessionUser(session);
+  const user = await activeUser(session.user);
   const nextRefreshToken = newRefreshToken();
   const token = signToken(user._id, session._id);
   // BR-08: đổi hash bằng điều kiện nguyên tử; cùng token chỉ một request thắng.
