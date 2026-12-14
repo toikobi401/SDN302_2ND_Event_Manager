@@ -80,7 +80,7 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
 
 ---
 
-## TV1 — Tài khoản, quyền truy cập & trang công khai
+## TV1 — Tài khoản, quyền truy cập & trang công khai (Trần Bảo Lâm)
 
 **Quy tắc phụ trách:** BR-01…09, BR-30, BR-41…45.
 - Đăng ký tài khoản, đăng nhập, JWT, chặn tài khoản bị khoá ngay khi đang dùng.
@@ -125,7 +125,7 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
 
 ---
 
-## TV2 — Sự kiện & thời gian
+## TV2 — Sự kiện & thời gian (Nguyễn Công Vinh)
 
 **Quy tắc phụ trách:** BR-10…29, BR-49 (lọc thông tin online trong `toEventJSON`).
 - Các trường dữ liệu, quyền sửa/xoá. (BR-11 giới hạn 3 sự kiện đã bỏ.)
@@ -176,7 +176,7 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
 
 ---
 
-## TV3 — Đăng ký tham gia & lịch
+## TV3 — Đăng ký tham gia & lịch (Lê Trần Trọng Đạt)
 
 **Quy tắc phụ trách:** BR-31…40.
 - Ai được đăng ký: chỉ khi sự kiện đang mở, không phải sự kiện của mình, không phải admin, mỗi người một lượt (BR-31).
