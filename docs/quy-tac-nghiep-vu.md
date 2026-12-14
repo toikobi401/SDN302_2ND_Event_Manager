@@ -79,12 +79,14 @@ Cập nhật: 14/12/2026 · Nguồn sự thật về nghiệp vụ của dự á
 
 | Danh mục | Màu |
 |---|---|
-| Hội thảo | `#2563EB` |
-| Workshop | `#7C3AED` |
-| Thể thao | `#16A34A` |
-| Nghệ thuật | `#DB2777` |
-| Tình nguyện | `#EA580C` |
-| Khác | `#6B7280` |
+| Hội thảo | `#3E4C7A` |
+| Workshop | `#74405C` |
+| Thể thao | `#5E6B33` |
+| Nghệ thuật | `#A6751E` |
+| Tình nguyện | `#8A5A3B` |
+| Khác | `#5C6470` |
+
+Màu đổi ngày 14/12/2026 theo [DESIGN.md](DESIGN.md); chỉ dùng cho ô vuông 8px kèm chữ.
 
 - **BR-18 — Id không hợp lệ.** Id sai định dạng hoặc không tồn tại → 404 `Không tìm thấy`. **[đề xuất]**
 - **BR-49 — Thời điểm hiện thông tin vào phòng họp** (sự kiện online). **[chốt]**

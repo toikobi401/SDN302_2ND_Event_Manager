@@ -45,7 +45,7 @@ Cách nhập dữ liệu mẫu và danh sách tài khoản demo: xem [README.md]
 - **Frontend gọi API:** dùng `frontend/src/api.js` (axios, `baseURL` mặc định `http://localhost:5000/api`, tự gắn token) và `errMsg(err)` để lấy câu báo lỗi.
 - **Giao diện:**
   - Chữ hiển thị bằng tiếng Việt; dùng component React-Bootstrap.
-  - Màu và quy ước nút theo artboard *Thành phần & quy ước* trên canvas.
+  - Giao diện theo **[docs/DESIGN.md](docs/DESIGN.md)**: token, quy ước trình bày và văn bản. Hình mẫu là artboard *Thành phần & quy ước* trên canvas. Không đưa lại màu Tailwind mặc định, badge pill, hay Card cho từng sự kiện.
   - Danh mục và màu khai báo **một lần**, dùng chung cho backend và frontend.
 - **Ngày giờ** (BR-19 … BR-29): mọi so sánh thời gian làm ở backend theo giờ server; lưu UTC; hiển thị `vi-VN`. Với `<input type="datetime-local">`, chuyển bằng giờ địa phương, **không dùng `toISOString().slice(0,16)`** (sẽ lệch múi giờ).
 
