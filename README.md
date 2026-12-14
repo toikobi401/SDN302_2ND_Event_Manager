@@ -3,7 +3,9 @@
 Web quản lý sự kiện và lịch trình — bài tập nhóm SDN302.
 Express + MongoDB (mongoose) · React + React-Bootstrap · JWT.
 
+Quy tắc nghiệp vụ (nguồn chính): [docs/quy-tac-nghiep-vu.md](docs/quy-tac-nghiep-vu.md)
 Phân công: [docs/phan-cong-nghiep-vu.md](docs/phan-cong-nghiep-vu.md)
+Hướng dẫn cho agent: [AGENTS.md](AGENTS.md)
 
 ## Chạy dự án
 
