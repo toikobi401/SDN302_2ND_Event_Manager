@@ -51,9 +51,25 @@ mongosh "mongodb://127.0.0.1:27017/event_manager" --eval 'db.registrations.creat
 
 Ngày khoá tính theo mốc 14/12/2026; dùng sau ngày đó thì số ngày sẽ khác. Dùng dữ liệu mẫu thì không cần `npm run seed`.
 
+## Xác thực
+
+Xác thực (BR-08): access JWT có hạn 15 phút, refresh token có hạn tối đa 7 ngày và được trình duyệt lưu trong cookie HttpOnly. Đặt `FRONTEND_ORIGIN` trong backend nếu frontend không chạy tại `http://localhost:3000`. Các request frontend dùng `src/api.js` để tự refresh và thử lại một lần khi access token hết hạn.
+
+Test Login bằng Thunder Client: `POST http://localhost:5000/api/auth/login`, JSON `{ "email": "an@example.com", "password": "123456" }`. Sau đó gọi `POST /api/auth/refresh` hoặc `POST /api/auth/logout` trên cùng host với cookie jar đang bật; refresh token không gửi trong JSON. `GET /api/auth/me` dùng header `Authorization: Bearer <token>`.
+
 ## Test
 
 ```bash
 cd backend && npm test             # dùng MongoDB tạm trong bộ nhớ, lần đầu tải ~880MB (lưu cache, chỉ tải 1 lần)
 cd frontend && npm test
 ```
+
+Nếu bản MongoDB mà `mongodb-memory-server` tải về không khởi động được trên Windows nhưng máy đã có MongoDB 8.2, có thể dùng binary cài sẵn cho DB tạm. Chạy tại thư mục `backend` trong PowerShell (đổi đường dẫn nếu cần):
+
+```powershell
+$env:MONGOMS_SYSTEM_BINARY = 'C:\Program Files\MongoDB\Server\8.2\bin\mongod.exe'
+$env:MONGOMS_SYSTEM_BINARY_VERSION_CHECK = 'false'
+npm test -- --test-concurrency=1
+```
+
+Hai biến chỉ có hiệu lực trong terminal hiện tại. Bộ test tạo DB và port tạm riêng, không dùng DB `event_manager` đang chạy. Chạy test frontend không tương tác bằng `npm test -- --watchAll=false --runInBand`.

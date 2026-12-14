@@ -2,10 +2,11 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const { removeUpload } = require('./middleware/upload');
+const { FRONTEND_ORIGIN } = require('./constants/auth');
 
 const app = express();
-// Frontend (:3000) gọi thẳng backend (:5000); token gửi qua header nên không cần credentials
-app.use(cors());
+// BR-08: cho phép cookie refresh từ đúng frontend, không dùng origin '*'.
+app.use(cors({ origin: FRONTEND_ORIGIN, credentials: true }));
 app.use(express.json());
 // Ảnh bìa đã upload (BR-10); DB lưu đường dẫn '/uploads/<tên file>'
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { dotfiles: 'deny', index: false }));

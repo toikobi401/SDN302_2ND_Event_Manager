@@ -16,6 +16,7 @@ function setup() {
     const app = require('../app');
     // BR-05: chờ index email unique trước khi kiểm tra đăng ký trùng.
     await require('../models/User').init();
+    await require('../models/RefreshSession').init();
     await new Promise((resolve) => {
       server = app.listen(0, resolve);
     });
@@ -35,16 +36,22 @@ function setup() {
   });
 }
 
-async function api(method, route, { token, body } = {}) {
-  const headers = {};
+async function api(method, route, { token, body, cookie, headers: extraHeaders = {}, withHeaders = false } = {}) {
+  const headers = { ...extraHeaders };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (cookie) headers.Cookie = cookie;
   const response = await fetch(`${baseUrl}/api${route}`, {
     method,
     headers,
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
-  return { status: response.status, body: await response.json() };
+  const result = { status: response.status, body: await response.json() };
+  if (withHeaders) {
+    result.cookie = response.headers.get('set-cookie');
+    result.headers = response.headers;
+  }
+  return result;
 }
 
 module.exports = { setup, api };
