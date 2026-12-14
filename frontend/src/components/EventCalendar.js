@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useAuth } from '../AuthContext';
-import { mockNow } from '../mocks/api';
 import { dayKey, formatTime, weekday } from '../dateUtils';
 import { EventRow } from './EventList';
 
@@ -24,7 +23,7 @@ function lanes(list) {
 
 export default function EventCalendar({ events, onChanged }) {
   const { user } = useAuth();
-  const today = mockNow(); // TODO(TV3): dùng new Date() khi bỏ mock
+  const today = new Date();
   const [ym, setYm] = useState([today.getFullYear(), today.getMonth()]);
   const [sel, setSel] = useState(dayKey(today));
   const [selId, setSelId] = useState(null);

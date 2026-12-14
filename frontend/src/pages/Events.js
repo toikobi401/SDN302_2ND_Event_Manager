@@ -39,7 +39,7 @@ export function SchedulePage({ title, sub, load }) {
   );
 }
 
-// TODO(TV3): api.get('/events').then((r) => r.data) — endpoint của TV2, trả sự kiện theo toEventJSON
+// TODO(TV2): api.get('/events').then((r) => r.data) khi TV2 xong GET /events (trả theo toEventJSON)
 const loadAll = () => listEvents();
 
 export default function Events() {

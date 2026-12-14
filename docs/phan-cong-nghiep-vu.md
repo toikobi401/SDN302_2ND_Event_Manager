@@ -166,7 +166,7 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 - Frontend: `pages/EventForm.js`, `pages/AdminEvents.js`, `components/ConfirmModal.js`, `dateUtils.js`, `dateUtils.test.js`.
 
 **Nghiệm thu**
-- [ ] Test `getEventStatus`: đủ 6 trạng thái, đúng thứ tự xét trong BR-27.
+- [x] Test `getEventStatus`: đủ 6 trạng thái, đúng thứ tự xét trong BR-27.
 - [ ] Test các quy tắc thời gian:
   - Đóng ĐK sau giờ bắt đầu → 400.
   - Sửa lùi Đóng ĐK → 400; gia hạn → 200.
@@ -185,6 +185,8 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 ## TV3 — Đăng ký tham gia & lịch (Lê Trần Trọng Đạt)
 
 **Quy tắc phụ trách:** BR-31…40.
+
+> **Trạng thái 15/12/2026:** backend xong (`registrationController`, `registrationStats`, 9 test). TV3 viết trước `utils/eventStatus.js` và `utils/eventJson.js` của TV2 theo đúng chữ ký ở mục 1 (có test `tests/eventJson.test.js`); TV2 dùng tiếp, sửa thì giữ chữ ký. Frontend TV3 đã gọi API thật cho `/events/mine`, `/registrations/mine`, đăng ký / sửa / huỷ, người tham gia; trang Sự kiện và nút Xoá còn chờ API của TV2, đăng ký mới còn chờ `GET /public/events/:id` của TV1.
 - Ai được đăng ký: chỉ khi sự kiện đang mở, không phải sự kiện của mình, không phải admin, mỗi người một lượt (BR-31).
 - Form: SĐT bắt buộc, ghi chú tối đa 300 ký tự (BR-32).
 - Sửa thông tin đăng ký khi đăng ký chưa đóng (BR-34); huỷ trước giờ bắt đầu và trả lại chỗ (BR-35).
@@ -219,9 +221,9 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 - Frontend: `pages/Events.js`, `pages/MySchedule.js`, `pages/EventRegister.js`, `pages/MyRegistrations.js`, `pages/Participants.js`, `components/EventList.js`, `components/EventCalendar.js`.
 
 **Nghiệm thu**
-- [ ] Test: đăng ký sự kiện của mình → 400; khi chưa mở / đã đóng / hết chỗ → 400; đăng ký lần 2 → 409; admin đăng ký → 403.
-- [ ] Test: hai request đăng ký cùng lúc vào chỗ cuối cùng → chỉ một request thành công (BR-36).
-- [ ] Test: sửa thông tin sau khi đóng đăng ký (hết hạn và đóng sớm) → 400 `Đăng ký đã đóng, không sửa được thông tin`; mở lại (TV2 gia hạn) thì sửa được; huỷ sau giờ bắt đầu → 400.
-- [ ] Test: người không phải người tạo gọi `/participants` → 403.
+- [x] Test: đăng ký sự kiện của mình → 400; khi chưa mở / đã đóng / hết chỗ → 400; đăng ký lần 2 → 409; admin đăng ký → 403.
+- [x] Test: hai request đăng ký cùng lúc vào chỗ cuối cùng → chỉ một request thành công (BR-36).
+- [x] Test: sửa thông tin sau khi đóng đăng ký (hết hạn và đóng sớm) → 400 `Đăng ký đã đóng, không sửa được thông tin`; mở lại (TV2 gia hạn) thì sửa được; huỷ sau giờ bắt đầu → 400.
+- [x] Test: người không phải người tạo gọi `/participants` → 403.
 - [x] `db/registrations.json` khớp với `db/events.json`.
-- [ ] Bằng tay: chuyển Chi tiết ↔ Lịch; chọn ngày trong lịch → hiện dòng giờ; bấm vào khối sự kiện → hiện thẻ chi tiết với đúng các nút theo quyền.
+- [ ] Bằng tay (chờ TV1/TV2 xong `GET /public/events/:id` và `GET /events` để cả app dùng chung id thật): chuyển Chi tiết ↔ Lịch; chọn ngày trong lịch → hiện dòng giờ; bấm vào khối sự kiện → hiện thẻ chi tiết với đúng các nút theo quyền.

@@ -9,6 +9,11 @@ import MyRegistrations from '../pages/MyRegistrations';
 import Participants from '../pages/Participants';
 
 jest.mock('../AuthContext', () => require('../testing/fakeAuth'));
+jest.mock('../api', () => require('../testing/fakeApi'));
+
+// Các trang dùng giờ thật; cố định ở mốc của dữ liệu mẫu để test không phụ thuộc ngày chạy.
+beforeEach(() => { jest.useFakeTimers('modern'); jest.setSystemTime(new Date('2026-12-14T10:00:00+07:00')); });
+afterEach(() => { jest.runOnlyPendingTimers(); jest.useRealTimers(); });
 
 const renderAt = (path, routePath, el, userId) => {
   localStorage.clear();
