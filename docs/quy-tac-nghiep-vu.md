@@ -52,6 +52,8 @@ Cập nhật: 14/12/2026 · Nguồn sự thật về nghiệp vụ của dự á
 - **BR-09 — Hồ sơ cá nhân.** **[chốt trang; quy tắc đề xuất]**
   - Đổi được họ tên; email không đổi được.
   - Đổi mật khẩu cần đủ 3 điều kiện: đúng mật khẩu hiện tại, mật khẩu mới ≥ 6 ký tự và khác mật khẩu cũ, ô nhập lại khớp.
+  - `PATCH /api/auth/me` chỉ nhận `{ name }`, không cho cập nhật email, role hoặc mật khẩu qua API này.
+  - `PATCH /api/auth/password` nhận `{ currentPassword, newPassword, confirmPassword }`; kiểm tra đủ các điều kiện trên ở backend. Sai điều kiện → 400, giữ nguyên mật khẩu đang lưu; thành công lưu hash bcrypt và trả `{ message: 'Đã đổi mật khẩu' }`.
 
 ## C. Sự kiện
 

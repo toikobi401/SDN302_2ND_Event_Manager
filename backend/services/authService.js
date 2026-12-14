@@ -22,6 +22,35 @@ function getProfile(user) {
   return { ...safeUser(user), createdAt: user.createdAt, updatedAt: user.updatedAt };
 }
 
+async function updateMe(user, data) {
+  const { name } = data || {};
+  if (typeof name !== 'string' || !name.trim()) fail(400, 'Vui lòng nhập tên');
+  // BR-09, BR-47: chỉ đổi tên; không nhận email, role, password hoặc id từ body.
+  user.set({ name: name.trim() });
+  await user.save();
+  return getProfile(user);
+}
+
+async function changePassword(userId, data) {
+  const { currentPassword, newPassword, confirmPassword } = data || {};
+  if ([currentPassword, newPassword, confirmPassword].some((value) => typeof value !== 'string' || !value)) {
+    fail(400, 'Vui lòng nhập đủ thông tin');
+  }
+  // BR-09: kiểm tra độ dài và ô nhập lại ở backend, không tự trim mật khẩu.
+  if (newPassword.length < 6) fail(400, 'Mật khẩu mới tối thiểu 6 ký tự');
+  if (newPassword !== confirmPassword) fail(400, 'Mật khẩu nhập lại không khớp');
+
+  const user = await User.findById(userId).select('+password');
+  if (!user) fail(401, 'Vui lòng đăng nhập');
+  if (user.lockedAt) fail(403, 'Tài khoản đã bị khoá');
+  if (!await bcrypt.compare(currentPassword, user.password)) fail(400, 'Mật khẩu hiện tại không đúng');
+  if (await bcrypt.compare(newPassword, user.password)) fail(400, 'Mật khẩu mới phải khác mật khẩu hiện tại');
+
+  // BR-06, BR-09: lưu hash, dùng save() để validator chạy.
+  user.set({ password: await bcrypt.hash(newPassword, 10) });
+  await user.save();
+}
+
 async function createSession(user) {
   const refreshToken = newRefreshToken();
   const session = new RefreshSession({
@@ -113,4 +142,4 @@ async function logout(refreshToken) {
   if (validRefreshToken(refreshToken)) await RefreshSession.deleteOne({ tokenHash: hashRefreshToken(refreshToken) });
 }
 
-module.exports = { register, login, authenticate, getProfile, refresh, logout };
+module.exports = { register, login, authenticate, getProfile, updateMe, changePassword, refresh, logout };
