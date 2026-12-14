@@ -30,11 +30,13 @@ exports.logout = async (req, res) => {
 
 // PATCH /api/auth/me { name } — BR-09
 exports.updateMe = async (req, res) => {
-  res.status(501).json({ message: 'Chưa cài đặt (TV1: updateMe)' });
+  const profile = await authService.updateMe(req.user, req.body);
+  return res.json(profile);
 };
 
-// PATCH /api/auth/password { currentPassword, newPassword } — BR-09
+// PATCH /api/auth/password { currentPassword, newPassword, confirmPassword } — BR-09
 exports.changePassword = async (req, res) => {
-  res.status(501).json({ message: 'Chưa cài đặt (TV1: changePassword)' });
+  await authService.changePassword(req.user._id, req.body);
+  return res.json({ message: 'Đã đổi mật khẩu' });
 };
 
