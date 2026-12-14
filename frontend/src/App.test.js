@@ -4,6 +4,8 @@ import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import { AuthProvider } from './AuthContext';
 
+jest.mock('./AuthContext', () => require('./testing/fakeAuth'));
+
 const renderApp = (path, userId) => {
   localStorage.clear();
   if (userId) localStorage.setItem('mockUserId', userId);

@@ -16,7 +16,7 @@ export default function Register() {
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true); setError('');
-    // TODO(TV1): register() trong AuthContext gọi POST /api/auth/register (BR-04, BR-05)
+    // register() trong AuthContext gọi POST /api/auth/register (BR-04, BR-05, đã nối API thật)
     try { await register(form.name, form.email, form.password); navigate('/events', { replace: true }); } catch (err) { setError(errMsg(err)); } finally { setBusy(false); }
   };
 

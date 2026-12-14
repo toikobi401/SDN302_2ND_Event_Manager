@@ -10,6 +10,8 @@ import OpenEvents from '../pages/OpenEvents';
 import Profile from '../pages/Profile';
 import Register from '../pages/Register';
 
+jest.mock('../AuthContext', () => require('../testing/fakeAuth'));
+
 const renderAt = (path, routePath, el, userId) => {
   localStorage.clear();
   if (userId) localStorage.setItem('mockUserId', userId);

@@ -20,7 +20,7 @@ export default function Login() {
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true); setError('');
-    // TODO(TV1): login() trong AuthContext gọi POST /api/auth/login
+    // login() trong AuthContext gọi POST /api/auth/login (đã nối API thật)
     try { await login(email, password); navigate(from, { replace: true }); } catch (err) { setError(errMsg(err)); } finally { setBusy(false); }
   };
 

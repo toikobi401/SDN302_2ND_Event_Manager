@@ -30,7 +30,7 @@ export default function AppNav() {
               <Link to="/profile" className="d-flex align-items-center gap-2 text-decoration-none" title="Hồ sơ cá nhân">
                 <span className="avatar">{initials(user.name)}</span><span className="fw-semibold" style={{ fontSize: 14 }}>{user.name}</span>
               </Link>
-              <Button size="sm" variant="outline-dark" onClick={() => { logout(); navigate('/login'); }}>Đăng xuất</Button>
+              <Button size="sm" variant="outline-dark" onClick={async () => { await logout(); navigate('/login'); }}>Đăng xuất</Button>
             </div>
           ) : (
             <div className="d-flex gap-2 py-2">

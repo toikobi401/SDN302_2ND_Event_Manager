@@ -5,6 +5,8 @@ import { AuthProvider } from '../AuthContext';
 import EventForm from '../pages/EventForm';
 import AdminEvents from '../pages/AdminEvents';
 
+jest.mock('../AuthContext', () => require('../testing/fakeAuth'));
+
 function renderAt(path, userId) {
   localStorage.setItem('mockUserId', userId);
   return render(

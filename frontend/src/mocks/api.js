@@ -9,7 +9,13 @@ const fail = (status, message) => Promise.reject({ response: { status, data: { m
 const now = () => new Date(NOW_ISO); // TODO(cả nhóm): API thật dùng giờ server, bỏ mốc cố định này
 const d = (x) => new Date(x);
 const pub = ({ password, ...u }) => u;
-const me = () => users.find((u) => u._id === localStorage.getItem('mockUserId')) || null;
+// Đăng nhập là thật (TV1); các trang còn mock cần biết người đang đăng nhập → ghép theo email với dữ liệu mẫu.
+// Test không có backend thì dùng localStorage 'mockUserId'.
+let realUser = null;
+export function syncMockUser(user) { realUser = user || null; }
+const me = () => (realUser
+  ? users.find((u) => u.email === realUser.email) || null
+  : users.find((u) => u._id === localStorage.getItem('mockUserId')) || null);
 const countOf = (id) => registrations.filter((r) => r.event === id).length;
 const isMine = (e, u) => !!u && (e.createdBy === u._id || u.role === 'admin');
 

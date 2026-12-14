@@ -2,8 +2,7 @@
 import { useState } from 'react';
 import { Alert, Button, Form } from 'react-bootstrap';
 import { useAuth } from '../AuthContext';
-import { errMsg } from '../api';
-import { changePassword, updateMe } from '../mocks/api';
+import api, { errMsg } from '../api';
 import { initials } from '../components/AppNav';
 import PageHeader from '../components/PageHeader';
 import { formatDate } from '../dateUtils';
@@ -16,15 +15,15 @@ export default function Profile() {
 
   const saveInfo = async (e) => {
     e.preventDefault();
-    // TODO(TV1): PATCH /api/auth/me { name } (BR-09)
-    try { setUser(await updateMe({ name })); setMsg({ ...msg, info: { ok: 'Đã lưu họ tên mới.' } }); } catch (err) { setMsg({ ...msg, info: { err: errMsg(err) } }); }
+    // PATCH /api/auth/me { name } (BR-09)
+    try { setUser((await api.patch('/auth/me', { name })).data); setMsg({ ...msg, info: { ok: 'Đã lưu họ tên mới.' } }); } catch (err) { setMsg({ ...msg, info: { err: errMsg(err) } }); }
   };
   const savePw = async (e) => {
     e.preventDefault();
     if (pw.newPassword !== pw.again) { setMsg({ ...msg, pw: { err: 'Mật khẩu nhập lại không khớp' } }); return; }
-    // TODO(TV1): PATCH /api/auth/password { currentPassword, newPassword } (BR-09)
+    // PATCH /api/auth/password { currentPassword, newPassword, confirmPassword } (BR-09)
     try {
-      await changePassword({ currentPassword: pw.currentPassword, newPassword: pw.newPassword });
+      await api.patch('/auth/password', { currentPassword: pw.currentPassword, newPassword: pw.newPassword, confirmPassword: pw.again });
       setPw({ currentPassword: '', newPassword: '', again: '' });
       setMsg({ ...msg, pw: { ok: 'Đã đổi mật khẩu.' } });
     } catch (err) { setMsg({ ...msg, pw: { err: errMsg(err) } }); }
@@ -41,7 +40,7 @@ export default function Profile() {
           {note(msg.info)}
           <div className="d-flex align-items-center gap-3">
             <span className="avatar" style={{ width: 56, height: 56, fontSize: 20 }}>{initials(user.name)}</span>
-            <div><b>{user.name}</b><div className="text-ink-2" style={{ fontSize: 14 }}>{user.role === 'admin' ? 'Admin' : 'Người dùng'} · tham gia từ <span className="mono">{formatDate(user.createdAt)}</span></div></div>
+            <div><b>{user.name}</b><div className="text-ink-2" style={{ fontSize: 14 }}>{user.role === 'admin' ? 'Admin' : 'Người dùng'}{user.createdAt && <> · tham gia từ <span className="mono">{formatDate(user.createdAt)}</span></>}</div></div>
           </div>
           <Form.Group controlId="pf-name"><Form.Label>Họ tên</Form.Label><Form.Control value={name} onChange={(e) => setName(e.target.value)} required /></Form.Group>
           <Form.Group controlId="pf-email"><Form.Label>Email</Form.Label><Form.Control value={user.email} readOnly /><Form.Text>Email dùng để đăng nhập, không đổi được.</Form.Text></Form.Group>
