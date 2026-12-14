@@ -1,201 +1,213 @@
-# Event Manager — Phân công nghiệp vụ
+# Event Manager — Phân công
 
-Nhóm 3 thành viên. Mỗi người làm **trọn một mảng từ backend đến frontend**, chỉ sửa các file mình sở hữu.
+Cập nhật 14/12/2026. Nhóm 3 thành viên; mỗi người làm **trọn một mảng từ backend đến frontend** và chỉ sửa những file mình sở hữu.
 
-- Thiết kế đầy đủ: [specs/2026-12-14-event-manager-design.md](superpowers/specs/2026-12-14-event-manager-design.md)
-- Các bước chi tiết (test mẫu, kết quả mong đợi): [plans/2026-12-14-event-manager.md](superpowers/plans/2026-12-14-event-manager.md). Số Task bên dưới là số Task trong file plan.
+- **Nghiệp vụ:** [quy-tac-nghiep-vu.md](quy-tac-nghiep-vu.md) (mã `BR-xx`). Khi file này và file quy tắc nghiệp vụ lệch nhau, theo file quy tắc nghiệp vụ.
+- **Giao diện:** canvas thiết kế (link trong [AGENTS.md](../AGENTS.md)). Nhờ chủ repo chia sẻ nếu chưa mở được.
+- **Không còn dùng để giao việc:** spec và plan trong `docs/superpowers/` đã cũ. Chỉ đọc khi cần ví dụ test.
 
-| | Mảng | Backend | Frontend |
+| | Mảng | Mã BR phụ trách | Trang |
 |---|---|---|---|
-| **TV1** | Tài khoản & đăng nhập | đăng ký, đăng nhập, JWT, chặn tài khoản bị khoá | AuthContext, bảo vệ trang, Login, Register |
-| **TV2** | Sự kiện | thêm/sửa/xoá, giới hạn 3 sự kiện, xem người tham gia | trang Sự kiện, danh sách theo ngày, form, danh sách người tham gia |
-| **TV3** | Tham gia & quản trị | đăng ký tham gia, Lịch của tôi, admin quản lý tài khoản | trang Lịch của tôi, trang Quản lý tài khoản |
+| **TV1** | Tài khoản, quyền truy cập & trang công khai | BR-01…09, BR-30, BR-41…45 | Đăng nhập, Đăng ký tài khoản, Hồ sơ, Quản lý tài khoản, Đang mở đăng ký, Chi tiết sự kiện |
+| **TV2** | Sự kiện & thời gian | BR-10…29 | Tạo / Sửa sự kiện, Quản lý sự kiện (admin) |
+| **TV3** | Đăng ký tham gia & lịch | BR-31…40 | Sự kiện (lịch chung), Lịch của tôi, Đăng ký tham gia, Sự kiện tôi đã đăng ký, Người tham gia |
+
+BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc của **cả ba**.
 
 ---
 
-## Đã có sẵn (không cần làm)
+## 0. Đã có sẵn
 
-- **DB:** `backend/models/User.js`, `backend/models/Event.js`, kết nối trong `backend/index.js`, `npm run seed` tạo admin.
-- **Dữ liệu mẫu:** `backend/db/users.json`, `backend/db/events.json` — 6 tài khoản, 7 sự kiện phủ các tình huống demo (đủ 3 sự kiện, bị khoá 35 ngày / 5 ngày, sự kiện đã qua). Cách nhập và danh sách tài khoản: xem README.
-- **Khung:** mọi route đã được mount, mọi trang đã có trong router. File của ai đang là stub trả `501 Chưa cài đặt` hoặc `TODO(TVx)`.
-- **Dùng chung:** `backend/app.js` (error handler), `frontend/src/api.js` (axios gắn token, `errMsg(err)`), `frontend/src/App.js` (Navbar + routes).
-- Tất cả dependency đã được cài sẵn. **Không ai cài thêm package** nếu chưa báo nhóm, để tránh conflict `package-lock.json`.
+- **Khung backend MVC:** mọi route bên dưới **đã được nối sẵn** tới controller stub, trả `501 Chưa cài đặt`. Error handler nằm trong `app.js`.
+- **Khung frontend:** mọi trang đã có trong router (`App.js`) dưới dạng stub `TODO(TVx)`.
+- **Gọi API:** `frontend/src/api.js` (axios, gắn sẵn token) và `errMsg(err)`.
+- **Model hiện có:** `User` (dùng được luôn) và `Event` (**bản cũ**, TV2 phải sửa, xem mục TV2).
+- **Dữ liệu mẫu:** `backend/db/` theo mô hình cũ; TV2 và TV3 cập nhật (xem nghiệm thu từng người).
+- **Đã cài:** express, mongoose, jsonwebtoken, bcryptjs, dotenv, cors, mongodb-memory-server, react-router-dom, axios.
+- **Chưa cài `multer`** (upload ảnh): TV2 cài trong PR đầu tiên và báo cả nhóm.
 
-## Quy ước chung
+## 1. Quy ước chung (cả nhóm)
 
 **Git**
-- `main` luôn chạy được. Mỗi người làm trên nhánh riêng: `tv1/auth`, `tv2/events`, `tv3/registration-admin`.
-- Merge vào `main` bằng pull request, cần ít nhất 1 người khác review.
-- Chỉ sửa file mình sở hữu (dòng đầu mỗi file ghi `Chủ sở hữu`). Nếu cần sửa file dùng chung thì báo nhóm trước.
+- `main` luôn chạy được. Mỗi người một nhánh: `tv1/...`, `tv2/...`, `tv3/...`. Merge bằng pull request, cần ít nhất 1 người review.
+- Chỉ sửa file mình sở hữu (dòng đầu mỗi file ghi chủ sở hữu). Cần sửa file dùng chung hoặc file người khác (`app.js`, `routes/*`, model, `App.js`, `api.js`) thì **báo trước** và ghi rõ trong PR.
+- Commit message theo dạng `feat(backend): …`, `fix: …`, `docs: …`. Code liên quan tới một quy tắc thì ghi mã BR trong comment, test hoặc PR (ví dụ `// BR-22`).
+- Không commit `.env`. Không cài thêm package khi chưa báo nhóm.
 
-**API**
-- Lỗi luôn trả về `{ message }` bằng tiếng Việt. Chỉ cần `res.status(...).json({ message })`, hoặc để lỗi mongoose rơi xuống error handler có sẵn:
-  - `CastError` → 404
-  - `ValidationError` → 400
-  - trùng key → 409
-- `req.user` (do middleware `auth` của TV1 gắn) là document User đầy đủ: `_id`, `name`, `email`, `role`, `lockedAt`.
-- Sự kiện trả về luôn populate `createdBy` → `{ _id, name }`. `participants` là mảng id.
-- Password không bao giờ có trong response (schema đã đặt `select: false`).
+**Hình dạng một sự kiện trả về từ API.** Ai trả sự kiện cũng phải theo đúng hình dạng này, dùng hàm `toEventJSON` của TV2:
 
-**Thứ tự phụ thuộc**
-- TV2 và TV3 cần `auth` của TV1 để gọi API thật. Vì vậy TV1 làm **middleware `auth` + `signToken` + test helpers trước**, merge sớm (mục tiêu trong ngày đầu).
-- Trong lúc chờ, TV2 và TV3 vẫn viết được controller và test, vì test tạo user và token trực tiếp qua `createUser()` của helpers.
-- Frontend: TV2 làm `EventList` và `ConfirmModal`, TV3 dùng lại. TV3 có thể dựng `AdminUsers` trước bằng `Modal` tạm.
+```js
+{
+  _id, title, description, category,              // category: 1 trong 6 danh mục (BR-17)
+  startTime, endTime, regOpenAt, regCloseAt,      // ISO string (UTC)
+  mode: 'offline' | 'online', location,           // location khi offline
+  online: { platform, link, meetingId, password, guide },  // ẩn link/ID/mật khẩu/hướng dẫn nếu người xem không có quyền (BR-16): chỉ còn { platform }
+  capacity, registeredCount, coverUrl,            // coverUrl: null nếu không có ảnh
+  createdBy: { _id, name },
+  status: 'ended' | 'ongoing' | 'not_open' | 'closed' | 'full' | 'open',  // BR-27, backend tính
+  isRegistered                                    // người đang xem đã đăng ký chưa (false với khách)
+}
+```
 
----
+**Hàm dùng chung ở backend.** Người sở hữu viết **trước tiên** và merge trong ngày đầu:
 
-## TV1 — Tài khoản & đăng nhập (plan Task 1 + Task 5)
-
-**Nghiệp vụ**
-1. Ai cũng tự đăng ký tài khoản được: nhập tên, email, mật khẩu. Tài khoản mới **luôn là `user`**, kể cả khi body gửi kèm `role`.
-2. Email không phân biệt hoa thường và không được trùng. Trùng → 409 `Email đã được sử dụng`.
-3. Đăng nhập bằng email + mật khẩu:
-   - Sai → 401 `Email hoặc mật khẩu không đúng`
-   - Tài khoản bị khoá (`lockedAt` khác null) → 403 `Tài khoản đã bị khoá`
-4. Token JWT có payload `{ id }`, hết hạn sau 1 ngày.
-5. Mỗi request, middleware `auth` **đọc lại user trong DB**, nên tài khoản vừa bị khoá bị chặn ngay dù token cũ còn hạn.
-   - Không có token, token sai hoặc user không còn → 401 `Vui lòng đăng nhập`
-   - User bị khoá → 403
-6. `requireAdmin`: không phải admin → 403 `Không có quyền`.
-
-**API**
-
-| Method | Đường dẫn | Kết quả |
+| Hàm / file | Chủ | Dùng bởi |
 |---|---|---|
-| POST | /api/auth/register | 201 `{ token, user }` |
-| POST | /api/auth/login | 200 `{ token, user }` |
-| GET | /api/auth/me | 200 `user` |
+| `middleware/auth.js`: `auth`, `optionalAuth` (có token thì gắn `req.user`, không có thì cho qua), `requireAdmin`, `signToken` | TV1 | cả nhóm |
+| `constants/categories.js`: danh sách 6 danh mục + màu | TV2 | TV1 (API danh mục), TV2 |
+| `models/Event.js` (bản mới) và `utils/eventStatus.js`: `getEventStatus(event, registeredCount, now)` | TV2 | TV1, TV3 |
+| `utils/eventJson.js`: `toEventJSON(event, { registeredCount, isRegistered, canSeeOnline })` | TV2 | TV1, TV3 |
+| `models/Registration.js` và `utils/registrationStats.js`: `registrationStats(eventIds, userId)` → `{ counts: Map, mine: Set }` | TV3 | TV1, TV2 |
+| `tests/helpers.js`: `setup`, `api`, `createUser` | TV1 | cả nhóm |
 
-**Giao diện**
-- **Login / Register:** form React-Bootstrap. Lỗi hiện bằng `Alert`. Thành công thì lưu token vào `localStorage.token` và chuyển sang `/events`.
-- **AuthContext:** `useAuth()` trả `{ user, loading, login, register, logout }`. Khi mở app mà có token thì gọi `GET /auth/me`; lỗi thì xoá token. F5 vẫn giữ đăng nhập.
-- **ProtectedRoute:**
-  - Đang loading → `Spinner`
-  - Chưa đăng nhập → `/login`
-  - Có `adminOnly` mà không phải admin → `/events`
+Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai báo lại.
 
-**File sở hữu**
-- `backend/middleware/auth.js`
-- `backend/controllers/authController.js`
-- `backend/tests/helpers.js`, `backend/tests/auth.test.js`
-- `frontend/src/AuthContext.js`
-- `frontend/src/components/ProtectedRoute.js`
-- `frontend/src/pages/Login.js`, `frontend/src/pages/Register.js`
-
-**Thêm:** bổ sung README (tài khoản demo, ảnh chụp) và kiểm thử tay toàn hệ thống trước khi nộp.
-
-**Nghiệm thu**
-- [ ] `npm test` qua 8 test auth (xem plan Task 1).
-- [ ] Đăng ký → vào `/events`; F5 vẫn đăng nhập; Đăng xuất → về `/login`.
-- [ ] User đang đăng nhập bị admin khoá → thao tác tiếp theo báo `Tài khoản đã bị khoá`.
-- [ ] User thường gõ `/admin/users` → bị chuyển về `/events`.
+**Thứ tự làm**
+- **Ngày 1:** mỗi người merge phần dùng chung của mình ở bảng trên. Trong lúc chờ, test tạo user và token bằng `createUser()`.
+- **Sau đó:** 3 người làm song song.
+- **Frontend:**
+  - TV2 làm `ConfirmModal` và `dateUtils` trước, để TV1 và TV3 dùng lại.
+  - TV3 làm `EventList` trước, vì trang Chi tiết của TV1 dẫn về đó.
 
 ---
 
-## TV2 — Sự kiện (plan Task 2 + Task 6)
+## TV1 — Tài khoản, quyền truy cập & trang công khai
 
-**Nghiệp vụ**
-1. Sự kiện gồm:
-   - Bắt buộc: tiêu đề, thời gian bắt đầu, thời gian kết thúc. Kết thúc phải **sau** bắt đầu, nếu không → 400.
-   - Không bắt buộc: mô tả, địa điểm.
-2. **User chỉ được sở hữu tối đa 3 sự kiện.** Tạo cái thứ 4 → 400 `Bạn chỉ được tạo tối đa 3 sự kiện`. Xoá bớt thì được tạo lại. Admin không giới hạn.
-3. Chỉ **người tạo hoặc admin** được sửa/xoá, người khác → 403 `Không có quyền`.
-4. Khi sửa, chỉ nhận các trường `title`, `description`, `location`, `startTime`, `endTime`; mọi trường khác trong body bị bỏ qua.
-   - Sửa bằng `event.set()` + `save()` để validator chạy. `findByIdAndUpdate` mặc định không chạy validator.
-5. Danh sách sự kiện **xếp theo thời gian bắt đầu tăng dần**.
-6. Id sai định dạng hoặc không tồn tại → 404.
-7. **Người tạo sự kiện (và admin) xem được danh sách user đã tham gia** sự kiện đó: tên + email, theo thứ tự đăng ký. Người khác → 403 `Không có quyền`. Các user khác chỉ thấy **số** người tham gia.
+**Quy tắc phụ trách:** BR-01…09, BR-30, BR-41…45.
+- Đăng ký tài khoản, đăng nhập, JWT, chặn tài khoản bị khoá ngay khi đang dùng.
+- Hồ sơ cá nhân: đổi tên, đổi mật khẩu.
+- Admin: khoá / mở khoá, xoá tài khoản sau 30 ngày bị khoá. Khi xoá thì dọn sự kiện của người đó, lượt đăng ký vào các sự kiện đó, và lượt đăng ký của chính người đó (BR-44).
+- Khách xem được 2 trang công khai (BR-02); thông tin họp online bị ẩn theo người xem (BR-16).
 
 **API**
 
-| Method | Đường dẫn | Kết quả |
-|---|---|---|
-| GET | /api/events | mọi sự kiện, sort `startTime` |
-| POST | /api/events | 201 event |
-| PUT | /api/events/:id | 200 event |
-| DELETE | /api/events/:id | 200 `{ message: 'Đã xoá' }` |
-| GET | /api/events/:id/participants | 200 `[{ _id, name, email }]` (chủ/admin) |
-
-**Giao diện**
-- **Trang Sự kiện:**
-  - Danh sách nhóm theo ngày.
-  - Nút `+ Tạo sự kiện` kèm bộ đếm `(n/3)`, vô hiệu khi n ≥ 3. Admin không hiện bộ đếm.
-- **`EventList({ events, onChanged })`**, dùng cho cả trang của TV3:
-  - Mỗi dòng: giờ bắt đầu–kết thúc, tiêu đề, địa điểm, `bởi <tên>`, `<n> người`, badge `Tôi tổ chức` / `Đã đăng ký`.
-  - Sự kiện đã bắt đầu hiển thị mờ.
-  - Nút theo quyền:
-    - Chủ sự kiện hoặc admin → Sửa / Xoá / `Người tham gia (n)`
-    - User khác, sự kiện chưa bắt đầu → Đăng ký / Hủy đăng ký (gọi API của TV3)
-    - Đã bắt đầu mà đã đăng ký → chỉ còn Hủy
-  - Danh sách rỗng → `Chưa có sự kiện nào`.
-- **`EventFormModal`:** dùng chung cho tạo và sửa, thời gian nhập bằng `datetime-local`.
-- **`ConfirmModal`:** hỏi xác nhận trước khi xoá.
-- **`ParticipantsModal({ show, eventId, onHide })`:** mở từ nút `Người tham gia (n)`, gọi `GET /events/:id/participants`, hiện bảng STT / Tên / Email. Rỗng → `Chưa có ai tham gia`.
-- **`dateUtils`:** `groupByDay`, `formatTime`, `toLocalInput`. `toLocalInput` phải giữ giờ địa phương, có test.
-
-**File sở hữu**
-- `backend/controllers/eventController.js`, `backend/tests/events.test.js`
-- `frontend/src/pages/Events.js`
-- `frontend/src/components/EventList.js`, `frontend/src/components/EventFormModal.js`, `frontend/src/components/ConfirmModal.js`, `frontend/src/components/ParticipantsModal.js`
-- `frontend/src/dateUtils.js`, `frontend/src/dateUtils.test.js`
-
-**Nghiệm thu**
-- [ ] `npm test` qua các test sự kiện (xem plan Task 2).
-- [ ] Tạo đủ 3 sự kiện → nút Tạo bị vô hiệu; xoá 1 → bật lại.
-- [ ] Sửa sự kiện → giờ trong form khớp giờ đang hiển thị, không lệch múi giờ.
-- [ ] User B không thấy nút Sửa/Xoá trên sự kiện của user A; admin thì thấy.
-- [ ] B và C đăng ký sự kiện của A → A bấm `Người tham gia (2)` thấy tên + email của B, C; B gọi thẳng `GET /api/events/:id/participants` → 403.
-
----
-
-## TV3 — Tham gia & quản trị (plan Task 3 + Task 4 + Task 7)
-
-**Nghiệp vụ: đăng ký tham gia**
-1. User đăng ký tham gia sự kiện của người khác. Người tham gia được lưu vào mảng `participants` của sự kiện, dùng `$addToSet` nên đăng ký 2 lần cũng không bị trùng.
-2. Không được đăng ký:
-   - Sự kiện của chính mình → 400
-   - Sự kiện đã bắt đầu (`startTime <= now`) → 400
-   - Admin không đăng ký → 403
-3. Hủy đăng ký lúc nào cũng được (`$pull`).
-4. **Lịch của tôi** = sự kiện mình tạo + sự kiện mình đã đăng ký, xếp theo thời gian bắt đầu.
-
-**Nghiệp vụ: admin quản lý tài khoản**
-1. Admin xem danh sách tài khoản (không kèm password).
-2. **Khoá:** đặt `lockedAt = now`. **Mở khoá:** đặt `lockedAt = null`. Không khoá được tài khoản admin.
-3. **Xoá:** chỉ khi tài khoản đã **bị khoá từ 30 ngày trở lên**. Chưa khoá hoặc khoá chưa đủ 30 ngày → 400 `Chỉ xoá được tài khoản đã khoá từ 30 ngày`. Khi xoá, làm lần lượt:
-   1. Xoá mọi sự kiện người đó tạo.
-   2. Gỡ người đó khỏi `participants` của mọi sự kiện.
-   3. Xoá tài khoản.
-4. Không xoá được tài khoản admin.
-
-**API**
-
-| Method | Đường dẫn | Quyền | Kết quả |
+| Method | Đường dẫn | Quyền | Ghi chú |
 |---|---|---|---|
-| GET | /api/events/mine | đăng nhập | sự kiện của tôi, sort `startTime` |
-| POST | /api/events/:id/register | user | 200 event |
-| DELETE | /api/events/:id/register | đăng nhập | 200 event |
-| GET | /api/users | admin | danh sách user |
-| PATCH | /api/users/:id/lock | admin | 200 user |
-| PATCH | /api/users/:id/unlock | admin | 200 user |
-| DELETE | /api/users/:id | admin | 200 `{ message: 'Đã xoá' }` |
+| POST | /api/auth/register · /api/auth/login | công khai | trả `{ token, user }` |
+| GET | /api/auth/me | đăng nhập | |
+| PATCH | /api/auth/me | đăng nhập | `{ name }` (BR-09) |
+| PATCH | /api/auth/password | đăng nhập | `{ currentPassword, newPassword }` (BR-09) |
+| GET | /api/users | admin | |
+| PATCH | /api/users/:id/lock · /unlock | admin | BR-42, BR-45 |
+| DELETE | /api/users/:id | admin | BR-43, BR-44 |
+| GET | /api/public/categories | công khai | đọc từ `constants/categories.js` của TV2 |
+| GET | /api/public/events/open | công khai (`optionalAuth`) | `?q=&category=&mode=`; chỉ trả sự kiện `status = 'open'`, xếp theo `regCloseAt` tăng dần (BR-39) |
+| GET | /api/public/events/:id | công khai (`optionalAuth`) | chi tiết; `canSeeOnline` = đã đăng ký / người tạo / admin (BR-16) |
 
-**Giao diện**
-- **Lịch của tôi:** gọi `GET /events/mine` và hiển thị bằng `EventList` của TV2.
-- **Quản lý tài khoản** (chỉ admin):
-  - Bảng gồm: Tên, Email, Role, Trạng thái (`Hoạt động` / `Bị khoá từ dd/mm/yyyy`).
-  - Nút Khoá / Mở khoá.
-  - Nút Xoá chỉ bật khi đã khoá đủ 30 ngày. Chưa đủ thì hiện `còn N ngày`.
-  - Xoá phải xác nhận qua `ConfirmModal`.
-- **Cách demo khi chấm:** sửa `lockedAt` trong MongoDB lùi lại 31 ngày, nút Xoá sẽ bật.
+**Trang**
+- **Đăng nhập / Đăng ký tài khoản:** sau khi đăng nhập, quay về trang trước đó (BR-02).
+- **Hồ sơ cá nhân** (`/profile`).
+- **Quản lý tài khoản** (`/admin/users`).
+- **Đang mở đăng ký** (`/open`): lưới thẻ sự kiện, tìm theo tên, lọc theo danh mục và hình thức.
+- **Chi tiết sự kiện** (`/events/:id`): khung đăng ký đổi theo `status` và `isRegistered`. Chưa mở thì hiện "Mở đăng ký lúc …"; khách thì hiện "Đăng nhập để đăng ký". Nút Đăng ký dẫn tới trang của TV3.
+- **Thanh menu** trong `App.js`: theo canvas; avatar dẫn tới trang Hồ sơ; admin có thêm 2 mục quản lý.
+- `AuthContext`, `ProtectedRoute` (chặn trang cần đăng nhập, chặn trang chỉ dành cho admin), và route công khai.
 
 **File sở hữu**
-- `backend/controllers/registrationController.js`, `backend/controllers/userController.js`
-- `backend/tests/registration.test.js`, `backend/tests/users.test.js`
-- `frontend/src/pages/MySchedule.js`, `frontend/src/pages/AdminUsers.js`
+- Backend: `middleware/auth.js`, `controllers/authController.js`, `controllers/userController.js`, `controllers/publicController.js`, `routes/auth.js`, `routes/users.js`, `routes/public.js`, `tests/helpers.js`, `tests/auth.test.js`, `tests/users.test.js`, `tests/public.test.js`.
+- Frontend: `App.js`, `AuthContext.js`, `components/ProtectedRoute.js`, `pages/Login.js`, `pages/Register.js`, `pages/Profile.js`, `pages/AdminUsers.js`, `pages/OpenEvents.js`, `pages/EventDetail.js`.
+- Khác: `README.md` (tài khoản demo, hướng dẫn chạy).
 
 **Nghiệm thu**
-- [ ] `npm test` qua các test đăng ký tham gia và quản lý tài khoản (xem plan Task 3, 4).
-- [ ] B đăng ký sự kiện của A → số người tăng 1, sự kiện xuất hiện trong Lịch của tôi của B; hủy → biến mất.
-- [ ] Khoá B → B bị chặn ngay; Xoá B bị vô hiệu với dòng `còn 30 ngày`.
-- [ ] Lùi `lockedAt` 31 ngày → xoá B thành công, sự kiện của B biến mất khỏi trang Sự kiện.
+- [ ] Test: đăng ký có gửi `role` vẫn ra `user`; email trùng khác hoa thường → 409; token của user vừa bị khoá → 403; đổi mật khẩu sai mật khẩu hiện tại → 400.
+- [ ] Test: xoá tài khoản khoá 29 ngày → 400; khoá 30 ngày → xoá đúng phạm vi ở BR-44.
+- [ ] Test: khách gọi `/public/events/:id` của sự kiện online không thấy `link`/`password`; người đã đăng ký thì thấy.
+- [ ] Bằng tay: khách mở trang Chi tiết → bấm Đăng ký → đăng nhập → quay lại đúng sự kiện.
+
+---
+
+## TV2 — Sự kiện & thời gian
+
+**Quy tắc phụ trách:** BR-10…29.
+- Các trường dữ liệu, giới hạn 3 sự kiện, quyền sửa/xoá.
+- Số chỗ không được nhỏ hơn số người đã đăng ký (BR-14).
+- Xoá sự kiện thì xoá luôn các lượt đăng ký của nó.
+- Thứ tự các mốc thời gian; khoá trường Mở ĐK khi đã mở (BR-21); chỉ gia hạn Đóng ĐK (BR-22); đóng sớm (BR-23); mở lại (BR-24).
+- Sửa giờ sự kiện (BR-25); sự kiện đã bắt đầu thì không sửa (BR-26); trạng thái (BR-27); tab Sắp tới / Đã qua (BR-28).
+
+**Model `Event` mới** (thay mảng `participants`): `title, description, category, startTime, endTime, regOpenAt, regCloseAt, mode, location, online { platform, link, meetingId, password, guide }, capacity, coverImage, createdBy, timestamps`.
+
+**API**
+
+| Method | Đường dẫn | Quyền | Ghi chú |
+|---|---|---|---|
+| GET | /api/events | đăng nhập | `?tab=upcoming|past&q=&owner=`; mọi sự kiện, xếp theo `startTime`; dùng cho trang Sự kiện (TV3) và Quản lý sự kiện |
+| POST | /api/events | đăng nhập | `multipart/form-data` (ảnh bìa); BR-10, BR-11, BR-19, BR-20 |
+| PUT | /api/events/:id | người tạo / admin | BR-13, BR-14, BR-21, BR-22, BR-25, BR-26 |
+| DELETE | /api/events/:id | người tạo / admin | BR-15 (xoá kèm Registration) |
+| POST | /api/events/:id/close | người tạo / admin | BR-23: `regCloseAt = now`, chỉ khi đang mở |
+| (tĩnh) | /uploads/... | công khai | ảnh bìa; JPG/PNG ≤ 2 MB |
+
+**Trang**
+- **Tạo / Sửa sự kiện** (`/events/new`, `/events/:id/edit`): dùng chung `pages/EventForm.js`.
+  - Trường bị khoá thì hiện tắt kèm lý do (BR-21, BR-26).
+  - Đóng ĐK chỉ cho chọn mốc muộn hơn mốc hiện tại.
+  - Trang Sửa có nút "Đóng đăng ký" (BR-23), số người tham gia, và vùng xoá sự kiện.
+  - Bộ đếm `n/3` khi tạo.
+- **Quản lý sự kiện** (`/admin/events`): tab Sắp tới / Đã qua, tìm theo tên, lọc theo người tạo.
+- **Component dùng chung:** `ConfirmModal`, `dateUtils` (`toLocalInput`, `formatTime`, `groupByDay`).
+
+**File sở hữu**
+- Backend: `models/Event.js`, `constants/categories.js`, `utils/eventStatus.js`, `utils/eventJson.js`, `controllers/eventController.js`, `routes/events.js`, `tests/events.test.js`, `tests/eventTime.test.js`, `db/events.json`.
+- Frontend: `pages/EventForm.js`, `pages/AdminEvents.js`, `components/ConfirmModal.js`, `dateUtils.js`, `dateUtils.test.js`.
+
+**Nghiệm thu**
+- [ ] Test `getEventStatus`: đủ 6 trạng thái, đúng thứ tự xét trong BR-27.
+- [ ] Test các quy tắc thời gian:
+  - Đóng ĐK sau giờ bắt đầu → 400.
+  - Sửa lùi Đóng ĐK → 400; gia hạn → 200.
+  - Đóng sớm khi chưa mở → 400.
+  - Đóng sớm rồi gia hạn → mở lại.
+  - Dời giờ bắt đầu sớm hơn Đóng ĐK → 400.
+  - Sửa sự kiện đã bắt đầu → 400.
+  - Sửa Mở ĐK khi đã mở → 400.
+- [ ] Test: tạo sự kiện thứ 4 → 400; giảm số chỗ dưới số đã đăng ký → 400; người khác sửa → 403.
+- [ ] Test: response không lộ `online.link` cho người không có quyền.
+- [ ] Bằng tay: `datetime-local` không lệch múi giờ khi sửa; upload ảnh > 2 MB bị từ chối.
+- [ ] `db/events.json` có đủ các trường mới. Có ít nhất một sự kiện cho mỗi trạng thái: chưa mở, đang mở, hết chỗ, đã đóng, đã kết thúc.
+
+---
+
+## TV3 — Đăng ký tham gia & lịch
+
+**Quy tắc phụ trách:** BR-31…40.
+- Ai được đăng ký: chỉ khi sự kiện đang mở, không phải sự kiện của mình, không phải admin, mỗi người một lượt (BR-31).
+- Form: SĐT bắt buộc, ghi chú tối đa 300 ký tự (BR-32).
+- Sửa thông tin đăng ký khi đăng ký chưa đóng (BR-34); huỷ trước giờ bắt đầu và trả lại chỗ (BR-35).
+- Không vượt số chỗ khi nhiều người đăng ký cùng lúc (BR-36).
+- SĐT và ghi chú chỉ người tạo và admin xem được (BR-37).
+- Collection `Registration` (BR-38); các trang lịch (BR-39); nút trên thẻ sự kiện (BR-40).
+
+**Model `Registration`:** `event, user, phone, note, timestamps`; unique index `(event, user)`.
+
+**API**
+
+| Method | Đường dẫn | Quyền | Ghi chú |
+|---|---|---|---|
+| GET | /api/events/mine | đăng nhập | sự kiện mình tạo + sự kiện mình đã đăng ký, xếp theo `startTime` |
+| POST | /api/events/:id/register | user | `{ phone, note }`; BR-31…33, BR-36 |
+| PUT | /api/events/:id/register | user | sửa `{ phone, note }`; BR-34 |
+| DELETE | /api/events/:id/register | user | BR-35 |
+| GET | /api/registrations/mine | đăng nhập | `?tab=upcoming|past`; mỗi phần tử = `{ registration, event }` |
+| GET | /api/events/:id/participants | người tạo / admin | `{ event, participants: [{ _id, name, email, phone, note, registeredAt }] }` theo thứ tự đăng ký (BR-37) |
+
+**Trang**
+- **Sự kiện** (`/events`) và **Lịch của tôi** (`/my-schedule`): 2 chế độ.
+  - Chi tiết (mặc định): `EventList`, nhóm theo ngày.
+  - Lịch: `EventCalendar`, gồm lịch tháng và dòng giờ của ngày được chọn.
+  - Nút trên thẻ theo BR-40.
+- **Đăng ký tham gia** (`/events/:id/register`): form, màn hình thành công, chế độ sửa thông tin.
+- **Sự kiện tôi đã đăng ký** (`/my-registrations`): tab Sắp tới / Đã qua; sửa thông tin, huỷ đăng ký (hỏi xác nhận bằng `ConfirmModal`).
+- **Người tham gia** (`/events/:id/participants`): bảng; API trả 403 thì hiện màn hình "không có quyền".
+
+**File sở hữu**
+- Backend: `models/Registration.js`, `utils/registrationStats.js`, `controllers/registrationController.js`, `routes/registrations.js`, `tests/registration.test.js`, `db/registrations.json`.
+- Frontend: `pages/Events.js`, `pages/MySchedule.js`, `pages/EventRegister.js`, `pages/MyRegistrations.js`, `pages/Participants.js`, `components/EventList.js`, `components/EventCalendar.js`.
+
+**Nghiệm thu**
+- [ ] Test: đăng ký sự kiện của mình → 400; khi chưa mở / đã đóng / hết chỗ → 400; đăng ký lần 2 → 409; admin đăng ký → 403.
+- [ ] Test: hai request đăng ký cùng lúc vào chỗ cuối cùng → chỉ một request thành công (BR-36).
+- [ ] Test: sửa thông tin sau khi đóng đăng ký → 400; mở lại (TV2 gia hạn) thì sửa được; huỷ sau giờ bắt đầu → 400.
+- [ ] Test: người không phải người tạo gọi `/participants` → 403.
+- [ ] `db/registrations.json` khớp với `db/events.json`.
+- [ ] Bằng tay: chuyển Chi tiết ↔ Lịch; chọn ngày trong lịch → hiện dòng giờ; bấm vào khối sự kiện → hiện thẻ chi tiết với đúng các nút theo quyền.
