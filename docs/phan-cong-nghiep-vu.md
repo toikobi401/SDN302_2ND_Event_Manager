@@ -100,7 +100,7 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 | GET | /api/auth/me | đăng nhập | user hiện tại từ DB: `_id, name, email, role, lockedAt, createdAt, updatedAt`; không trả password hoặc `__v` (BR-06, BR-08, BR-09) |
 | PATCH | /api/auth/me | đăng nhập | `{ name }` (BR-09) |
 | PATCH | /api/auth/password | đăng nhập | `{ currentPassword, newPassword, confirmPassword }`; thành công trả `{ message }` (BR-09) |
-| GET | /api/users | admin | |
+| GET | /api/users | admin | trả mảng tài khoản gồm `_id, name, email, role, lockedAt, createdAt, updatedAt`, xếp theo `createdAt` tăng dần; không trả password (BR-41) |
 | PATCH | /api/users/:id/lock · /unlock | admin | BR-42, BR-45 |
 | DELETE | /api/users/:id | admin | BR-43, BR-44 |
 | GET | /api/public/categories | công khai | đọc từ `constants/categories.js` của TV2 |
@@ -117,7 +117,7 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 - `AuthContext`, `ProtectedRoute` (chặn trang cần đăng nhập, chặn trang chỉ dành cho admin), và route công khai.
 
 **File sở hữu**
-- Backend: `middleware/auth.js`, `controllers/authController.js`, `controllers/userController.js`, `controllers/publicController.js`, `routes/auth.js`, `routes/users.js`, `routes/public.js`, `services/authService.js`, `models/RefreshSession.js`, `constants/auth.js`, `utils/tokens.js`, `utils/authCookies.js`, `tests/helpers.js`, `tests/auth.test.js`, `tests/authSession.test.js`, `tests/authMe.test.js`, `tests/profileUpdate.test.js`, `tests/users.test.js`, `tests/public.test.js`.
+- Backend: `middleware/auth.js`, `controllers/authController.js`, `controllers/userController.js`, `controllers/publicController.js`, `routes/auth.js`, `routes/users.js`, `routes/public.js`, `services/authService.js`, `services/userService.js`, `models/RefreshSession.js`, `constants/auth.js`, `utils/tokens.js`, `utils/authCookies.js`, `tests/helpers.js`, `tests/auth.test.js`, `tests/authSession.test.js`, `tests/authMe.test.js`, `tests/profileUpdate.test.js`, `tests/users.test.js`, `tests/public.test.js`.
 - Frontend: `App.js`, `AuthContext.js`, `AuthContext.test.js`, `api.js` (dùng chung), `api.test.js`, `components/ProtectedRoute.js`, `pages/Login.js`, `pages/Register.js`, `pages/Profile.js`, `pages/AdminUsers.js`, `pages/OpenEvents.js`, `pages/EventDetail.js`.
 - Khác: `README.md` (tài khoản demo, hướng dẫn chạy).
 
