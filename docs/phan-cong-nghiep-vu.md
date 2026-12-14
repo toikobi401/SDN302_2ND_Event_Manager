@@ -19,7 +19,7 @@ BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc c�
 ## 0. Đã có sẵn
 
 - **Khung backend MVC:** mọi route bên dưới **đã được nối sẵn** tới controller stub, trả `501 Chưa cài đặt`. Error handler nằm trong `app.js`.
-- **Khung frontend:** mọi trang đã có trong router (`App.js`) dưới dạng stub `TODO(TVx)`.
+- **Frontend mockup:** mọi trang đã dựng xong theo canvas, chạy trên `src/mocks/data.js` + `src/mocks/api.js`. Mỗi hàm trong `src/mocks/api.js` ứng với một endpoint ở bảng API của từng người, có `TODO(TVx)` ghi dòng thay bằng `api.get/post…` thật. Việc còn lại của frontend: thay các hàm mock bằng API thật, rồi xoá `src/mocks` (và `src/mocks/api.test.js`).
 - **Gọi API:** `frontend/src/api.js` (axios, gắn sẵn token) và `errMsg(err)`.
 - **Model hiện có:** `User` và `Event` (bản mới theo BR-10, BR-17, BR-19, kèm `constants/categories.js`). `Event` chỉ kiểm tra ràng buộc không phụ thuộc thời điểm hiện tại; các quy tắc theo *now* (BR-20…26) TV2 kiểm tra ở controller. Đã có `Registration` (BR-32, BR-38: SĐT, ghi chú, unique theo cặp sự kiện + user).
 - **Dữ liệu mẫu:** `backend/db/` đã theo mô hình mới: 6 tài khoản, 7 sự kiện đủ các trạng thái, 11 lượt đăng ký. Cách nhập xem README.
