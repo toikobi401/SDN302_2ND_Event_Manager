@@ -114,7 +114,7 @@ frontend/src/
   components/ EventList.js EventFormModal.js ProtectedRoute.js
 ```
 
-Frontend gọi API qua `"proxy": "http://localhost:5000"` trong `frontend/package.json` → không cần `cors`.
+Frontend gọi thẳng `http://localhost:5000/api` (đổi được bằng `REACT_APP_API_URL`); backend bật `cors()`. *(Đã bỏ CRA proxy: trường `"proxy"` làm dev server CRA 5 lỗi `allowedHosts` trên máy không có IP LAN private.)*
 
 ## 9. Giao diện
 
@@ -146,5 +146,5 @@ Frontend gọi API qua `"proxy": "http://localhost:5000"` trong `frontend/packag
 - Admin không đăng ký tham gia sự kiện.
 - Sự kiện đã bắt đầu thì không đăng ký được; vẫn hiển thị trên lịch chung (mờ).
 - Người tạo sự kiện và admin xem được danh sách người tham gia (tên + email); user khác chỉ thấy **số** người. *(Bổ sung theo yêu cầu người dùng; việc kèm email và cho admin xem là quyết định của Claude.)*
-- Dùng CRA proxy thay cho `cors`.
+- Dùng `cors` ở backend, không dùng CRA proxy (theo yêu cầu người dùng).
 - Đăng nhập bằng email.

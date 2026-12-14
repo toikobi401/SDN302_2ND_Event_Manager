@@ -20,7 +20,7 @@ npm start                # http://localhost:5000
 # Frontend (terminal khác)
 cd frontend
 npm install
-npm start                # http://localhost:3000, gọi /api qua proxy sang :5000
+npm start                # http://localhost:3000, gọi thẳng API ở :5000
 ```
 
 ## Dữ liệu mẫu

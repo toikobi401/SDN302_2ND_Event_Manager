@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-// Gọi /api qua proxy của CRA (frontend/package.json → http://localhost:5000)
-const api = axios.create({ baseURL: '/api' });
+// Gọi thẳng backend (backend bật CORS). Đổi địa chỉ bằng REACT_APP_API_URL nếu cần.
+const api = axios.create({ baseURL: process.env.REACT_APP_API_URL || 'http://localhost:5000/api' });
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');

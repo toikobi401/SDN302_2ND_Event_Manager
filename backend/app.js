@@ -1,6 +1,9 @@
 const express = require('express');
+const cors = require('cors');
 
 const app = express();
+// Frontend (:3000) gọi thẳng backend (:5000); token gửi qua header nên không cần credentials
+app.use(cors());
 app.use(express.json());
 
 app.use('/api/auth', require('./routes/auth'));

@@ -4,7 +4,7 @@
 
 **Goal:** Web quản lý sự kiện/lịch trình với hai role (admin, user), JWT, giới hạn 3 sự kiện/user, đăng ký tham gia, admin khoá/xoá tài khoản.
 
-**Architecture:** Backend Express 5 + mongoose theo MVC (`models/ controllers/ routes/ middleware/`), `app.js` chỉ dựng app để test được, `index.js` kết nối DB và listen. Frontend CRA + React-Bootstrap, `react-router-dom` cho trang, `axios` gọi `/api` qua CRA proxy, `AuthContext` giữ user.
+**Architecture:** Backend Express 5 + mongoose theo MVC (`models/ controllers/ routes/ middleware/`), `app.js` chỉ dựng app để test được, `index.js` kết nối DB và listen. Frontend CRA + React-Bootstrap, `react-router-dom` cho trang, `axios` gọi thẳng `http://localhost:5000/api` (backend bật `cors`), `AuthContext` giữ user.
 
 **Tech Stack:** Node 24, Express 5, mongoose, jsonwebtoken, bcryptjs, dotenv, nodemon; test backend bằng `node:test` + `fetch` có sẵn + `mongodb-memory-server` (devDependency). React 19, react-bootstrap, react-router-dom, axios; test frontend bằng jest của CRA.
 
@@ -191,14 +191,14 @@ Không tìm thấy → 404. Target là admin → 400 `Không thể thao tác tr�
 ### Task 5: Frontend nền tảng — routing, auth, đăng nhập/đăng ký
 
 **Files:**
-- Modify: `frontend/package.json` (`"proxy": "http://localhost:5000"`), `frontend/src/index.js` (import `bootstrap/dist/css/bootstrap.min.css`, bọc `BrowserRouter` + `AuthProvider`), `frontend/src/App.js`
+- Modify: `frontend/src/index.js` (import `bootstrap/dist/css/bootstrap.min.css`, bọc `BrowserRouter` + `AuthProvider`), `frontend/src/App.js`
 - Delete: `frontend/src/App.css`, `frontend/src/logo.svg`, `frontend/src/App.test.js` (test mẫu CRA sẽ hỏng)
 - Create: `frontend/src/api.js`, `frontend/src/AuthContext.js`, `frontend/src/dateUtils.js`, `frontend/src/components/ProtectedRoute.js`, `frontend/src/pages/Login.js`, `frontend/src/pages/Register.js`
 - Test: `frontend/src/dateUtils.test.js`
 
 **Interfaces:**
 - Produces:
-  - `api.js` → default axios instance `baseURL: '/api'`, interceptor gắn `Authorization: Bearer ${localStorage.token}`; `errMsg(err): string` = `err.response?.data?.message || 'Có lỗi xảy ra'`.
+  - `api.js` → default axios instance `baseURL: process.env.REACT_APP_API_URL || 'http://localhost:5000/api'`, interceptor gắn `Authorization: Bearer ${localStorage.token}`; `errMsg(err): string` = `err.response?.data?.message || 'Có lỗi xảy ra'`.
   - `AuthContext.js` → `AuthProvider`, `useAuth(): { user, loading, login(email, password), register(name, email, password), logout() }`; `user` có `_id, name, email, role, lockedAt`. Khi mount có token → `GET /auth/me`, lỗi thì xoá token.
   - `ProtectedRoute` → `<ProtectedRoute adminOnly?>{children}</ProtectedRoute>`: đang loading → spinner; chưa đăng nhập → `<Navigate to="/login">`; `adminOnly` mà không phải admin → `<Navigate to="/events">`.
   - `dateUtils.js` → `groupByDay(events): Array<{ day: string, events: Event[] }>` (key = `new Date(startTime).toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })`, giữ thứ tự đầu vào), `formatTime(date): string` (`HH:mm` vi-VN), `toLocalInput(date): string` (`YYYY-MM-DDTHH:mm` giờ địa phương).
