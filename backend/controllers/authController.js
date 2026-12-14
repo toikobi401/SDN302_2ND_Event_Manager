@@ -14,7 +14,7 @@ exports.login = async (req, res) => {
 };
 
 exports.me = async (req, res) => {
-  return res.json(req.user);
+  return res.json(authService.getProfile(req.user));
 };
 
 exports.refresh = async (req, res) => {

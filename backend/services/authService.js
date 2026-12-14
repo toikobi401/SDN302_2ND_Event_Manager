@@ -17,6 +17,11 @@ function safeUser(user) {
   return { _id: user._id, name: user.name, email: user.email, role: user.role, lockedAt: user.lockedAt };
 }
 
+// BR-06, BR-08, BR-09: user đã được middleware đọc từ DB; chỉ trả trường hồ sơ.
+function getProfile(user) {
+  return { ...safeUser(user), createdAt: user.createdAt, updatedAt: user.updatedAt };
+}
+
 async function createSession(user) {
   const refreshToken = newRefreshToken();
   const session = new RefreshSession({
@@ -108,4 +113,4 @@ async function logout(refreshToken) {
   if (validRefreshToken(refreshToken)) await RefreshSession.deleteOne({ tokenHash: hashRefreshToken(refreshToken) });
 }
 
-module.exports = { register, login, authenticate, refresh, logout };
+module.exports = { register, login, authenticate, getProfile, refresh, logout };
