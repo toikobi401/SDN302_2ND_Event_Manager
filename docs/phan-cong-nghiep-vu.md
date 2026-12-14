@@ -101,7 +101,7 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 | PATCH | /api/auth/me | đăng nhập | `{ name }` (BR-09) |
 | PATCH | /api/auth/password | đăng nhập | `{ currentPassword, newPassword, confirmPassword }`; thành công trả `{ message }` (BR-09) |
 | GET | /api/users | admin | trả mảng tài khoản gồm `_id, name, email, role, lockedAt, createdAt, updatedAt`, xếp theo `createdAt` tăng dần; không trả password (BR-41) |
-| PATCH | /api/users/:id/lock · /unlock | admin | BR-42, BR-45 |
+| PATCH | /api/users/:id/lock · /unlock | admin | không cần body; trả user an toàn. Khoá đặt `lockedAt = now` và thu hồi mọi phiên; mở khoá đặt `null`. Cấm cả khoá/mở khoá admin (BR-08, BR-42, BR-45) |
 | DELETE | /api/users/:id | admin | BR-43, BR-44 |
 | GET | /api/public/categories | công khai | đọc từ `constants/categories.js` của TV2 |
 | GET | /api/public/events/open | công khai (`optionalAuth`) | `?q=&category=&mode=`; chỉ trả sự kiện `status = 'open'`, xếp theo `regCloseAt` tăng dần (BR-39) |

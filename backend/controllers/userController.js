@@ -9,11 +9,15 @@ exports.list = async (req, res) => {
 };
 
 exports.lock = async (req, res) => {
-  res.status(501).json({ message: 'Chưa cài đặt (TV1: lock)' });
+  const user = await userService.lock(req.params.id);
+  res.set('Cache-Control', 'no-store');
+  return res.json(user);
 };
 
 exports.unlock = async (req, res) => {
-  res.status(501).json({ message: 'Chưa cài đặt (TV1: unlock)' });
+  const user = await userService.unlock(req.params.id);
+  res.set('Cache-Control', 'no-store');
+  return res.json(user);
 };
 
 exports.remove = async (req, res) => {

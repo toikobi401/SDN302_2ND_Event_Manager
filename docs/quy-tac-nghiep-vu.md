@@ -206,6 +206,7 @@ Mở ĐK  <  Đóng ĐK  ≤  Bắt đầu  <  Kết thúc
 - **BR-41 — Xem danh sách tài khoản**, không kèm mật khẩu. **[chốt]**
 - **BR-42 — Khoá và mở khoá.** **[chốt]**
   - Khoá: `lockedAt = now`. Mở khoá: `lockedAt = null`.
+  - Khoá thu hồi ngay mọi phiên đăng nhập của user (BR-08). Mở khoá cho phép đăng nhập lại, không khôi phục những phiên đã thu hồi.
   - Tài khoản bị khoá không đăng nhập được và bị chặn ngay khi đang dùng (BR-08).
 - **BR-43 — Xoá tài khoản** chỉ khi đã khoá đủ 30 ngày (BR-30). **[chốt]**
   - Chưa đủ → 400 `Chỉ xoá được tài khoản đã khoá từ 30 ngày`.
@@ -214,7 +215,9 @@ Mở ĐK  <  Đóng ĐK  ≤  Bắt đầu  <  Kết thúc
 - **BR-44 — Khi xoá một tài khoản**, xoá luôn: **[chốt]**
   - các sự kiện người đó tạo, cùng mọi lượt đăng ký của các sự kiện đó;
   - các lượt đăng ký của chính người đó.
-- **BR-45 — Không khoá hay xoá được tài khoản admin.** **[đề xuất]**
+- **BR-45 — Bảo vệ tài khoản admin.**
+  - Không khoá hoặc mở khoá tài khoản admin, kể cả chính admin đang thao tác → 400 `Không thể thao tác trên tài khoản admin`. **[chốt 14/12/2026]**
+  - Không xoá tài khoản admin. **[đề xuất]**
 
 ## H. Quy ước chung
 
