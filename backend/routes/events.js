@@ -1,6 +1,7 @@
 // Chủ sở hữu: TV2 — xem docs/phan-cong-nghiep-vu.md
 const router = require('express').Router();
 const { auth } = require('../middleware/auth');
+const { uploadCover } = require('../middleware/upload');
 const events = require('../controllers/eventController');
 const reg = require('../controllers/registrationController');
 
@@ -9,8 +10,8 @@ router.use(auth);
 // /mine phải đứng trước /:id
 router.get('/mine', reg.mine);
 router.get('/', events.list);
-router.post('/', events.create);
-router.put('/:id', events.update);
+router.post('/', uploadCover, events.create); // multipart, ảnh ở trường "cover"
+router.put('/:id', uploadCover, events.update);
 router.delete('/:id', events.remove);
 router.post('/:id/close', events.close);
 
