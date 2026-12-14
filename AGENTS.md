@@ -6,7 +6,7 @@ Event Manager là web quản lý sự kiện và lịch trình, bài tập nhóm
 
 Thứ tự ưu tiên khi các nguồn mâu thuẫn:
 
-1. **[docs/quy-tac-nghiep-vu.md](docs/quy-tac-nghiep-vu.md)**: quy tắc nghiệp vụ hiện hành. Mục 10 của file này liệt kê các tài liệu và code còn lệch.
+1. **[docs/quy-tac-nghiep-vu.md](docs/quy-tac-nghiep-vu.md)**: quy tắc nghiệp vụ hiện hành, đánh mã `BR-xx`. Mục J của file này liệt kê các tài liệu và code còn lệch. Khi code, test hay PR liên quan tới một quy tắc, ghi mã BR (ví dụ `// BR-22: chỉ gia hạn`).
 2. **Thiết kế UI** trên canvas Claude: https://claude.ai/artifact/PTsK6kyXmHYZ3xSQTsH9Tr. Canvas đang ở chế độ riêng tư, chỉ chủ repo xem được nếu chưa chia sẻ.
 3. [docs/phan-cong-nghiep-vu.md](docs/phan-cong-nghiep-vu.md): ai sở hữu file nào, quy ước Git.
 4. [docs/superpowers/specs/](docs/superpowers/specs/) và [docs/superpowers/plans/](docs/superpowers/plans/): thiết kế và kế hoạch ban đầu. **Một phần đã lỗi thời.**
@@ -47,7 +47,7 @@ Cách nhập dữ liệu mẫu và danh sách tài khoản demo: xem [README.md]
   - Chữ hiển thị bằng tiếng Việt; dùng component React-Bootstrap.
   - Màu và quy ước nút theo artboard *Thành phần & quy ước* trên canvas.
   - Danh mục và màu khai báo **một lần**, dùng chung cho backend và frontend.
-- **Ngày giờ:** lưu UTC; hiển thị `vi-VN`. Với `<input type="datetime-local">`, chuyển bằng giờ địa phương, **không dùng `toISOString().slice(0,16)`** (sẽ lệch múi giờ).
+- **Ngày giờ** (BR-19 … BR-29): mọi so sánh thời gian làm ở backend theo giờ server; lưu UTC; hiển thị `vi-VN`. Với `<input type="datetime-local">`, chuyển bằng giờ địa phương, **không dùng `toISOString().slice(0,16)`** (sẽ lệch múi giờ).
 
 ## Làm việc nhóm & Git
 
@@ -69,4 +69,4 @@ Cách nhập dữ liệu mẫu và danh sách tài khoản demo: xem [README.md]
 
 - Backend mới có model, seed, routes đã nối sẵn. Controller và middleware `auth` vẫn là stub trả `501`.
 - Frontend mới có khung trang và router.
-- Thiết kế UI đã vượt trước code. Theo `docs/quy-tac-nghiep-vu.md` mục 10, model `Event`, dữ liệu mẫu và các tài liệu spec/plan/phân công **cần cập nhật** trước khi code các tính năng mới: collection `Registration`, các trường danh mục, hình thức online, số chỗ, hạn đăng ký, ảnh bìa, và API công khai cho khách.
+- Thiết kế UI đã vượt trước code. Theo `docs/quy-tac-nghiep-vu.md` mục J, model `Event`, dữ liệu mẫu và các tài liệu spec/plan/phân công **cần cập nhật** trước khi code các tính năng mới: collection `Registration`, các trường danh mục, hình thức online, số chỗ, Mở ĐK / Đóng ĐK, ảnh bìa, và API công khai cho khách.
