@@ -1,18 +1,31 @@
 // Chủ sở hữu: TV1 — xem docs/phan-cong-nghiep-vu.md
 
 const authService = require('../services/authService');
+const { readRefreshCookie, sendSession, clearRefreshCookie } = require('../utils/authCookies');
 
 exports.register = async (req, res) => {
   const result = await authService.register(req.body);
-  return res.status(201).json(result);
+  return sendSession(res, 201, result);
 };
 
 exports.login = async (req, res) => {
-  res.status(501).json({ message: 'Chưa cài đặt (TV1: login)' });
+  const result = await authService.login(req.body);
+  return sendSession(res, 200, result);
 };
 
 exports.me = async (req, res) => {
-  res.status(501).json({ message: 'Chưa cài đặt (TV1: me)' });
+  return res.json(req.user);
+};
+
+exports.refresh = async (req, res) => {
+  const result = await authService.refresh(readRefreshCookie(req));
+  return sendSession(res, 200, result);
+};
+
+exports.logout = async (req, res) => {
+  await authService.logout(readRefreshCookie(req));
+  clearRefreshCookie(res);
+  return res.json({ message: 'Đã đăng xuất' });
 };
 
 // PATCH /api/auth/me { name } — BR-09

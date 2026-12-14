@@ -62,7 +62,7 @@ BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc c�
 
 | Hàm / file | Chủ | Dùng bởi |
 |---|---|---|
-| `middleware/auth.js`: `auth`, `optionalAuth` (có token thì gắn `req.user`, không có thì cho qua), `requireAdmin`, `signToken` | TV1 | cả nhóm |
+| `middleware/auth.js`: `auth`, `optionalAuth` (có token thì gắn `req.user`, không có thì cho qua), `requireAdmin`, `signToken`; `services/authService.js`, `models/RefreshSession.js`, `constants/auth.js`, `utils/tokens.js`, `utils/authCookies.js` theo BR-08 | TV1 | cả nhóm |
 | `constants/categories.js`: danh sách 6 danh mục + màu | TV2 | TV1 (API danh mục), TV2 |
 | `models/Event.js` (bản mới) và `utils/eventStatus.js`: `getEventStatus(event, registeredCount, now)` | TV2 | TV1, TV3 |
 | `utils/eventJson.js`: `toEventJSON(event, { registeredCount, isRegistered, viewer, now })`, tự lọc thông tin online theo BR-16 / BR-49 | TV2 | TV1, TV3 |
@@ -70,6 +70,8 @@ BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc c�
 | `tests/helpers.js`: `setup`, `api`, `createUser` | TV1 | cả nhóm |
 
 Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai báo lại.
+
+BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các thành viên nên tạo phiên qua API đăng ký/đăng nhập; chỉ ký JWT bằng id user sẽ không đủ để gọi route có `auth`.
 
 **Thứ tự làm**
 - **Ngày 1:** mỗi người merge phần dùng chung của mình ở bảng trên. Trong lúc chờ, test tạo user và token bằng `createUser()`.
@@ -92,7 +94,9 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
 
 | Method | Đường dẫn | Quyền | Ghi chú |
 |---|---|---|---|
-| POST | /api/auth/register · /api/auth/login | công khai | trả `{ token, user }` |
+| POST | /api/auth/register · /api/auth/login | công khai | trả `{ token, user }`, cookie refresh HttpOnly; BR-08 |
+| POST | /api/auth/refresh | cookie phiên | trả `{ token, user }`, đổi cookie refresh; BR-08 |
+| POST | /api/auth/logout | cookie phiên (nếu có) | thu hồi phiên, xoá cookie; BR-08 |
 | GET | /api/auth/me | đăng nhập | |
 | PATCH | /api/auth/me | đăng nhập | `{ name }` (BR-09) |
 | PATCH | /api/auth/password | đăng nhập | `{ currentPassword, newPassword }` (BR-09) |
@@ -113,11 +117,13 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
 - `AuthContext`, `ProtectedRoute` (chặn trang cần đăng nhập, chặn trang chỉ dành cho admin), và route công khai.
 
 **File sở hữu**
-- Backend: `middleware/auth.js`, `controllers/authController.js`, `controllers/userController.js`, `controllers/publicController.js`, `routes/auth.js`, `routes/users.js`, `routes/public.js`, `tests/helpers.js`, `tests/auth.test.js`, `tests/users.test.js`, `tests/public.test.js`.
-- Frontend: `App.js`, `AuthContext.js`, `components/ProtectedRoute.js`, `pages/Login.js`, `pages/Register.js`, `pages/Profile.js`, `pages/AdminUsers.js`, `pages/OpenEvents.js`, `pages/EventDetail.js`.
+- Backend: `middleware/auth.js`, `controllers/authController.js`, `controllers/userController.js`, `controllers/publicController.js`, `routes/auth.js`, `routes/users.js`, `routes/public.js`, `services/authService.js`, `models/RefreshSession.js`, `constants/auth.js`, `utils/tokens.js`, `utils/authCookies.js`, `tests/helpers.js`, `tests/auth.test.js`, `tests/authSession.test.js`, `tests/users.test.js`, `tests/public.test.js`.
+- Frontend: `App.js`, `AuthContext.js`, `AuthContext.test.js`, `api.js` (dùng chung), `api.test.js`, `components/ProtectedRoute.js`, `pages/Login.js`, `pages/Register.js`, `pages/Profile.js`, `pages/AdminUsers.js`, `pages/OpenEvents.js`, `pages/EventDetail.js`.
 - Khác: `README.md` (tài khoản demo, hướng dẫn chạy).
 
 **Nghiệm thu**
+- [x] Test BR-08: access hết hạn → refresh và thử lại thành công; refresh token cũ/hết hạn bị từ chối; hai request refresh đồng thời chỉ một thành công; logout thu hồi phiên và JWT của phiên đó.
+- [x] Test frontend BR-08: nhiều request cùng hết hạn chỉ refresh một lần; không lặp vô hạn; không refresh khi thiếu quyền (403); không xoá phiên vì lỗi mạng.
 - [ ] Test: đăng ký có gửi `role` vẫn ra `user`; email trùng khác hoa thường → 409; token của user vừa bị khoá → 403; đổi mật khẩu sai mật khẩu hiện tại → 400.
 - [ ] Test: xoá tài khoản khoá 29 ngày → 400; khoá 30 ngày → xoá đúng phạm vi ở BR-44.
 - [ ] Test: khách gọi `/public/events/:id` của sự kiện online không thấy `link`/`password`. Người đã đăng ký: trước giờ bắt đầu chỉ thấy `guide`; đang diễn ra thì thấy `link`/`meetingId`/`password`; đã kết thúc thì không thấy (BR-49).

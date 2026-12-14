@@ -40,8 +40,15 @@ Cập nhật: 14/12/2026 · Nguồn sự thật về nghiệp vụ của dự á
   - Sai → 401 `Email hoặc mật khẩu không đúng`.
   - Tài khoản bị khoá → 403 `Tài khoản đã bị khoá`.
 - **BR-08 — Phiên đăng nhập.** **[chốt]**
-  - JWT payload `{ id }`, hết hạn sau 1 ngày.
+  - Access token là JWT HS256, payload có `{ id, sessionId }` và các claim `iat`, `exp`, `jti`; hết hạn sau **15 phút**. Thời hạn mới được chốt ngày 14/12/2026 khi bổ sung refresh token.
+  - Đăng ký/đăng nhập trả `{ token, user }` và cookie refresh token **7 ngày**, `HttpOnly`, `SameSite=Lax`, path `/api/auth`; bật `Secure` khi chạy production qua HTTPS. Refresh token là chuỗi ngẫu nhiên, DB chỉ lưu SHA-256 hash trong collection `RefreshSession`, không lưu token gốc.
+  - `POST /api/auth/refresh` đọc refresh token từ cookie, kiểm tra phiên và tài khoản rồi cấp JWT mới, đồng thời thay refresh token bằng thao tác nguyên tử. Token refresh cũ không dùng lại được. Refresh không kéo dài hạn tối đa 7 ngày tính từ lúc tạo phiên.
+  - Frontend gửi cookie với `withCredentials`; khi API trả 401, tự refresh rồi thử lại request **một lần**. Các request đồng thời trong một tab dùng chung một lần refresh. Chỉ xoá phiên khi server từ chối xác thực (401 hoặc tài khoản bị khoá), không tự xoá vì lỗi mạng.
+  - `POST /api/auth/logout` thu hồi phiên hiện tại và xoá cookie; JWT của phiên đó không dùng được nữa. Các lần đăng nhập khác có phiên riêng. Thiếu cookie vẫn cho đăng xuất thành công.
+  - Access token phải thuộc một phiên còn hiệu lực. JWT cũ không có `sessionId` cần đăng nhập lại sau khi cập nhật code.
   - Mỗi request đọc lại user trong DB: bị khoá thì chặn ngay dù token còn hạn; user không còn → 401.
+  - Khi kiểm tra phát hiện tài khoản bị khoá hoặc đã xoá, thu hồi mọi phiên của tài khoản đó; mở khoá không khôi phục phiên đã bị thu hồi.
+  - CORS chỉ cho frontend đã cấu hình (`FRONTEND_ORIGIN`, mặc định `http://localhost:3000`) gửi cookie. Các POST xác thực từ Origin khác bị từ chối; công cụ API không gửi Origin vẫn dùng được. Frontend/backend phải dùng cùng site (ví dụ cùng `localhost`, khác port).
 - **BR-09 — Hồ sơ cá nhân.** **[chốt trang; quy tắc đề xuất]**
   - Đổi được họ tên; email không đổi được.
   - Đổi mật khẩu cần đủ 3 điều kiện: đúng mật khẩu hiện tại, mật khẩu mới ≥ 6 ký tự và khác mật khẩu cũ, ô nhập lại khớp.

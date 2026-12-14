@@ -1,7 +1,31 @@
 // Chủ sở hữu: TV1 — xem docs/phan-cong-nghiep-vu.md
 const bcrypt = require('bcryptjs');
+const mongoose = require('mongoose');
 const User = require('../models/User');
-const { signToken } = require('../middleware/auth');
+const RefreshSession = require('../models/RefreshSession');
+const { REFRESH_TOKEN_MS } = require('../constants/auth');
+const { signToken, verifyToken, newRefreshToken, hashRefreshToken, validRefreshToken } = require('../utils/tokens');
+
+function fail(status, message) {
+  const error = new Error(message);
+  error.status = status;
+  throw error;
+}
+
+// BR-06: dùng danh sách trường cho phép với cả document mới tạo lẫn đăng nhập.
+function safeUser(user) {
+  return { _id: user._id, name: user.name, email: user.email, role: user.role, lockedAt: user.lockedAt };
+}
+
+async function createSession(user) {
+  const refreshToken = newRefreshToken();
+  const session = new RefreshSession({
+    user: user._id, tokenHash: hashRefreshToken(refreshToken), expiresAt: new Date(Date.now() + REFRESH_TOKEN_MS),
+  });
+  const token = signToken(user._id, session._id);
+  await session.save();
+  return { token, user: safeUser(user), refreshToken, expiresAt: session.expiresAt };
+}
 
 async function register(data) {
   const { name, email, password } = data || {};
@@ -11,14 +35,10 @@ async function register(data) {
     typeof email !== 'string' || !email.trim() ||
     typeof password !== 'string' || !password
   ) {
-    const error = new Error('Vui lòng nhập đủ thông tin');
-    error.status = 400;
-    throw error;
+    fail(400, 'Vui lòng nhập đủ thông tin');
   }
   if (password.length < 6) {
-    const error = new Error('Mật khẩu tối thiểu 6 ký tự');
-    error.status = 400;
-    throw error;
+    fail(400, 'Mật khẩu tối thiểu 6 ký tự');
   }
 
   // BR-04…06: role luôn là user, email chuẩn hoá, mật khẩu lưu hash.
@@ -29,15 +49,63 @@ async function register(data) {
     role: 'user',
   });
 
-  // BR-06: chỉ trả các trường an toàn, không trả mật khẩu vừa tạo.
-  const safeUser = {
-    _id: user._id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    lockedAt: user.lockedAt,
-  };
-  return { token: signToken(user._id), user: safeUser };
+  return createSession(user);
 }
 
-module.exports = { register };
+async function login(data) {
+  const { email, password } = data || {};
+  if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
+    fail(400, 'Vui lòng nhập đủ thông tin');
+  }
+  // BR-05, BR-07: email không phân biệt hoa thường, sai thông tin luôn cùng lỗi.
+  const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+password');
+  if (!user || !await bcrypt.compare(password, user.password)) fail(401, 'Email hoặc mật khẩu không đúng');
+  if (user.lockedAt) fail(403, 'Tài khoản đã bị khoá');
+  return createSession(user);
+}
+
+async function sessionUser(session, optional = false) {
+  const user = await User.findById(session.user);
+  if (!user || user.lockedAt) {
+    // BR-08: thu hồi mọi phiên của tài khoản đã xoá/bị khoá.
+    await RefreshSession.deleteMany({ user: session.user });
+    if (optional) return null;
+    fail(user ? 403 : 401, user ? 'Tài khoản đã bị khoá' : 'Vui lòng đăng nhập');
+  }
+  return user;
+}
+
+async function authenticate(token, { optional = false } = {}) {
+  const claims = token && verifyToken(token);
+  const valid = claims && mongoose.isObjectIdOrHexString(claims.id) && mongoose.isObjectIdOrHexString(claims.sessionId);
+  const session = valid && await RefreshSession.findOne({
+    _id: claims.sessionId, user: claims.id, expiresAt: { $gt: new Date() },
+  });
+  if (!session) {
+    if (optional) return null;
+    fail(401, 'Vui lòng đăng nhập');
+  }
+  return sessionUser(session, optional);
+}
+
+async function refresh(refreshToken) {
+  if (!validRefreshToken(refreshToken)) fail(401, 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
+  const tokenHash = hashRefreshToken(refreshToken);
+  const session = await RefreshSession.findOne({ tokenHash, expiresAt: { $gt: new Date() } });
+  if (!session) fail(401, 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
+  const user = await sessionUser(session);
+  const nextRefreshToken = newRefreshToken();
+  const token = signToken(user._id, session._id);
+  // BR-08: đổi hash bằng điều kiện nguyên tử; cùng token chỉ một request thắng.
+  const changed = await RefreshSession.updateOne({ _id: session._id, tokenHash, expiresAt: { $gt: new Date() } }, {
+    $set: { tokenHash: hashRefreshToken(nextRefreshToken) },
+  });
+  if (changed.modifiedCount !== 1) fail(401, 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
+  return { token, user: safeUser(user), refreshToken: nextRefreshToken, expiresAt: session.expiresAt };
+}
+
+async function logout(refreshToken) {
+  if (validRefreshToken(refreshToken)) await RefreshSession.deleteOne({ tokenHash: hashRefreshToken(refreshToken) });
+}
+
+module.exports = { register, login, authenticate, refresh, logout };

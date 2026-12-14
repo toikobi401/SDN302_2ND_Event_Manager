@@ -32,7 +32,8 @@ test('đăng ký tạo user thường, hash mật khẩu và trả JWT không k�
 
   const claims = jwt.verify(response.body.token, process.env.JWT_SECRET);
   assert.equal(claims.id, response.body.user._id);
-  assert.equal(claims.exp - claims.iat, 24 * 60 * 60);
+  assert.equal(claims.exp - claims.iat, 15 * 60);
+  assert.ok(claims.sessionId);
 
   const savedUser = await User.findById(response.body.user._id).select('+password');
   assert.notEqual(savedUser.password, '123456');
