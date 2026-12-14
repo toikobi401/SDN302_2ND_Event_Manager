@@ -1,8 +1,10 @@
 // Chủ sở hữu: TV1 — xem docs/phan-cong-nghiep-vu.md
 
 // Ký JWT payload { id }, hết hạn 1 ngày, bằng process.env.JWT_SECRET
+const jwt = require('jsonwebtoken');
+
 function signToken(id) {
-  throw new Error('TODO(TV1): signToken');
+  return jwt.sign({ id: String(id) }, process.env.JWT_SECRET, { expiresIn: '1d' });
 }
 
 // Giải mã token, đọc lại user từ DB, gắn req.user.
