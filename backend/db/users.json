@@ -1,0 +1,102 @@
+[
+  {
+    "_id": {
+      "$oid": "665a00000000000000000001"
+    },
+    "name": "Admin",
+    "email": "admin@example.com",
+    "password": "$2b$10$R0p6i3.TNFi6onOB5BcgSu3OcXGVyCmnX7c8fOc47MIx02NU63wYK",
+    "role": "admin",
+    "lockedAt": null,
+    "createdAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665a00000000000000000002"
+    },
+    "name": "Nguyễn Văn An",
+    "email": "an@example.com",
+    "password": "$2b$10$pilbmKMwRL4qayvqyc3BOu0v7he7hivEM.nbAX/YncjmqXfs5ws8S",
+    "role": "user",
+    "lockedAt": null,
+    "createdAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665a00000000000000000003"
+    },
+    "name": "Trần Thị Bình",
+    "email": "binh@example.com",
+    "password": "$2b$10$pilbmKMwRL4qayvqyc3BOu0v7he7hivEM.nbAX/YncjmqXfs5ws8S",
+    "role": "user",
+    "lockedAt": null,
+    "createdAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665a00000000000000000004"
+    },
+    "name": "Lê Minh Chi",
+    "email": "chi@example.com",
+    "password": "$2b$10$pilbmKMwRL4qayvqyc3BOu0v7he7hivEM.nbAX/YncjmqXfs5ws8S",
+    "role": "user",
+    "lockedAt": null,
+    "createdAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665a00000000000000000005"
+    },
+    "name": "Phạm Quốc Dũng",
+    "email": "dung@example.com",
+    "password": "$2b$10$pilbmKMwRL4qayvqyc3BOu0v7he7hivEM.nbAX/YncjmqXfs5ws8S",
+    "role": "user",
+    "lockedAt": {
+      "$date": "2026-11-09T03:00:00.000Z"
+    },
+    "createdAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-09T03:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665a00000000000000000006"
+    },
+    "name": "Hoàng Thu Hà",
+    "email": "ha@example.com",
+    "password": "$2b$10$pilbmKMwRL4qayvqyc3BOu0v7he7hivEM.nbAX/YncjmqXfs5ws8S",
+    "role": "user",
+    "lockedAt": {
+      "$date": "2026-12-09T03:00:00.000Z"
+    },
+    "createdAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-09T03:00:00.000Z"
+    }
+  }
+]

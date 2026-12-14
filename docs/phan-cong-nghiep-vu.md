@@ -16,6 +16,7 @@ Nhóm 3 thành viên. Mỗi người làm **trọn một mảng từ backend đ�
 ## Đã có sẵn (không cần làm)
 
 - **DB:** `backend/models/User.js`, `backend/models/Event.js`, kết nối trong `backend/index.js`, `npm run seed` tạo admin.
+- **Dữ liệu mẫu:** `backend/db/users.json`, `backend/db/events.json` — 6 tài khoản, 7 sự kiện phủ các tình huống demo (đủ 3 sự kiện, bị khoá 35 ngày / 5 ngày, sự kiện đã qua). Cách nhập và danh sách tài khoản: xem README.
 - **Khung:** mọi route đã được mount, mọi trang đã có trong router. File của ai đang là stub trả `501 Chưa cài đặt` hoặc `TODO(TVx)`.
 - **Dùng chung:** `backend/app.js` (error handler), `frontend/src/api.js` (axios gắn token, `errMsg(err)`), `frontend/src/App.js` (Navbar + routes).
 - Tất cả dependency đã được cài sẵn. **Không ai cài thêm package** nếu chưa báo nhóm, để tránh conflict `package-lock.json`.

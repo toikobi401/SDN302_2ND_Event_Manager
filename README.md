@@ -23,9 +23,33 @@ npm install
 npm start                # http://localhost:3000, gọi /api qua proxy sang :5000
 ```
 
+## Dữ liệu mẫu
+
+`backend/db/` chứa dữ liệu mẫu cho 2 collection (`users.json`, `events.json`, định dạng MongoDB Extended JSON).
+
+Nhập bằng **MongoDB Compass**: tạo DB `event_manager` → collection `users` → *Add Data → Import JSON* → chọn `users.json`; làm tương tự với `events`.
+Hoặc dòng lệnh (cần MongoDB Database Tools):
+
+```bash
+cd backend/db
+mongoimport --uri "mongodb://127.0.0.1:27017/event_manager" --collection users  --jsonArray --drop --file users.json
+mongoimport --uri "mongodb://127.0.0.1:27017/event_manager" --collection events --jsonArray --drop --file events.json
+```
+
+| Tài khoản | Mật khẩu | Tình huống để demo |
+|---|---|---|
+| admin@example.com | admin123 | admin, tạo 2 sự kiện |
+| an@example.com | 123456 | đã đủ **3/3** sự kiện (1 sự kiện đã qua) |
+| binh@example.com | 123456 | 1 sự kiện, đã đăng ký sự kiện của An và admin |
+| chi@example.com | 123456 | không tạo sự kiện, đăng ký nhiều nhất |
+| dung@example.com | 123456 | **bị khoá 35 ngày** → admin xoá được; có 1 sự kiện và 1 lượt đăng ký để thấy dọn dữ liệu |
+| ha@example.com | 123456 | **bị khoá 5 ngày** → nút Xoá hiện "còn 25 ngày" |
+
+Ngày khoá tính theo mốc 14/12/2026; dùng sau ngày đó thì số ngày sẽ khác. Dùng dữ liệu mẫu thì không cần `npm run seed`.
+
 ## Test
 
 ```bash
-cd backend && npm test             # dùng MongoDB tạm trong bộ nhớ, lần đầu tải ~100MB
+cd backend && npm test             # dùng MongoDB tạm trong bộ nhớ, lần đầu tải ~880MB (lưu cache, chỉ tải 1 lần)
 cd frontend && npm test
 ```

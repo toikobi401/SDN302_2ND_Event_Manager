@@ -1,0 +1,209 @@
+[
+  {
+    "_id": {
+      "$oid": "665b00000000000000000001"
+    },
+    "title": "Họp CLB Lập trình",
+    "description": "Họp định kỳ tháng 12, phân công dự án cuối kỳ.",
+    "location": "Phòng 305",
+    "startTime": {
+      "$date": "2026-12-10T12:00:00.000Z"
+    },
+    "endTime": {
+      "$date": "2026-12-10T14:00:00.000Z"
+    },
+    "createdBy": {
+      "$oid": "665a00000000000000000002"
+    },
+    "participants": [
+      {
+        "$oid": "665a00000000000000000003"
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665b00000000000000000002"
+    },
+    "title": "Hội thảo AI trong giáo dục",
+    "description": "Chia sẻ ứng dụng AI vào việc học và giảng dạy.",
+    "location": "Hội trường A",
+    "startTime": {
+      "$date": "2026-12-16T02:00:00.000Z"
+    },
+    "endTime": {
+      "$date": "2026-12-16T04:00:00.000Z"
+    },
+    "createdBy": {
+      "$oid": "665a00000000000000000002"
+    },
+    "participants": [
+      {
+        "$oid": "665a00000000000000000003"
+      },
+      {
+        "$oid": "665a00000000000000000004"
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665b00000000000000000003"
+    },
+    "title": "Workshop ReactJS cơ bản",
+    "description": "Thực hành dựng giao diện với React và React-Bootstrap. Mang laptop.",
+    "location": "Phòng Lab 2",
+    "startTime": {
+      "$date": "2026-12-18T07:00:00.000Z"
+    },
+    "endTime": {
+      "$date": "2026-12-18T09:30:00.000Z"
+    },
+    "createdBy": {
+      "$oid": "665a00000000000000000002"
+    },
+    "participants": [
+      {
+        "$oid": "665a00000000000000000004"
+      },
+      {
+        "$oid": "665a00000000000000000005"
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665b00000000000000000004"
+    },
+    "title": "Giải chạy bộ gây quỹ",
+    "description": "Chạy 5km gây quỹ học bổng cho sinh viên khó khăn.",
+    "location": "Công viên Thống Nhất",
+    "startTime": {
+      "$date": "2026-12-19T23:00:00.000Z"
+    },
+    "endTime": {
+      "$date": "2026-12-20T02:00:00.000Z"
+    },
+    "createdBy": {
+      "$oid": "665a00000000000000000003"
+    },
+    "participants": [
+      {
+        "$oid": "665a00000000000000000002"
+      },
+      {
+        "$oid": "665a00000000000000000004"
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665b00000000000000000005"
+    },
+    "title": "Chia sẻ kinh nghiệm thực tập",
+    "description": "Anh chị khoá trước chia sẻ về phỏng vấn và thực tập.",
+    "location": "Phòng 201",
+    "startTime": {
+      "$date": "2026-12-22T11:00:00.000Z"
+    },
+    "endTime": {
+      "$date": "2026-12-22T13:00:00.000Z"
+    },
+    "createdBy": {
+      "$oid": "665a00000000000000000005"
+    },
+    "participants": [
+      {
+        "$oid": "665a00000000000000000004"
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665b00000000000000000006"
+    },
+    "title": "Ngày hội việc làm IT 2026",
+    "description": "Gặp gỡ doanh nghiệp, nộp CV trực tiếp.",
+    "location": "Sảnh chính",
+    "startTime": {
+      "$date": "2026-12-28T01:00:00.000Z"
+    },
+    "endTime": {
+      "$date": "2026-12-28T10:00:00.000Z"
+    },
+    "createdBy": {
+      "$oid": "665a00000000000000000001"
+    },
+    "participants": [
+      {
+        "$oid": "665a00000000000000000002"
+      },
+      {
+        "$oid": "665a00000000000000000003"
+      },
+      {
+        "$oid": "665a00000000000000000004"
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665b00000000000000000007"
+    },
+    "title": "Tổng kết học kỳ",
+    "description": "Tổng kết hoạt động và khen thưởng.",
+    "location": "Hội trường B",
+    "startTime": {
+      "$date": "2027-01-05T07:00:00.000Z"
+    },
+    "endTime": {
+      "$date": "2027-01-05T09:00:00.000Z"
+    },
+    "createdBy": {
+      "$oid": "665a00000000000000000001"
+    },
+    "participants": [],
+    "createdAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    }
+  }
+]
