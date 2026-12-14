@@ -153,7 +153,10 @@ Mở ĐK  <  Đóng ĐK  ≤  Bắt đầu  <  Kết thúc
   - **Số điện thoại** (bắt buộc): 10 chữ số, bắt đầu bằng 0. **[đề xuất về định dạng]**
   - **Ghi chú cho người tổ chức** (không bắt buộc): tối đa 300 ký tự. **[đề xuất về độ dài]**
 - **BR-33 — Đăng ký là xác nhận ngay**, không cần người tổ chức duyệt. **[đề xuất]**
-- **BR-34 — Sửa thông tin đăng ký** được khi **now < Đóng ĐK** (kể cả lúc sự kiện hết chỗ). Đã đóng (hết hạn hoặc đóng sớm) thì khoá; mở lại theo BR-24 thì sửa lại được. **[đề xuất]**
+- **BR-34 — Sửa thông tin đăng ký** (SĐT, ghi chú) chỉ được khi đăng ký **còn mở**: now < Đóng ĐK, kể cả lúc sự kiện đã hết chỗ. **[chốt 14/12/2026]**
+  - Sự kiện **đã đóng đăng ký**, dù do hết hạn hay do người tổ chức đóng sớm (BR-23), thì người tham gia **không được sửa** thông tin đăng ký nữa → 400 `Đăng ký đã đóng, không sửa được thông tin`.
+  - Người tổ chức mở lại bằng cách gia hạn (BR-24) thì sửa lại được.
+  - Huỷ đăng ký vẫn theo BR-35 (được tới giờ bắt đầu); huỷ không phải là sửa thông tin.
 - **BR-35 — Huỷ đăng ký** được khi **now < Bắt đầu**, phải hỏi xác nhận. Huỷ thì trả lại chỗ; nếu đăng ký vẫn đang mở thì người khác đăng ký vào được. **[đề xuất]**
 - **BR-36 — Không vượt số chỗ** khi nhiều người đăng ký cùng lúc: backend kiểm tra và ghi bằng thao tác nguyên tử, không chỉ đếm rồi ghi. **[đề xuất]**
 - **BR-37 — SĐT và ghi chú** của người đăng ký chỉ người tạo sự kiện và admin xem được. **[chốt]**

@@ -207,7 +207,7 @@ Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai b�
 **Nghiệm thu**
 - [ ] Test: đăng ký sự kiện của mình → 400; khi chưa mở / đã đóng / hết chỗ → 400; đăng ký lần 2 → 409; admin đăng ký → 403.
 - [ ] Test: hai request đăng ký cùng lúc vào chỗ cuối cùng → chỉ một request thành công (BR-36).
-- [ ] Test: sửa thông tin sau khi đóng đăng ký → 400; mở lại (TV2 gia hạn) thì sửa được; huỷ sau giờ bắt đầu → 400.
+- [ ] Test: sửa thông tin sau khi đóng đăng ký (hết hạn và đóng sớm) → 400 `Đăng ký đã đóng, không sửa được thông tin`; mở lại (TV2 gia hạn) thì sửa được; huỷ sau giờ bắt đầu → 400.
 - [ ] Test: người không phải người tạo gọi `/participants` → 403.
 - [x] `db/registrations.json` khớp với `db/events.json`.
 - [ ] Bằng tay: chuyển Chi tiết ↔ Lịch; chọn ngày trong lịch → hiện dòng giờ; bấm vào khối sự kiện → hiện thẻ chi tiết với đúng các nút theo quyền.
