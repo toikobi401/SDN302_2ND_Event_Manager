@@ -43,6 +43,7 @@ export function AuthProvider({ children }) {
 
   return <AuthContext.Provider value={{
     user, loading,
+    setUser, // để trang Hồ sơ cập nhật tên trên menu sau PATCH /auth/me
     login: (email, password) => authenticate('/auth/login', { email, password }),
     register: (name, email, password) => authenticate('/auth/register', { name, email, password }),
     logout,

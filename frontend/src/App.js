@@ -1,6 +1,7 @@
-import { Container, Nav, Navbar, Button } from 'react-bootstrap';
-import { Link, Navigate, Route, Routes } from 'react-router-dom';
-import { useAuth } from './AuthContext';
+// Chủ sở hữu: TV1 — xem docs/phan-cong-nghiep-vu.md
+import { Container } from 'react-bootstrap';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import AppNav from './components/AppNav';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -17,38 +18,10 @@ import MyRegistrations from './pages/MyRegistrations';
 import Participants from './pages/Participants';
 
 export default function App() {
-  const { user, logout } = useAuth();
-
   return (
     <>
-      <Navbar bg="dark" variant="dark" expand="md" className="mb-4">
-        <Container>
-          <Navbar.Brand as={Link} to="/events">Event Manager</Navbar.Brand>
-          <Navbar.Toggle />
-          <Navbar.Collapse>
-            <Nav className="me-auto">
-              <Nav.Link as={Link} to="/events">Sự kiện</Nav.Link>
-              <Nav.Link as={Link} to="/my-schedule">Lịch của tôi</Nav.Link>
-              {user?.role === 'admin' && (
-                <Nav.Link as={Link} to="/admin/users">Quản lý tài khoản</Nav.Link>
-              )}
-            </Nav>
-            {user ? (
-              <Nav className="align-items-md-center gap-2">
-                <Navbar.Text>{user.name}</Navbar.Text>
-                <Button size="sm" variant="outline-light" onClick={logout}>Đăng xuất</Button>
-              </Nav>
-            ) : (
-              <Nav>
-                <Nav.Link as={Link} to="/login">Đăng nhập</Nav.Link>
-                <Nav.Link as={Link} to="/register">Đăng ký</Nav.Link>
-              </Nav>
-            )}
-          </Navbar.Collapse>
-        </Container>
-      </Navbar>
-
-      <Container>
+      <AppNav />
+      <Container as="main" style={{ maxWidth: 1120 }} className="py-4 pb-5">
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
