@@ -89,7 +89,7 @@ test('token cũ của user vừa bị khoá → 403', ...)                   // 
 
 **Interfaces:**
 - Consumes: `auth`, `Event`, helpers từ Task 1.
-- Produces: `GET /api/events` → `Event[]` sort `startTime` tăng, `createdBy` populate `{ _id, name }`, `participants` là mảng id. `POST /api/events` → 201 event. `PUT /api/events/:id` → 200 event. `DELETE /api/events/:id` → 200 `{ message: 'Đã xoá' }`. Tất cả qua `auth`.
+- Produces: `GET /api/events` → `Event[]` sort `startTime` tăng, `createdBy` populate `{ _id, name }`, `participants` là mảng id. `POST /api/events` → 201 event. `PUT /api/events/:id` → 200 event. `DELETE /api/events/:id` → 200 `{ message: 'Đã xoá' }`. `GET /api/events/:id/participants` → `[{ _id, name, email }]` (`populate('participants', 'name email')`), chỉ chủ/admin. Tất cả qua `auth`.
 
 - [ ] **Step 1: Viết test thất bại `backend/tests/events.test.js`**
 
@@ -103,6 +103,7 @@ test('endTime <= startTime khi tạo → 400', ...)
 test('PUT endTime <= startTime → 400', ...)                    // Review Focus 3
 test('PUT bỏ qua createdBy/participants trong body', ...)       // Review Focus 4: createdBy giữ nguyên
 test('user khác sửa/xoá → 403; admin sửa/xoá → 200', ...)
+test('participants: chủ và admin thấy [{_id,name,email}] đúng thứ tự, không có password; user khác → 403', ...)  // thêm participants trực tiếp qua Event.updateOne
 test('id không hợp lệ "abc" → 404; id hợp lệ không tồn tại → 404', ...)  // Review Focus 1
 test('chưa đăng nhập → 401', ...)
 ```
@@ -238,7 +239,7 @@ Login/Register: `Form` + `Alert` hiển thị `errMsg`; thành công → navigat
 ### Task 6: Trang Sự kiện + Lịch của tôi
 
 **Files:**
-- Create: `frontend/src/components/EventList.js`, `frontend/src/components/EventFormModal.js`, `frontend/src/components/ConfirmModal.js`, `frontend/src/pages/Events.js`, `frontend/src/pages/MySchedule.js`
+- Create: `frontend/src/components/EventList.js`, `frontend/src/components/EventFormModal.js`, `frontend/src/components/ConfirmModal.js`, `frontend/src/components/ParticipantsModal.js`, `frontend/src/pages/Events.js`, `frontend/src/pages/MySchedule.js`
 - Modify: `frontend/src/App.js` (thay placeholder)
 
 **Interfaces:**
@@ -246,7 +247,7 @@ Login/Register: `Form` + `Alert` hiển thị `errMsg`; thành công → navigat
 - Produces:
   - `ConfirmModal({ show, title, body, onConfirm, onHide })` — dùng lại ở Task 7.
   - `EventFormModal({ show, event, onHide, onSaved })` — `event` null = tạo (`POST /events`), có = sửa (`PUT /events/:id`); các trường title, description, location, startTime, endTime (`type="datetime-local"`, giá trị qua `toLocalInput`, gửi `new Date(value).toISOString()`); lỗi API hiện `Alert` trong modal.
-  - `EventList({ events, onChanged })` — nhóm theo ngày; mỗi dòng: `formatTime(start)–formatTime(end)`, title, location, `bởi {createdBy.name}`, `{participants.length} người`; badge `Tôi tổ chức` / `Đã đăng ký`; sự kiện đã bắt đầu có class `opacity-50`. Nút: chủ hoặc admin → Sửa (mở `EventFormModal`) / Xoá (qua `ConfirmModal`); user khác, sự kiện chưa bắt đầu → Đăng ký hoặc Hủy đăng ký; sự kiện đã bắt đầu mà đã đăng ký → chỉ Hủy. Mọi thao tác thành công gọi `onChanged()`; lỗi hiện `Alert` phía trên danh sách. Rỗng → `Chưa có sự kiện nào`.
+  - `EventList({ events, onChanged })` — nhóm theo ngày; mỗi dòng: `formatTime(start)–formatTime(end)`, title, location, `bởi {createdBy.name}`, `{participants.length} người`; badge `Tôi tổ chức` / `Đã đăng ký`; sự kiện đã bắt đầu có class `opacity-50`. Nút: chủ hoặc admin → Sửa (mở `EventFormModal`) / Xoá (qua `ConfirmModal`) / `Người tham gia (n)` (mở `ParticipantsModal({ show, eventId, onHide })`: bảng STT / Tên / Email, rỗng → `Chưa có ai tham gia`); user khác, sự kiện chưa bắt đầu → Đăng ký hoặc Hủy đăng ký; sự kiện đã bắt đầu mà đã đăng ký → chỉ Hủy. Mọi thao tác thành công gọi `onChanged()`; lỗi hiện `Alert` phía trên danh sách. Rỗng → `Chưa có sự kiện nào`.
   - `Events` — tải `GET /events`; nút `+ Tạo sự kiện` kèm `(n/3)` với user (n = số event có `createdBy._id === user._id`), vô hiệu khi n ≥ 3; admin không hiện bộ đếm.
   - `MySchedule` — tải `GET /events/mine`, dùng `EventList`.
 
@@ -259,6 +260,7 @@ Login/Register: `Form` + `Alert` hiển thị `errMsg`; thành công → navigat
   - Danh sách nhóm theo ngày, đúng thứ tự giờ; sửa một sự kiện → giờ trong form khớp giờ đang hiển thị (Review Focus 5).
   - B đăng ký sự kiện của A → số người +1, badge `Đã đăng ký`, xuất hiện trong Lịch của tôi của B; hủy → biến mất.
   - B không thấy nút Sửa/Xoá trên sự kiện của A.
+  - B đăng ký sự kiện của A → A bấm `Người tham gia (1)` thấy tên + email của B.
 
 - [ ] **Step 4: Commit** — `git commit -m "feat(frontend): events and my schedule pages"`
 

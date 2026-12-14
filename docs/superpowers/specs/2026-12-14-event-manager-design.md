@@ -85,6 +85,7 @@ Lỗi trả về dạng `{ message }` với status phù hợp. Tất cả trừ 
 | POST | /api/events | đăng nhập | tạo (quy tắc 4) |
 | PUT | /api/events/:id | chủ/admin | sửa |
 | DELETE | /api/events/:id | chủ/admin | xoá |
+| GET | /api/events/:id/participants | chủ/admin | `[{ _id, name, email }]` theo thứ tự đăng ký |
 | POST | /api/events/:id/register | user | đăng ký (quy tắc 6) |
 | DELETE | /api/events/:id/register | đăng nhập | hủy đăng ký |
 | GET | /api/users | admin | danh sách tài khoản (không có password) |
@@ -144,6 +145,6 @@ Frontend gọi API qua `"proxy": "http://localhost:5000"` trong `frontend/packag
 
 - Admin không đăng ký tham gia sự kiện.
 - Sự kiện đã bắt đầu thì không đăng ký được; vẫn hiển thị trên lịch chung (mờ).
-- Người dùng chỉ thấy **số** người tham gia, không thấy danh sách tên.
+- Người tạo sự kiện và admin xem được danh sách người tham gia (tên + email); user khác chỉ thấy **số** người. *(Bổ sung theo yêu cầu người dùng; việc kèm email và cho admin xem là quyết định của Claude.)*
 - Dùng CRA proxy thay cho `cors`.
 - Đăng nhập bằng email.

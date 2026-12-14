@@ -8,7 +8,7 @@ Nhóm 3 thành viên. Mỗi người làm **trọn một mảng từ backend đ�
 | | Mảng | Backend | Frontend |
 |---|---|---|---|
 | **TV1** | Tài khoản & đăng nhập | đăng ký, đăng nhập, JWT, chặn tài khoản bị khoá | AuthContext, bảo vệ trang, Login, Register |
-| **TV2** | Sự kiện | thêm/sửa/xoá, giới hạn 3 sự kiện | trang Sự kiện, danh sách theo ngày, form |
+| **TV2** | Sự kiện | thêm/sửa/xoá, giới hạn 3 sự kiện, xem người tham gia | trang Sự kiện, danh sách theo ngày, form, danh sách người tham gia |
 | **TV3** | Tham gia & quản trị | đăng ký tham gia, Lịch của tôi, admin quản lý tài khoản | trang Lịch của tôi, trang Quản lý tài khoản |
 
 ---
@@ -103,6 +103,7 @@ Nhóm 3 thành viên. Mỗi người làm **trọn một mảng từ backend đ�
    - Sửa bằng `event.set()` + `save()` để validator chạy. `findByIdAndUpdate` mặc định không chạy validator.
 5. Danh sách sự kiện **xếp theo thời gian bắt đầu tăng dần**.
 6. Id sai định dạng hoặc không tồn tại → 404.
+7. **Người tạo sự kiện (và admin) xem được danh sách user đã tham gia** sự kiện đó: tên + email, theo thứ tự đăng ký. Người khác → 403 `Không có quyền`. Các user khác chỉ thấy **số** người tham gia.
 
 **API**
 
@@ -112,6 +113,7 @@ Nhóm 3 thành viên. Mỗi người làm **trọn một mảng từ backend đ�
 | POST | /api/events | 201 event |
 | PUT | /api/events/:id | 200 event |
 | DELETE | /api/events/:id | 200 `{ message: 'Đã xoá' }` |
+| GET | /api/events/:id/participants | 200 `[{ _id, name, email }]` (chủ/admin) |
 
 **Giao diện**
 - **Trang Sự kiện:**
@@ -121,18 +123,19 @@ Nhóm 3 thành viên. Mỗi người làm **trọn một mảng từ backend đ�
   - Mỗi dòng: giờ bắt đầu–kết thúc, tiêu đề, địa điểm, `bởi <tên>`, `<n> người`, badge `Tôi tổ chức` / `Đã đăng ký`.
   - Sự kiện đã bắt đầu hiển thị mờ.
   - Nút theo quyền:
-    - Chủ sự kiện hoặc admin → Sửa / Xoá
+    - Chủ sự kiện hoặc admin → Sửa / Xoá / `Người tham gia (n)`
     - User khác, sự kiện chưa bắt đầu → Đăng ký / Hủy đăng ký (gọi API của TV3)
     - Đã bắt đầu mà đã đăng ký → chỉ còn Hủy
   - Danh sách rỗng → `Chưa có sự kiện nào`.
 - **`EventFormModal`:** dùng chung cho tạo và sửa, thời gian nhập bằng `datetime-local`.
 - **`ConfirmModal`:** hỏi xác nhận trước khi xoá.
+- **`ParticipantsModal({ show, eventId, onHide })`:** mở từ nút `Người tham gia (n)`, gọi `GET /events/:id/participants`, hiện bảng STT / Tên / Email. Rỗng → `Chưa có ai tham gia`.
 - **`dateUtils`:** `groupByDay`, `formatTime`, `toLocalInput`. `toLocalInput` phải giữ giờ địa phương, có test.
 
 **File sở hữu**
 - `backend/controllers/eventController.js`, `backend/tests/events.test.js`
 - `frontend/src/pages/Events.js`
-- `frontend/src/components/EventList.js`, `frontend/src/components/EventFormModal.js`, `frontend/src/components/ConfirmModal.js`
+- `frontend/src/components/EventList.js`, `frontend/src/components/EventFormModal.js`, `frontend/src/components/ConfirmModal.js`, `frontend/src/components/ParticipantsModal.js`
 - `frontend/src/dateUtils.js`, `frontend/src/dateUtils.test.js`
 
 **Nghiệm thu**
@@ -140,6 +143,7 @@ Nhóm 3 thành viên. Mỗi người làm **trọn một mảng từ backend đ�
 - [ ] Tạo đủ 3 sự kiện → nút Tạo bị vô hiệu; xoá 1 → bật lại.
 - [ ] Sửa sự kiện → giờ trong form khớp giờ đang hiển thị, không lệch múi giờ.
 - [ ] User B không thấy nút Sửa/Xoá trên sự kiện của user A; admin thì thấy.
+- [ ] B và C đăng ký sự kiện của A → A bấm `Người tham gia (2)` thấy tên + email của B, C; B gọi thẳng `GET /api/events/:id/participants` → 403.
 
 ---
 

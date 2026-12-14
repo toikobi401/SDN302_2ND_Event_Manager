@@ -11,6 +11,7 @@ router.get('/', events.list);
 router.post('/', events.create);
 router.put('/:id', events.update);
 router.delete('/:id', events.remove);
+router.get('/:id/participants', events.participants);
 
 router.post('/:id/register', reg.register);
 router.delete('/:id/register', reg.unregister);
