@@ -12,9 +12,15 @@ function auth(req, res, next) {
   res.status(501).json({ message: 'Chưa cài đặt (TV1: auth)' });
 }
 
+// Như auth nhưng không bắt buộc: có token hợp lệ thì gắn req.user, không có token thì cho qua (route công khai, BR-02)
+// TODO(TV1): token sai/hết hạn thì coi như khách; user bị khoá thì coi như khách
+function optionalAuth(req, res, next) {
+  next();
+}
+
 // req.user.role !== 'admin' → 403 "Không có quyền"
 function requireAdmin(req, res, next) {
   res.status(501).json({ message: 'Chưa cài đặt (TV1: requireAdmin)' });
 }
 
-module.exports = { signToken, auth, requireAdmin };
+module.exports = { signToken, auth, optionalAuth, requireAdmin };

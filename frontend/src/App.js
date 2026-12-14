@@ -7,6 +7,14 @@ import Register from './pages/Register';
 import Events from './pages/Events';
 import MySchedule from './pages/MySchedule';
 import AdminUsers from './pages/AdminUsers';
+import OpenEvents from './pages/OpenEvents';
+import EventDetail from './pages/EventDetail';
+import Profile from './pages/Profile';
+import EventForm from './pages/EventForm';
+import AdminEvents from './pages/AdminEvents';
+import EventRegister from './pages/EventRegister';
+import MyRegistrations from './pages/MyRegistrations';
+import Participants from './pages/Participants';
 
 export default function App() {
   const { user, logout } = useAuth();
@@ -46,6 +54,16 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/events" element={<ProtectedRoute><Events /></ProtectedRoute>} />
           <Route path="/my-schedule" element={<ProtectedRoute><MySchedule /></ProtectedRoute>} />
+          {/* Công khai (BR-02) */}
+          <Route path="/open" element={<OpenEvents />} />
+          <Route path="/events/:id" element={<EventDetail />} />
+          <Route path="/events/new" element={<ProtectedRoute><EventForm /></ProtectedRoute>} />
+          <Route path="/events/:id/edit" element={<ProtectedRoute><EventForm /></ProtectedRoute>} />
+          <Route path="/events/:id/register" element={<ProtectedRoute><EventRegister /></ProtectedRoute>} />
+          <Route path="/events/:id/participants" element={<ProtectedRoute><Participants /></ProtectedRoute>} />
+          <Route path="/my-registrations" element={<ProtectedRoute><MyRegistrations /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          <Route path="/admin/events" element={<ProtectedRoute adminOnly><AdminEvents /></ProtectedRoute>} />
           <Route
             path="/admin/users"
             element={<ProtectedRoute adminOnly><AdminUsers /></ProtectedRoute>}

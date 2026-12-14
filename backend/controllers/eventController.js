@@ -16,7 +16,8 @@ exports.remove = async (req, res) => {
   res.status(501).json({ message: 'Chưa cài đặt (TV2: remove)' });
 };
 
-// Chủ hoặc admin: [{ _id, name, email }] theo thứ tự đăng ký; người khác → 403
-exports.participants = async (req, res) => {
-  res.status(501).json({ message: 'Chưa cài đặt (TV2: participants)' });
+// POST /api/events/:id/close — đóng đăng ký sớm: regCloseAt = now, chỉ khi đang mở (BR-23)
+exports.close = async (req, res) => {
+  res.status(501).json({ message: 'Chưa cài đặt (TV2: close)' });
 };
+

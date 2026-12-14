@@ -1,3 +1,4 @@
+// Chủ sở hữu: TV2 — xem docs/phan-cong-nghiep-vu.md
 const router = require('express').Router();
 const { auth } = require('../middleware/auth');
 const events = require('../controllers/eventController');
@@ -11,9 +12,13 @@ router.get('/', events.list);
 router.post('/', events.create);
 router.put('/:id', events.update);
 router.delete('/:id', events.remove);
-router.get('/:id/participants', events.participants);
+router.post('/:id/close', events.close);
+
+// TV3: đăng ký tham gia & người tham gia
+router.get('/:id/participants', reg.participants);
 
 router.post('/:id/register', reg.register);
+router.put('/:id/register', reg.update);
 router.delete('/:id/register', reg.unregister);
 
 module.exports = router;

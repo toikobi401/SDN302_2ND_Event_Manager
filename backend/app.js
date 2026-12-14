@@ -9,6 +9,8 @@ app.use(express.json());
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/events', require('./routes/events'));
 app.use('/api/users', require('./routes/users'));
+app.use('/api/registrations', require('./routes/registrations'));
+app.use('/api/public', require('./routes/public'));
 
 app.use((req, res) => res.status(404).json({ message: 'Không tìm thấy' }));
 
