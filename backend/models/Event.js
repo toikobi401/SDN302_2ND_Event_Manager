@@ -53,6 +53,8 @@ const eventSchema = new mongoose.Schema(
     },
     coverImage: { type: String, default: null }, // đường dẫn file trong /uploads
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    // BR-52: ban tổ chức (không gồm người tạo); chỉ người tạo thêm/bớt, qua organizerController
+    organizers: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], default: [] },
   },
   { timestamps: true }
 );

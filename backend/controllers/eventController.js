@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const Event = require('../models/Event');
 const Registration = require('../models/Registration');
 const { removeUpload } = require('../middleware/upload');
+const { removeEventQrs } = require('../utils/tickets');
 const { getEventStatus } = require('../utils/eventStatus');
 const { toEventJSON } = require('../utils/eventJson');
 const { registrationStats } = require('../utils/registrationStats');
@@ -113,6 +114,7 @@ exports.remove = async (req, res) => {
   await Registration.deleteMany({ event: event._id });
   await event.deleteOne();
   removeUpload(event.coverImage);
+  removeEventQrs(event._id); // ảnh QR vé của sự kiện (BR-53)
   res.json({ message: 'Đã xoá sự kiện' });
 };
 

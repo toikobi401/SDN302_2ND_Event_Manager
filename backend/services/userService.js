@@ -4,6 +4,7 @@ const RefreshSession = require('../models/RefreshSession');
 const Event = require('../models/Event');
 const Registration = require('../models/Registration');
 const { removeUpload } = require('../middleware/upload');
+const { removeTicketQr } = require('../utils/tickets');
 const USER_FIELDS = '_id name email role lockedAt createdAt updatedAt';
 const DELETE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -60,13 +61,17 @@ async function remove(id) {
   const events = await Event.find({ createdBy: user._id }).select('_id coverImage').lean();
   const eventIds = events.map((event) => event._id);
   // BR-44: cả lượt đăng ký của user ở nơi khác và của người khác vào sự kiện user tạo.
-  await Registration.deleteMany({ $or: [{ user: user._id }, { event: { $in: eventIds } }] });
+  const regFilter = { $or: [{ user: user._id }, { event: { $in: eventIds } }] };
+  const qrPaths = await Registration.find(regFilter).distinct('qrPath'); // BR-53: ảnh QR của các vé sắp xoá
+  await Registration.deleteMany(regFilter);
+  await Event.updateMany({ organizers: user._id }, { $pull: { organizers: user._id } }); // BR-52: rời mọi ban tổ chức
   await Event.deleteMany({ _id: { $in: eventIds }, createdBy: user._id });
   // BR-08: dọn mọi phiên còn sót; chỉ xoá user sau khi đã dọn dữ liệu phụ thuộc.
   await RefreshSession.deleteMany({ user: user._id });
   await user.deleteOne();
   // BR-10, BR-44: dọn ảnh bằng helper có sẵn, chỉ ảnh của các sự kiện vừa xoá.
   for (const event of events) removeUpload(event.coverImage);
+  for (const qrPath of qrPaths) removeTicketQr(qrPath);
 }
 
 module.exports = { list, lock, unlock, remove };

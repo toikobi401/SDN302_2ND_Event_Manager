@@ -64,7 +64,7 @@ test('khách xem chi tiết offline: JSON chung, chỉ tên người tạo, khô
     startTime: event.startTime.toISOString(), endTime: event.endTime.toISOString(),
     regOpenAt: event.regOpenAt.toISOString(), regCloseAt: event.regCloseAt.toISOString(),
     mode: 'offline', location: event.location, capacity: event.capacity, registeredCount: 0,
-    coverUrl: event.coverImage, createdBy: { _id: String(owner._id), name: owner.name }, status: 'open', isRegistered: false,
+    coverUrl: event.coverImage, createdBy: { _id: String(owner._id), name: owner.name }, status: 'open', isRegistered: false, isOrganizer: false,
   });
   assert.equal(response.headers.get('cache-control'), 'no-store');
 });

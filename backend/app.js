@@ -10,6 +10,8 @@ app.use(cors({ origin: FRONTEND_ORIGIN, credentials: true }));
 app.use(express.json());
 // Ảnh bìa đã upload (BR-10); DB lưu đường dẫn '/uploads/<tên file>'
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { dotfiles: 'deny', index: false }));
+// Ảnh QR của vé (BR-53); DB lưu '/qrs/<event-id>/<mã>.png'. Tên file là mã vé ngẫu nhiên nên không đoán được.
+app.use('/qrs', express.static(require('./utils/tickets').QR_DIR, { dotfiles: 'deny', index: false }));
 
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/events', require('./routes/events'));

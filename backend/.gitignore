@@ -4,3 +4,5 @@
 !/uploads/.gitkeep
 # Ảnh bìa của dữ liệu mẫu (db/events.json) được commit để cả nhóm có ảnh khi demo
 !/uploads/sample-*.jpg
+# Ảnh QR vé (BR-53), tạo lại được từ mã vé
+/qrs/

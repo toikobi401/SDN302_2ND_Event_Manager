@@ -33,7 +33,7 @@ Hiện chưa có cách chứng minh một người **đã đăng ký** khi họ 
 ## 3. Ràng buộc
 
 - Theo `AGENTS.md`: Express 5 (không try/catch trong handler), lỗi `{ message }` tiếng Việt, quyền kiểm ở backend, sửa bằng `doc.set()+save()`.
-- **Thêm một package** frontend: `qrcode` (vẽ QR ra ảnh). Phải báo nhóm trước khi cài (AGENTS.md). Backend không cần package mới.
+- **Thêm một package** backend: `qrcode` (tạo ảnh QR). Phải báo nhóm (AGENTS.md). Frontend không cần package mới. **[chủ dự án chốt 15/12/2026: QR tạo ở backend]**
 - Thời gian so theo giờ server (BR-29).
 - Không phá dữ liệu cũ: lượt đăng ký cũ chưa có mã vé thì được cấp mã khi cần (xem 6.2).
 
@@ -76,6 +76,8 @@ Hiện chưa có cách chứng minh một người **đã đăng ký** khi họ 
 - `Event.organizers: [ObjectId<User>]` (mặc định `[]`). Lý do: danh sách nhỏ, luôn đọc cùng sự kiện, kiểm quyền một truy vấn. **[đề xuất của mình]**
 - `Registration` thêm:
   - `ticketCode: String` (8 ký tự chuẩn hoá, không gạch), index **unique, partial** (`ticketCode` tồn tại);
+  - `qrPath: String` — đường dẫn ảnh QR `/qrs/<event-id>/<mã>.png`. Ảnh nằm ở `backend/qrs/<event-id>/` (gitignore), phục vụ tĩnh ở `/qrs`, giống ảnh bìa: file trên đĩa, DB chỉ lưu đường dẫn. **[chủ dự án chốt]**
+  - Ảnh thiếu (máy mới, dữ liệu mẫu) thì tạo lại lúc đọc vé. Huỷ đăng ký → xoá ảnh; xoá sự kiện → xoá cả thư mục `qrs/<event-id>`.
   - `checkedInAt: Date | null`, `checkedInBy: ObjectId<User> | null`.
 - Sinh mã bằng `crypto.randomInt` trên bảng 31 ký tự; trùng (rất hiếm) thì sinh lại.
 
@@ -99,7 +101,7 @@ Hiện chưa có cách chứng minh một người **đã đăng ký** khi họ 
 
 Thiết kế trên **canvas trước**, rồi mới code (cách làm của dự án).
 
-- **Vé của tôi** — trong trang *Đã đăng ký* và màn hình *Đăng ký thành công*: ảnh QR (thư viện `qrcode`, vẽ ở trình duyệt) + mã `XXXX-XXXX` cỡ chữ mono lớn + trạng thái `Chưa vào` / `Đã vào lúc …`. Sự kiện online không hiện vé.
+- **Vé của tôi** — trong trang *Đã đăng ký* và màn hình *Đăng ký thành công*: ảnh QR (lấy từ `qrPath` của backend) + mã `XXXX-XXXX` cỡ chữ mono lớn + trạng thái `Chưa vào` / `Đã vào lúc …`. Sự kiện online không hiện vé.
 - **Ban tổ chức** — trên trang *Người tham gia*, khối mới (chỉ người tạo thấy nút thêm/bớt): ô nhập email + danh sách thành viên.
 - **Soát vé** — trang mới `/events/:id/checkin` (người tạo, thành viên):
   - Ô nhập mã + nút Kiểm tra → khung kết quả (hợp lệ / đã dùng / không hợp lệ / ngoài giờ) + nút **Xác nhận vào cửa**.

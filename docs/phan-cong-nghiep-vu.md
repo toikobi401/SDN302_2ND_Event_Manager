@@ -54,7 +54,8 @@ BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc c�
   capacity, registeredCount, coverUrl,            // coverUrl: null nếu không có ảnh
   createdBy: { _id, name },
   status: 'ended' | 'ongoing' | 'not_open' | 'closed' | 'full' | 'open',  // BR-27, backend tính
-  isRegistered                                    // người đang xem đã đăng ký chưa (false với khách)
+  isRegistered,                                   // người đang xem đã đăng ký chưa (false với khách)
+  isOrganizer                                     // người đang xem có trong ban tổ chức không (BR-52); không trả danh sách ban tổ chức
 }
 ```
 

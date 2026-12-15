@@ -16,6 +16,11 @@ const registrationSchema = new mongoose.Schema(
     },
     note: { type: String, trim: true, default: '', maxlength: [300, 'Ghi chú tối đa 300 ký tự'] },
     seat: { type: Number, min: 1 }, // BR-36: số ghế 1…capacity, controller cấp
+    // BR-53, BR-54: vé vào cửa của sự kiện trực tiếp (utils/tickets.js cấp mã và ảnh QR)
+    ticketCode: { type: String },
+    qrPath: { type: String },
+    checkedInAt: { type: Date, default: null },
+    checkedInBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },
   { timestamps: true }
 );
@@ -24,6 +29,7 @@ const registrationSchema = new mongoose.Schema(
 registrationSchema.index({ event: 1, user: 1 }, { unique: true });
 // BR-36: hai lượt không thể giữ cùng một ghế → DB chặn vượt số chỗ khi đăng ký đồng thời
 registrationSchema.index({ event: 1, seat: 1 }, { unique: true, partialFilterExpression: { seat: { $exists: true } } });
+registrationSchema.index({ ticketCode: 1 }, { unique: true, partialFilterExpression: { ticketCode: { $exists: true } } }); // BR-53: mã duy nhất
 registrationSchema.index({ user: 1 }); // "Sự kiện đã đăng ký", "Lịch của tôi"
 
 module.exports = mongoose.model('Registration', registrationSchema);

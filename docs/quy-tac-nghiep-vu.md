@@ -158,7 +158,7 @@ Mở ĐK  <  Đóng ĐK  <  Bắt đầu  <  Kết thúc
 
 - **BR-31 — Ai đăng ký được.** **[chốt]**
   - User đã đăng nhập, không phải admin (BR-03).
-  - Không đăng ký sự kiện **của chính mình**.
+  - Không đăng ký sự kiện **của chính mình**, hay sự kiện mình **trong ban tổ chức** (BR-52, thêm 15/12/2026).
   - Chỉ khi trạng thái là **Đang mở** (BR-27).
   - Mỗi user chỉ có **một** lượt đăng ký cho mỗi sự kiện.
 - **BR-32 — Form đăng ký.** **[chốt]**
@@ -172,10 +172,33 @@ Mở ĐK  <  Đóng ĐK  <  Bắt đầu  <  Kết thúc
   - Huỷ đăng ký vẫn theo BR-35 (được tới giờ bắt đầu); huỷ không phải là sửa thông tin.
 - **BR-35 — Huỷ đăng ký** được khi **now < Bắt đầu**, phải hỏi xác nhận. Huỷ thì trả lại chỗ; nếu đăng ký vẫn đang mở thì người khác đăng ký vào được. **[đề xuất]**
 - **BR-36 — Không vượt số chỗ** khi nhiều người đăng ký cùng lúc: backend kiểm tra và ghi bằng thao tác nguyên tử, không chỉ đếm rồi ghi. **[đề xuất]**
-- **BR-37 — SĐT và ghi chú** của người đăng ký chỉ người tạo sự kiện và admin xem được. **[chốt]**
+- **BR-37 — SĐT và ghi chú** của người đăng ký chỉ người tạo sự kiện, **thành viên ban tổ chức** (BR-52, thêm 15/12/2026) và admin xem được. **[chốt]**
 - **BR-38 — Lưu trữ.** **[chốt: có form → phải tách collection]**
-  - Mỗi lượt đăng ký là một document `Registration { event, user, phone, note, seat, createdAt, updatedAt }`, unique theo cặp (event, user). `seat` (1…capacity, unique theo cặp (event, seat)) là cách backend thực hiện BR-36.
+  - Mỗi lượt đăng ký là một document `Registration { event, user, phone, note, seat, ticketCode, qrPath, checkedInAt, checkedInBy, createdAt, updatedAt }`, unique theo cặp (event, user). Vé và soát vé: BR-53, BR-54. `seat` (1…capacity, unique theo cặp (event, seat)) là cách backend thực hiện BR-36.
   - Mô hình này thay cho mảng `Event.participants` của thiết kế cũ.
+
+## E2. Ban tổ chức, vé & soát vé
+
+Thiết kế: [superpowers/specs/2026-12-15-ve-va-ban-to-chuc-design.md](superpowers/specs/2026-12-15-ve-va-ban-to-chuc-design.md).
+
+- **BR-52 — Ban tổ chức sự kiện.** **[chốt 15/12/2026]**
+  - Mỗi sự kiện có danh sách thành viên ban tổ chức, không gồm người tạo.
+  - **Chỉ người tạo** thêm/bớt thành viên. **Admin không thêm/bớt**: admin chỉ quản lý chung các sự kiện và tài khoản, không can thiệp nhân sự nội bộ của sự kiện.
+  - Thêm bằng email. Không thêm được: chính người tạo, tài khoản admin, tài khoản đang bị khoá, người đã có trong ban (409), người đã đăng ký sự kiện đó (phải huỷ đăng ký trước). **[đề xuất về điều kiện]**
+  - Thành viên được **soát vé** (BR-54) và **xem danh sách người tham gia kèm SĐT, ghi chú** (BR-37). Không sửa, xoá, đóng đăng ký, hay thêm/bớt thành viên. Không đăng ký tham gia sự kiện đó (BR-31).
+  - Sự kiện mình trong ban tổ chức hiện ở Lịch của tôi, JSON sự kiện có `isOrganizer`.
+- **BR-53 — Vé vào cửa.** **[chốt 15/12/2026]**
+  - Chỉ sự kiện **trực tiếp** có vé. Mỗi lượt đăng ký có **mã vé** ngẫu nhiên 8 ký tự (bỏ `0 O 1 I L`), hiển thị `XXXX-XXXX`, duy nhất toàn hệ thống; nhập không phân biệt hoa thường, bỏ qua gạch và khoảng trắng. **[đề xuất về định dạng]**
+  - **Ảnh QR** chứa link `<địa chỉ web>/events/<id>/checkin?code=<mã>`, tạo ở backend, lưu ở `backend/qrs/<event-id>/<mã>.png`; DB lưu mã (`ticketCode`) và đường dẫn ảnh (`qrPath`). Ảnh thiếu thì tạo lại khi người tham gia xem vé.
+  - Chỉ **chủ vé** thấy mã và QR. Người tổ chức không thấy mã vé trong danh sách người tham gia.
+  - Huỷ đăng ký thì vé hết hiệu lực và xoá ảnh; đăng ký lại có mã mới. Xoá sự kiện thì xoá cả thư mục ảnh QR của nó.
+- **BR-54 — Soát vé.** **[đề xuất 15/12/2026; chủ dự án đã duyệt thiết kế]**
+  - Người soát: **người tạo** và **thành viên ban tổ chức**. **Admin không soát vé** → 403.
+  - Chỉ trong khung **từ 60 phút trước giờ bắt đầu tới giờ kết thúc**; ngoài khung → 400 `Chưa tới giờ soát vé (mở lúc …)` / `Sự kiện đã kết thúc`.
+  - Mã không thuộc sự kiện này → 404 `Vé không hợp lệ cho sự kiện này` (không nói vé thuộc sự kiện nào).
+  - Mỗi vé vào **một lần**; soát lại → 409 `Vé đã dùng lúc …, người soát: …`. Hai người soát cùng một vé cùng lúc thì chỉ một bên thành công.
+  - Xem trước vé (tên, email, ghế, đã vào chưa) không ghi gì; bấm xác nhận mới ghi `checkedInAt`, `checkedInBy`.
+- **BR-55 — Đã vào cửa thì không huỷ đăng ký** được nữa (soát vé mở trước giờ bắt đầu, còn BR-35 cho huỷ tới giờ bắt đầu) → 400 `Bạn đã vào cửa, không huỷ đăng ký được nữa`. **[đề xuất]**
 
 ## F. Các trang & hiển thị
 
@@ -222,7 +245,8 @@ Mở ĐK  <  Đóng ĐK  <  Bắt đầu  <  Kết thúc
   - Nút Xoá bị tắt và hiện "còn N ngày" cho tới khi đủ.
 - **BR-44 — Khi xoá một tài khoản**, xoá luôn: **[chốt]**
   - các sự kiện người đó tạo, cùng mọi lượt đăng ký của các sự kiện đó;
-  - các lượt đăng ký của chính người đó.
+  - các lượt đăng ký của chính người đó;
+  - ảnh QR vé của các lượt đăng ký trên, và tên người đó trong mọi ban tổ chức (BR-52, BR-53; thêm 15/12/2026).
 - **BR-45 — Bảo vệ tài khoản admin.**
   - Không khoá hoặc mở khoá tài khoản admin, kể cả chính admin đang thao tác → 400 `Không thể thao tác trên tài khoản admin`. **[chốt 14/12/2026]**
   - Không xoá tài khoản admin. **[đề xuất]**

@@ -143,7 +143,7 @@ test('response đúng hình dạng chung, chỉ populate tên người tạo, kh
   const result = response.body[0];
   assert.deepEqual(Object.keys(result).sort(), [
     '_id', 'title', 'description', 'category', 'startTime', 'endTime', 'regOpenAt', 'regCloseAt',
-    'mode', 'location', 'capacity', 'registeredCount', 'coverUrl', 'createdBy', 'status', 'isRegistered',
+    'mode', 'location', 'capacity', 'registeredCount', 'coverUrl', 'createdBy', 'status', 'isRegistered', 'isOrganizer', // BR-52
   ].sort());
   assert.deepEqual(result.createdBy, { _id: String(owner._id), name: owner.name });
   assert.equal(result.coverUrl, event.coverImage);

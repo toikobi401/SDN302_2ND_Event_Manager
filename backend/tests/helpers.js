@@ -3,6 +3,9 @@ const test = require('node:test');
 const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
+// Ảnh QR vé (BR-53) sinh trong lúc test ghi ra thư mục tạm, không lẫn vào backend/qrs
+process.env.QR_DIR ??= require('path').join(require('os').tmpdir(), 'event-manager-test-qrs');
+
 let baseUrl;
 
 function setup() {
