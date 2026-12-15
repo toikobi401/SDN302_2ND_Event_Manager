@@ -1,7 +1,11 @@
 // Chủ sở hữu: TV1 — xem docs/phan-cong-nghiep-vu.md
 const User = require('../models/User');
 const RefreshSession = require('../models/RefreshSession');
+const Event = require('../models/Event');
+const Registration = require('../models/Registration');
+const { removeUpload } = require('../middleware/upload');
 const USER_FIELDS = '_id name email role lockedAt createdAt updatedAt';
+const DELETE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 
 // BR-41: chọn rõ các trường được trả, không kèm password hoặc dữ liệu nội bộ.
 async function list() {
@@ -18,7 +22,7 @@ async function managedUser(id) {
     error.status = 404;
     throw error;
   }
-  // BR-45: không khoá hoặc mở khoá tài khoản admin, kể cả chính mình.
+  // BR-45: không khoá, mở khoá hoặc xoá tài khoản admin, kể cả chính mình.
   if (user.role === 'admin') {
     const error = new Error('Không thể thao tác trên tài khoản admin');
     error.status = 400;
@@ -44,4 +48,25 @@ async function unlock(id) {
   return user;
 }
 
-module.exports = { list, lock, unlock };
+async function remove(id) {
+  const user = await managedUser(id);
+  // BR-30, BR-43: đủ 30 x 24 giờ theo server; không lấy lockedAt từ request.
+  if (!user.lockedAt || Date.now() - user.lockedAt.getTime() < DELETE_AFTER_MS) {
+    const error = new Error('Chỉ xoá được tài khoản đã khoá từ 30 ngày');
+    error.status = 400;
+    throw error;
+  }
+
+  const events = await Event.find({ createdBy: user._id }).select('_id coverImage').lean();
+  const eventIds = events.map((event) => event._id);
+  // BR-44: cả lượt đăng ký của user ở nơi khác và của người khác vào sự kiện user tạo.
+  await Registration.deleteMany({ $or: [{ user: user._id }, { event: { $in: eventIds } }] });
+  await Event.deleteMany({ _id: { $in: eventIds }, createdBy: user._id });
+  // BR-08: dọn mọi phiên còn sót; chỉ xoá user sau khi đã dọn dữ liệu phụ thuộc.
+  await RefreshSession.deleteMany({ user: user._id });
+  await user.deleteOne();
+  // BR-10, BR-44: dọn ảnh bằng helper có sẵn, chỉ ảnh của các sự kiện vừa xoá.
+  for (const event of events) removeUpload(event.coverImage);
+}
+
+module.exports = { list, lock, unlock, remove };

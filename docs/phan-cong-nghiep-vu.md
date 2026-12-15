@@ -102,7 +102,7 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 | PATCH | /api/auth/password | đăng nhập | `{ currentPassword, newPassword, confirmPassword }`; thành công trả `{ message }` (BR-09) |
 | GET | /api/users | admin | trả mảng tài khoản gồm `_id, name, email, role, lockedAt, createdAt, updatedAt`, xếp theo `createdAt` tăng dần; không trả password (BR-41) |
 | PATCH | /api/users/:id/lock · /unlock | admin | không cần body; trả user an toàn. Khoá đặt `lockedAt = now` và thu hồi mọi phiên; mở khoá đặt `null`. Cấm cả khoá/mở khoá admin (BR-08, BR-42, BR-45) |
-| DELETE | /api/users/:id | admin | BR-43, BR-44 |
+| DELETE | /api/users/:id | admin | không cần body; user phải khoá đủ 30 × 24 giờ. Xoá sự kiện của user kèm ảnh bìa, mọi đăng ký vào các sự kiện đó, đăng ký của chính user và các phiên đăng nhập. Cấm xoá admin; thành công trả `{ message: 'Đã xoá tài khoản' }` (BR-08, BR-10, BR-30, BR-43…45) |
 | GET | /api/public/categories | công khai | đọc từ `constants/categories.js` của TV2 |
 | GET | /api/public/events/open | công khai (`optionalAuth`) | `?q=&category=&mode=`; chỉ trả sự kiện `status = 'open'`, xếp theo `regCloseAt` tăng dần (BR-39) |
 | GET | /api/public/events/:id | công khai (`optionalAuth`) | chi tiết; thông tin online lọc bằng `toEventJSON` (BR-16, BR-49) |
@@ -117,7 +117,7 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 - `AuthContext`, `ProtectedRoute` (chặn trang cần đăng nhập, chặn trang chỉ dành cho admin), và route công khai.
 
 **File sở hữu**
-- Backend: `middleware/auth.js`, `controllers/authController.js`, `controllers/userController.js`, `controllers/publicController.js`, `routes/auth.js`, `routes/users.js`, `routes/public.js`, `services/authService.js`, `services/userService.js`, `models/RefreshSession.js`, `constants/auth.js`, `utils/tokens.js`, `utils/authCookies.js`, `tests/helpers.js`, `tests/auth.test.js`, `tests/authSession.test.js`, `tests/authMe.test.js`, `tests/profileUpdate.test.js`, `tests/users.test.js`, `tests/public.test.js`.
+- Backend: `middleware/auth.js`, `controllers/authController.js`, `controllers/userController.js`, `controllers/publicController.js`, `routes/auth.js`, `routes/users.js`, `routes/public.js`, `services/authService.js`, `services/userService.js`, `models/RefreshSession.js`, `constants/auth.js`, `utils/tokens.js`, `utils/authCookies.js`, `tests/helpers.js`, `tests/auth.test.js`, `tests/authSession.test.js`, `tests/authMe.test.js`, `tests/profileUpdate.test.js`, `tests/users.test.js`, `tests/usersDelete.test.js`, `tests/public.test.js`.
 - Frontend: `App.js`, `AuthContext.js`, `AuthContext.test.js`, `api.js` (dùng chung), `api.test.js`, `components/ProtectedRoute.js`, `pages/Login.js`, `pages/Register.js`, `pages/Profile.js`, `pages/AdminUsers.js`, `pages/OpenEvents.js`, `pages/EventDetail.js`.
 - Khác: `README.md` (tài khoản demo, hướng dẫn chạy).
 
@@ -125,7 +125,7 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 - [x] Test BR-08: access hết hạn → refresh và thử lại thành công; refresh token cũ/hết hạn bị từ chối; hai request refresh đồng thời chỉ một thành công; logout thu hồi phiên và JWT của phiên đó.
 - [x] Test frontend BR-08: nhiều request cùng hết hạn chỉ refresh một lần; không lặp vô hạn; không refresh khi thiếu quyền (403); không xoá phiên vì lỗi mạng.
 - [ ] Test: đăng ký có gửi `role` vẫn ra `user`; email trùng khác hoa thường → 409; token của user vừa bị khoá → 403; đổi mật khẩu sai mật khẩu hiện tại → 400.
-- [ ] Test: xoá tài khoản khoá 29 ngày → 400; khoá 30 ngày → xoá đúng phạm vi ở BR-44.
+- [x] Test: xoá tài khoản khoá 29 ngày hoặc thiếu 1 ms so với 30 ngày → 400; đúng 30 ngày → xoá đúng phạm vi BR-44, dọn phiên và ảnh bìa, giữ dữ liệu tài khoản khác (`tests/usersDelete.test.js`).
 - [ ] Test: khách gọi `/public/events/:id` của sự kiện online không thấy `link`/`password`. Người đã đăng ký: trước giờ bắt đầu chỉ thấy `guide`; đang diễn ra thì thấy `link`/`meetingId`/`password`; đã kết thúc thì không thấy (BR-49).
 - [ ] Bằng tay: khách mở trang Chi tiết → bấm Đăng ký → đăng nhập → quay lại đúng sự kiện.
 
