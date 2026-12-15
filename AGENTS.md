@@ -20,7 +20,7 @@ Không tự sửa nghiệp vụ. Nếu quy tắc thiếu hoặc mâu thuẫn, h�
   - `app.js` chỉ dựng app (để test); `index.js` kết nối DB rồi listen.
 - **Frontend** `frontend/`: create-react-app (React 19), React-Bootstrap, react-router-dom, axios.
 - **Test backend:** `node:test` + `fetch` có sẵn + `mongodb-memory-server`.
-- **Dữ liệu mẫu:** `backend/db/users.json`, `events.json`, `registrations.json`, định dạng MongoDB Extended JSON. Mốc "bây giờ" của dữ liệu là 14/12/2026.
+- **Dữ liệu mẫu:** `backend/db/users.json`, `events.json`, `registrations.json`, định dạng MongoDB Extended JSON. Dữ liệu đủ trạng thái trong khoảng 14–18/12/2026; sáng 16/12 có sự kiện đang diễn ra để demo vé và soát vé (README: *Kịch bản demo sáng 16/12*).
 
 ## Chạy dự án
 

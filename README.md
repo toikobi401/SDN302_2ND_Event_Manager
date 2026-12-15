@@ -27,7 +27,7 @@ npm start                # http://localhost:3000, gọi thẳng API ở :5000
 
 ## Dữ liệu mẫu
 
-`backend/db/` chứa dữ liệu mẫu cho 3 collection (`users.json`, `events.json`, `registrations.json`, định dạng MongoDB Extended JSON). Các mốc thời gian tính theo ngày 14/12/2026, khi đó 9 sự kiện có đủ các trạng thái: đã kết thúc, đang mở, hết chỗ, đã đóng đăng ký, chưa mở đăng ký. Ngày 18/12 có 3 sự kiện chồng giờ (14:00–17:00) để xem lịch chia cột. 7 sự kiện có ảnh bìa thật ở `backend/uploads/sample-*.jpg` (ảnh Wikimedia Commons, nguồn và giấy phép ở [backend/db/cover-credits.md](backend/db/cover-credits.md)); xoá hay đổi ảnh của sự kiện mẫu không xoá các file này. 2 sự kiện còn lại để trống ảnh để thấy nền màu danh mục kèm ô ngày.
+`backend/db/` chứa dữ liệu mẫu cho 3 collection (`users.json`, `events.json`, `registrations.json`, định dạng MongoDB Extended JSON). Có 9 tài khoản, 12 sự kiện, 18 lượt đăng ký. Từ 14/12 tới 18/12/2026 luôn có đủ các trạng thái: đã kết thúc, đang diễn ra, đang mở, hết chỗ, đã đóng đăng ký, chưa mở đăng ký. Ngày 18/12 có 3 sự kiện chồng giờ (14:00–17:00) để xem lịch chia cột. Sáng 16/12 có các sự kiện đang diễn ra để demo vé và soát vé (xem *Kịch bản demo sáng 16/12*). 10 sự kiện có ảnh bìa thật ở `backend/uploads/sample-*.jpg` (ảnh Wikimedia Commons, nguồn và giấy phép ở [backend/db/cover-credits.md](backend/db/cover-credits.md)); xoá hay đổi ảnh của sự kiện mẫu không xoá các file này. 2 sự kiện ngày 18/12 (CLB Nhiếp ảnh, Tình nguyện) để trống ảnh để thấy nền màu danh mục kèm ô ngày.
 
 Nhập bằng **MongoDB Compass**: tạo DB `event_manager` → collection `users` → *Add Data → Import JSON* → chọn `users.json`; làm tương tự với `events` và `registrations`. Sau đó tạo 2 index unique cho `registrations`: `{ event: 1, user: 1 }` và `{ event: 1, seat: 1 }` (BR-36; backend cũng tự tạo khi khởi động).
 Hoặc dòng lệnh (cần MongoDB Database Tools):
@@ -48,8 +48,24 @@ mongosh "mongodb://127.0.0.1:27017/event_manager" --eval 'db.registrations.creat
 | user03@example.com | 123456 | tạo 1 sự kiện đang mở trùng giờ ngày 18/12; đã đăng ký 5 sự kiện (có 1 sự kiện online Zoom) |
 | user04@example.com | 123456 | **bị khoá 35 ngày** → admin xoá được; có 1 sự kiện và 1 lượt đăng ký để thấy dọn dữ liệu |
 | user05@example.com | 123456 | **bị khoá 5 ngày** → nút Xoá hiện "còn 25 ngày" |
+| user06@example.com | 123456 | đã vào cửa Hội nghị NCKH lúc 07:40 16/12 (vé đã dùng); đăng ký Webinar online |
+| user07@example.com | 123456 | có vé Hội nghị NCKH và Workshop Git, chưa vào cửa |
+| user08@example.com | 123456 | chưa đăng ký gì: dùng để đăng ký mới, hoặc để User 01 thêm vào ban tổ chức |
 
 Ngày khoá tính theo mốc 14/12/2026; dùng sau ngày đó thì số ngày sẽ khác. Dùng dữ liệu mẫu thì không cần `npm run seed`.
+
+### Kịch bản demo sáng 16/12/2026
+
+Vé (mã QR + mã vé) hiện và soát được từ 1 tiếng trước giờ bắt đầu tới giờ kết thúc (BR-53, BR-54).
+
+| Sự kiện | Giờ 16/12 | Demo |
+|---|---|---|
+| Hội nghị sinh viên NCKH 2026 (User 01 tạo, User 02 trong ban tổ chức) | 07:30–12:30, trực tiếp | User 03 mở *Đã đăng ký → Hiện vé vào cửa*; User 02 mở link trong QR (hoặc *Lịch của tôi → Soát vé*, nhập mã) → *Xác nhận vào cửa*; quét lại → "Vé đã dùng". Vé User 06 đã vào sẵn lúc 07:40. User 01 xem *Người tham gia* (cột Vào cửa, khối Ban tổ chức, thêm User 08). |
+| Webinar Định hướng nghề nghiệp CNTT (User 02 tạo) | 07:30–12:00, online | User 03 / User 06 thấy link, Meeting ID, mật khẩu vì đang diễn ra (BR-49); người chưa đăng ký chỉ thấy nền tảng. |
+| Hội thảo AI trong giáo dục | 09:00–11:00, trực tiếp | Vé User 03 hiện từ 08:00. |
+| Workshop Git cơ bản (User 01 tạo) | 11:00–12:30, trực tiếp | Trước 10:00 hộp thoại vé báo "Vé chưa hiện", sau 10:00 hiện QR. |
+
+Admin (`admin@example.com`) không soát vé và không thêm ban tổ chức; xoá được User 04 (khoá đủ 30 ngày).
 
 ## Xác thực
 

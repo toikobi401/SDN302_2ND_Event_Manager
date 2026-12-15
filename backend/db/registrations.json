@@ -262,5 +262,173 @@
     "qrPath": null,
     "checkedInAt": null,
     "checkedInBy": null
+  },
+  {
+    "_id": {
+      "$oid": "665c00000000000000000012"
+    },
+    "event": {
+      "$oid": "665b0000000000000000000a"
+    },
+    "user": {
+      "$oid": "665a00000000000000000004"
+    },
+    "phone": "0901234567",
+    "note": "Nhóm 3 trình bày lúc 9:30",
+    "seat": 1,
+    "ticketCode": "QYRNCQ2S",
+    "qrPath": null,
+    "checkedInAt": null,
+    "checkedInBy": null,
+    "createdAt": {
+      "$date": "2026-12-03T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-03T02:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665c00000000000000000013"
+    },
+    "event": {
+      "$oid": "665b0000000000000000000a"
+    },
+    "user": {
+      "$oid": "665a00000000000000000007"
+    },
+    "phone": "0923456789",
+    "note": "",
+    "seat": 2,
+    "ticketCode": "PUT2UEQ4",
+    "qrPath": null,
+    "checkedInAt": {
+      "$date": "2026-12-16T00:40:00.000Z"
+    },
+    "checkedInBy": {
+      "$oid": "665a00000000000000000003"
+    },
+    "createdAt": {
+      "$date": "2026-12-04T03:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-04T03:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665c00000000000000000014"
+    },
+    "event": {
+      "$oid": "665b0000000000000000000a"
+    },
+    "user": {
+      "$oid": "665a00000000000000000008"
+    },
+    "phone": "0945678901",
+    "note": "Ăn chay",
+    "seat": 3,
+    "ticketCode": "4KNS68P9",
+    "qrPath": null,
+    "checkedInAt": null,
+    "checkedInBy": null,
+    "createdAt": {
+      "$date": "2026-12-05T04:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-05T04:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665c00000000000000000015"
+    },
+    "event": {
+      "$oid": "665b0000000000000000000b"
+    },
+    "user": {
+      "$oid": "665a00000000000000000004"
+    },
+    "phone": "0901234567",
+    "note": "",
+    "seat": 1,
+    "checkedInAt": null,
+    "checkedInBy": null,
+    "createdAt": {
+      "$date": "2026-12-06T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-06T02:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665c00000000000000000016"
+    },
+    "event": {
+      "$oid": "665b0000000000000000000b"
+    },
+    "user": {
+      "$oid": "665a00000000000000000007"
+    },
+    "phone": "0923456789",
+    "note": "Muốn hỏi về thực tập",
+    "seat": 2,
+    "checkedInAt": null,
+    "checkedInBy": null,
+    "createdAt": {
+      "$date": "2026-12-07T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-07T02:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665c00000000000000000017"
+    },
+    "event": {
+      "$oid": "665b0000000000000000000c"
+    },
+    "user": {
+      "$oid": "665a00000000000000000004"
+    },
+    "phone": "0901234567",
+    "note": "Đã cài Git",
+    "seat": 1,
+    "ticketCode": "3CYR7XUV",
+    "qrPath": null,
+    "checkedInAt": null,
+    "checkedInBy": null,
+    "createdAt": {
+      "$date": "2026-12-08T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-08T02:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665c00000000000000000018"
+    },
+    "event": {
+      "$oid": "665b0000000000000000000c"
+    },
+    "user": {
+      "$oid": "665a00000000000000000008"
+    },
+    "phone": "0945678901",
+    "note": "",
+    "seat": 2,
+    "ticketCode": "HWHQRC7E",
+    "qrPath": null,
+    "checkedInAt": null,
+    "checkedInBy": null,
+    "createdAt": {
+      "$date": "2026-12-08T05:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-08T05:00:00.000Z"
+    }
   }
 ]

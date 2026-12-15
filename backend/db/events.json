@@ -314,5 +314,117 @@
       "$date": "2026-12-06T01:00:00.000Z"
     },
     "organizers": []
+  },
+  {
+    "_id": {
+      "$oid": "665b0000000000000000000a"
+    },
+    "title": "Hội nghị sinh viên nghiên cứu khoa học 2026",
+    "category": "Hội thảo",
+    "description": "Các nhóm sinh viên trình bày đề tài nghiên cứu, hội đồng chấm và trao giải. Mang thẻ sinh viên khi vào cửa.",
+    "startTime": {
+      "$date": "2026-12-16T00:30:00.000Z"
+    },
+    "endTime": {
+      "$date": "2026-12-16T05:30:00.000Z"
+    },
+    "regOpenAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "regCloseAt": {
+      "$date": "2026-12-15T13:00:00.000Z"
+    },
+    "mode": "offline",
+    "location": "Hội trường lớn",
+    "capacity": 50,
+    "coverImage": "/uploads/sample-hoi-thao-ai.jpg",
+    "createdBy": {
+      "$oid": "665a00000000000000000002"
+    },
+    "organizers": [
+      {
+        "$oid": "665a00000000000000000003"
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665b0000000000000000000b"
+    },
+    "title": "Webinar: Định hướng nghề nghiệp ngành CNTT",
+    "category": "Hội thảo",
+    "description": "Cựu sinh viên chia sẻ lộ trình nghề nghiệp, trả lời câu hỏi trực tiếp.",
+    "startTime": {
+      "$date": "2026-12-16T00:30:00.000Z"
+    },
+    "endTime": {
+      "$date": "2026-12-16T05:00:00.000Z"
+    },
+    "regOpenAt": {
+      "$date": "2026-12-05T01:00:00.000Z"
+    },
+    "regCloseAt": {
+      "$date": "2026-12-15T16:59:00.000Z"
+    },
+    "mode": "online",
+    "online": {
+      "platform": "Google Meet",
+      "link": "https://meet.google.com/abc-defg-hij",
+      "meetingId": "abc-defg-hij",
+      "password": "CNTT2026",
+      "guide": "Bật camera khi đặt câu hỏi; đổi tên hiển thị thành họ tên thật."
+    },
+    "capacity": 100,
+    "coverImage": "/uploads/sample-chia-se-thuc-tap.jpg",
+    "createdBy": {
+      "$oid": "665a00000000000000000003"
+    },
+    "organizers": [],
+    "createdAt": {
+      "$date": "2026-12-05T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-05T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665b0000000000000000000c"
+    },
+    "title": "Workshop Git cơ bản",
+    "category": "Workshop",
+    "description": "Thực hành commit, branch, pull request trên GitHub. Mang laptop đã cài Git.",
+    "startTime": {
+      "$date": "2026-12-16T04:00:00.000Z"
+    },
+    "endTime": {
+      "$date": "2026-12-16T05:30:00.000Z"
+    },
+    "regOpenAt": {
+      "$date": "2026-12-02T01:00:00.000Z"
+    },
+    "regCloseAt": {
+      "$date": "2026-12-15T16:59:00.000Z"
+    },
+    "mode": "offline",
+    "location": "Phòng Lab 3",
+    "capacity": 20,
+    "coverImage": "/uploads/sample-workshop-react.jpg",
+    "createdBy": {
+      "$oid": "665a00000000000000000002"
+    },
+    "organizers": [],
+    "createdAt": {
+      "$date": "2026-12-02T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-02T01:00:00.000Z"
+    }
   }
 ]
