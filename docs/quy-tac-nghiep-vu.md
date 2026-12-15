@@ -170,7 +170,7 @@ Mở ĐK  <  Đóng ĐK  ≤  Bắt đầu  <  Kết thúc
 - **BR-36 — Không vượt số chỗ** khi nhiều người đăng ký cùng lúc: backend kiểm tra và ghi bằng thao tác nguyên tử, không chỉ đếm rồi ghi. **[đề xuất]**
 - **BR-37 — SĐT và ghi chú** của người đăng ký chỉ người tạo sự kiện và admin xem được. **[chốt]**
 - **BR-38 — Lưu trữ.** **[chốt: có form → phải tách collection]**
-  - Mỗi lượt đăng ký là một document `Registration { event, user, phone, note, createdAt, updatedAt }`, unique theo cặp (event, user).
+  - Mỗi lượt đăng ký là một document `Registration { event, user, phone, note, seat, createdAt, updatedAt }`, unique theo cặp (event, user). `seat` (1…capacity, unique theo cặp (event, seat)) là cách backend thực hiện BR-36.
   - Mô hình này thay cho mảng `Event.participants` của thiết kế cũ.
 
 ## F. Các trang & hiển thị

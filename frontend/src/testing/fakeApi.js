@@ -1,3 +1,4 @@
+// Chủ sở hữu: TV3 — xem docs/phan-cong-nghiep-vu.md
 // Thay src/api.js trong test giao diện: chuyển các endpoint đã nối API thật sang API giả (src/mocks/api.js),
 // trả về { data } như axios. Endpoint nào chưa khai báo ở đây thì báo lỗi ngay để test lộ ra.
 // Dùng: jest.mock('../api', () => require('../testing/fakeApi'));

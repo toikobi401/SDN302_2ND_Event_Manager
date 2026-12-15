@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react';
 import { Alert, Button, ButtonGroup, Spinner } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { errMsg } from '../api';
-import { listEvents } from '../mocks/api';
+import { listEvents, mockNow } from '../mocks/api';
 import PageHeader from '../components/PageHeader';
 import EventList from '../components/EventList';
 import EventCalendar from '../components/EventCalendar';
 
-export function SchedulePage({ title, sub, load }) {
+export function SchedulePage({ title, sub, load, now }) {
   const [view, setView] = useState('detail');
   const [events, setEvents] = useState(null);
   const [error, setError] = useState('');
@@ -34,7 +34,7 @@ export function SchedulePage({ title, sub, load }) {
       </ButtonGroup>
       {error && <Alert variant="danger" className="mt-3">{error}</Alert>}
       {!events && !error && <div className="py-5 text-center"><Spinner animation="border" role="status"><span className="visually-hidden">Đang tải…</span></Spinner></div>}
-      {events && (view === 'detail' ? <EventList events={events} onChanged={reload} /> : <EventCalendar events={events} onChanged={reload} />)}
+      {events && (view === 'detail' ? <EventList events={events} onChanged={reload} now={now} /> : <EventCalendar events={events} onChanged={reload} now={now} />)}
     </>
   );
 }
@@ -43,5 +43,6 @@ export function SchedulePage({ title, sub, load }) {
 const loadAll = () => listEvents();
 
 export default function Events() {
-  return <SchedulePage title="Sự kiện" sub="Tất cả sự kiện, xếp theo giờ bắt đầu." load={loadAll} />;
+  // "Hôm nay" theo cùng đồng hồ với dữ liệu giả; TODO(TV2): bỏ `now` khi dùng GET /events thật
+  return <SchedulePage title="Sự kiện" sub="Tất cả sự kiện, xếp theo giờ bắt đầu." load={loadAll} now={mockNow()} />;
 }

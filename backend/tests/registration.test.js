@@ -1,3 +1,4 @@
+// Chủ sở hữu: TV3 — xem docs/phan-cong-nghiep-vu.md
 // Đăng ký tham gia & lịch của TV3 (BR-31…38, BR-49) qua API thật.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -72,6 +73,18 @@ test('BR-36: nhiều người đăng ký cùng lúc vào chỗ cuối cùng → 
   assert.equal(results.filter((r) => r.status === 201).length, 2);
   assert.ok(results.filter((r) => r.status !== 201).every((r) => r.status === 400 && r.body.message === 'Sự kiện đã hết chỗ'));
   assert.equal(await Registration.countDocuments({ event: e._id }), 2);
+  assert.deepEqual((await Registration.find({ event: e._id }).distinct('seat')).sort(), [1, 2]);
+});
+
+test('BR-36: huỷ thì trả ghế, người sau lấy lại đúng ghế đó; ghế đã có người thì DB chặn', async () => {
+  const owner = await signup(), a = await signup(), b = await signup(), c = await signup(), d = await signup();
+  const e = await makeEvent(owner, { capacity: 2 });
+  await reg(e, a); await reg(e, b);
+  await api('DELETE', `/events/${e._id}/register`, { token: a.token });
+  assert.equal((await reg(e, c)).status, 201);
+  assert.equal((await Registration.findOne({ event: e._id, user: c.id })).seat, 1);
+  assert.equal((await reg(e, d)).body.message, 'Sự kiện đã hết chỗ');
+  await assert.rejects(Registration.create({ event: e._id, user: d.id, seat: 2, phone: '0901234567' }), { code: 11000 });
 });
 
 test('BR-34: sửa thông tin khi đăng ký còn mở; đóng (hết hạn hoặc đóng sớm) thì 400; gia hạn mở lại thì sửa được', async () => {
@@ -130,6 +143,16 @@ test('/registrations/mine: tab Sắp tới / Đã qua theo giờ kết thúc; on
   const old = await api('GET', '/registrations/mine?tab=past', { token: u.token });
   assert.deepEqual(old.body.map((x) => x.event.title), ['Đã qua']);
   assert.equal((await api('GET', '/registrations/mine?tab=abc', { token: u.token })).status, 400);
+});
+
+test('người tham gia: tài khoản đã xoá vẫn giữ ghế và vẫn hiện, số người khớp danh sách', async () => {
+  const owner = await signup(), u = await signup(), gone = await signup();
+  const e = await makeEvent(owner);
+  await reg(e, u); await reg(e, gone);
+  await User.deleteOne({ _id: gone.id });
+  const r = await api('GET', `/events/${e._id}/participants`, { token: owner.token });
+  assert.equal(r.body.event.registeredCount, 2);
+  assert.deepEqual(r.body.participants.map((p) => [p.name, p.email]), [['Người ' + (n - 1), `u${n - 1}@x.com`], ['Tài khoản đã xoá', null]]);
 });
 
 test('BR-37: người tạo và admin xem người tham gia kèm SĐT, ghi chú theo thứ tự đăng ký; người khác 403', async () => {

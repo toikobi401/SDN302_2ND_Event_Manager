@@ -5,20 +5,26 @@ import { Alert, Button, Form, Spinner } from 'react-bootstrap';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import api, { errMsg } from '../api';
-import { getEvent } from '../mocks/api';
+import * as mock from '../mocks/api';
 import { formatShort, formatTime, weekday } from '../dateUtils';
 import { CategoryLabel, DateTile, SeatBar, StatusTag } from '../components/EventBits';
 import PageHeader from '../components/PageHeader';
 
 const REASON = { not_open: 'Sự kiện chưa mở đăng ký.', closed: 'Sự kiện đã đóng đăng ký.', full: 'Sự kiện đã hết chỗ.', ongoing: 'Sự kiện đã bắt đầu.', ended: 'Sự kiện đã kết thúc.' };
 
+// shortcut: sự kiện từ dữ liệu giả (id 'e1'…) thì đọc và ghi đều qua mock; bỏ khi các trang danh sách dùng API thật.
 // Đã đăng ký: lấy sự kiện từ GET /registrations/mine (API thật của TV3).
-// Chưa đăng ký: cần chi tiết sự kiện. TODO(TV1): api.get(`/public/events/${id}`) khi TV1 xong, bỏ getEvent của mock.
+// Chưa đăng ký: cần chi tiết sự kiện. TODO(TV1): api.get(`/public/events/${id}`) khi TV1 xong, bỏ mock.getEvent.
 async function loadEvent(id) {
-  const { data } = await api.get('/registrations/mine');
-  const found = data.find((x) => String(x.event._id) === String(id));
+  const list = mock.isMockId(id) ? await mock.myRegistrations() : (await api.get('/registrations/mine')).data;
+  const found = list.find((x) => String(x.event._id) === String(id));
   if (found) return { event: found.event, registration: found.registration };
-  return { event: await getEvent(id), registration: null };
+  return { event: await mock.getEvent(id), registration: null };
+}
+
+function save(id, form, editing) {
+  if (mock.isMockId(id)) return editing ? mock.updateRegistration(id, form) : mock.register(id, form);
+  return editing ? api.put(`/events/${id}/register`, form) : api.post(`/events/${id}/register`, form);
 }
 
 export default function EventRegister() {
@@ -51,7 +57,7 @@ export default function EventRegister() {
     ev.preventDefault();
     setBusy(true); setError('');
     try {
-      if (editing) await api.put(`/events/${id}/register`, form); else await api.post(`/events/${id}/register`, form);
+      await save(id, form, editing);
       setEvent((await loadEvent(id)).event); // tải lại để có hướng dẫn tham gia (BR-49)
       setDone(true);
     } catch (err) { setError(errMsg(err)); } finally { setBusy(false); }

@@ -38,15 +38,18 @@ exports.register = async (req, res) => {
   const status = getEventStatus(event, await Registration.countDocuments({ event: event._id }));
   if (status !== 'open') return res.status(400).json({ message: REASON[status] });
 
-  const reg = await Registration.create({ event: event._id, user: req.user._id, phone: req.body?.phone, note: req.body?.note });
-  // BR-36: không dùng transaction (MongoDB đơn lẻ không hỗ trợ). Giữ chỗ theo thứ tự ghi vào DB:
-  // ai nằm ngoài `capacity` lượt đầu tiên thì gỡ lượt vừa ghi → không bao giờ vượt số chỗ.
-  const firsts = await Registration.find({ event: event._id }).sort({ _id: 1 }).limit(event.capacity).select('_id').lean();
-  if (!firsts.some((r) => String(r._id) === String(reg._id))) {
-    await reg.deleteOne();
-    return res.status(400).json({ message: REASON.full });
+  // BR-36: không dùng transaction (MongoDB đơn lẻ không hỗ trợ). Mỗi lượt giữ một ghế trống nhỏ nhất trong 1…capacity;
+  // index unique { event, seat } khiến hai request cùng lấy một ghế thì chỉ một bên ghi được, bên kia thử ghế khác.
+  for (let tries = 0; tries <= event.capacity; tries++) {
+    const taken = new Set(await Registration.find({ event: event._id }).distinct('seat'));
+    let seat = 1;
+    while (taken.has(seat)) seat++;
+    if (seat > event.capacity) break;
+    const reg = await Registration.create({ event: event._id, user: req.user._id, seat, phone: req.body?.phone, note: req.body?.note })
+      .catch((err) => { if (err.code === 11000 && err.keyPattern?.seat) return null; throw err; }); // ghế vừa bị người khác lấy
+    if (reg) return res.status(201).json(regJSON(reg));
   }
-  res.status(201).json(regJSON(reg));
+  res.status(400).json({ message: REASON.full });
 };
 
 // PUT /api/events/:id/register { phone, note } — BR-34: chỉ khi đăng ký còn mở
@@ -90,8 +93,9 @@ exports.participants = async (req, res) => {
   if (!event) return res.status(404).json(NOT_FOUND);
   if (!isManager(event, req.user)) return res.status(403).json({ message: 'Không có quyền' });
   const regs = await Registration.find({ event: event._id }).sort({ createdAt: 1, _id: 1 }).populate('user', 'name email').lean();
-  const participants = regs.filter((r) => r.user).map((r) => ({
-    _id: r.user._id, name: r.user.name, email: r.user.email, phone: r.phone, note: r.note, registeredAt: r.createdAt,
+  // Tài khoản đã xoá vẫn giữ ghế, nên vẫn hiện để số người khớp với registeredCount
+  const participants = regs.map((r) => ({
+    _id: r.user?._id || r._id, name: r.user?.name || 'Tài khoản đã xoá', email: r.user?.email || null, phone: r.phone, note: r.note, registeredAt: r.createdAt,
   }));
   res.json({ event: toEventJSON(event, { registeredCount: regs.length, viewer: req.user }), participants });
 };

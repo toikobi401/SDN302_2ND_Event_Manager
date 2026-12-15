@@ -15,12 +15,15 @@ const registrationSchema = new mongoose.Schema(
       match: [/^0\d{9}$/, 'Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0'],
     },
     note: { type: String, trim: true, default: '', maxlength: [300, 'Ghi chú tối đa 300 ký tự'] },
+    seat: { type: Number, min: 1 }, // BR-36: số ghế 1…capacity, controller cấp
   },
   { timestamps: true }
 );
 
 // Mỗi user một lượt cho mỗi sự kiện (BR-31); trùng → 409 qua error handler
 registrationSchema.index({ event: 1, user: 1 }, { unique: true });
+// BR-36: hai lượt không thể giữ cùng một ghế → DB chặn vượt số chỗ khi đăng ký đồng thời
+registrationSchema.index({ event: 1, seat: 1 }, { unique: true, partialFilterExpression: { seat: { $exists: true } } });
 registrationSchema.index({ user: 1 }); // "Sự kiện đã đăng ký", "Lịch của tôi"
 
 module.exports = mongoose.model('Registration', registrationSchema);

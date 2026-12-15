@@ -21,9 +21,9 @@ function lanes(list) {
   return { placed, count: Math.max(1, ends.length) };
 }
 
-export default function EventCalendar({ events, onChanged }) {
+export default function EventCalendar({ events, onChanged, now }) {
   const { user } = useAuth();
-  const today = new Date();
+  const today = now || new Date();
   const [ym, setYm] = useState([today.getFullYear(), today.getMonth()]);
   const [sel, setSel] = useState(dayKey(today));
   const [selId, setSelId] = useState(null);

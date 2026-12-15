@@ -1,3 +1,4 @@
+// Chủ sở hữu: TV3 — xem docs/phan-cong-nghiep-vu.md
 // getEventStatus (BR-27) và toEventJSON (BR-16, BR-49) — hàm của TV2, TV3 viết trước.
 const test = require('node:test');
 const assert = require('node:assert');
