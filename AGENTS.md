@@ -69,6 +69,6 @@ Cách nhập dữ liệu mẫu và danh sách tài khoản demo: xem [README.md]
 ## Trạng thái hiện tại
 
 - Backend: đủ API của 3 phần (tài khoản, sự kiện, đăng ký); `npm test` có test cho từng phần. Không còn route trả `501`.
-- Frontend: mọi trang gọi API thật (15/12/2026). `src/mocks/` chỉ còn phục vụ test giao diện qua `src/testing/fakeApi.js` và `fakeAuth.js` (mốc giờ cố định 14/12/2026 10:00). Khối "Tài khoản demo" ở trang Đăng nhập điền sẵn tài khoản của dữ liệu mẫu.
+- Frontend: mọi trang gọi API thật (15/12/2026). Không còn dữ liệu giả hay tài khoản demo trong code: `src/mocks/` và `src/testing/` đã xoá. Test frontend: `tv1Api.test`, `api.test`, `AuthContext.test`, `dateUtils.test`, `EventCalendar.test`. Tài khoản của dữ liệu mẫu xem README.
 - **Test e2e bằng Playwright:** Chrome hiện hộp cảnh báo "mật khẩu bị lộ" với mật khẩu mẫu `123456`, chặn mọi thao tác chuột/phím sau lần đăng nhập đầu. Khi chạy e2e, tạm đổi mật khẩu tài khoản mẫu trong DB máy mình sang mật khẩu mạnh rồi nạp lại dữ liệu mẫu sau khi xong.
 - Thiết kế UI có thể vẫn vượt trước code ở vài trạng thái. Spec và plan trong `docs/superpowers/` đã lỗi thời (mục J); giao việc theo `docs/phan-cong-nghiep-vu.md`.

@@ -19,7 +19,7 @@ BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc c�
 ## 0. Đã có sẵn
 
 - **Khung backend MVC:** mọi route bên dưới **đã được nối sẵn** tới controller stub, trả `501 Chưa cài đặt`. Error handler nằm trong `app.js`.
-- **Frontend:** mọi trang đã dựng theo canvas. Sáu trang TV1 đã gọi API thật: đăng nhập, đăng ký tài khoản, hồ sơ, quản lý tài khoản, đang mở đăng ký và chi tiết sự kiện. TV3 đã nối các luồng ghi ở mục trạng thái bên dưới. Những trang còn dùng `src/mocks/data.js` + `src/mocks/api.js` tiếp tục chuyển đổi theo phần việc; chỉ xoá mock khi không còn trang phụ thuộc.
+- **Frontend:** mọi trang đã dựng theo canvas. Sáu trang TV1 đã gọi API thật: đăng nhập, đăng ký tài khoản, hồ sơ, quản lý tài khoản, đang mở đăng ký và chi tiết sự kiện. TV3 đã nối các luồng ghi ở mục trạng thái bên dưới. Từ 15/12/2026 mọi trang gọi API thật; `src/mocks/`, `src/testing/` và các test giao diện dựa trên chúng đã xoá.
 - **Gọi API:** `frontend/src/api.js` (axios, gắn sẵn token) và `errMsg(err)`.
 - **Model hiện có:** `User` và `Event` (bản mới theo BR-10, BR-17, BR-19, kèm `constants/categories.js`). `Event` chỉ kiểm tra ràng buộc không phụ thuộc thời điểm hiện tại; các quy tắc theo *now* (BR-20…26) TV2 kiểm tra ở controller. Đã có `Registration` (BR-32, BR-38: SĐT, ghi chú, unique theo cặp sự kiện + user).
 - **Dữ liệu mẫu:** `backend/db/` đã theo mô hình mới: 6 tài khoản, 9 sự kiện đủ các trạng thái (ngày 18/12 có 3 sự kiện chồng giờ), 11 lượt đăng ký. Cách nhập xem README.
@@ -193,7 +193,7 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 
 **Quy tắc phụ trách:** BR-31…40.
 
-> **Trạng thái 15/12/2026:** backend xong (`registrationController`, `registrationStats`, 11 test). BR-36 dùng số ghế `seat` với index unique `{ event, seat }`. TV3 viết trước `utils/eventStatus.js` và `utils/eventJson.js` của TV2 theo đúng chữ ký ở mục 1 (có test `tests/eventJson.test.js`); TV2 dùng tiếp, sửa thì giữ chữ ký. Frontend TV3 đã gọi API thật cho `/events/mine`, `/registrations/mine`, đăng ký / sửa / huỷ, người tham gia. Form đăng ký lần đầu đã lấy chi tiết từ `GET /public/events/:id` của TV1 với id thật. Trang Sự kiện và nút Xoá dùng `GET /events`, `DELETE /events/:id` (15/12/2026); đã bỏ `isMockId`. Không còn trang nào dùng `src/mocks/` khi chạy thật; thư mục này chỉ phục vụ test giao diện (`testing/fakeApi.js`, `testing/fakeAuth.js`).
+> **Trạng thái 15/12/2026:** backend xong (`registrationController`, `registrationStats`, 11 test). BR-36 dùng số ghế `seat` với index unique `{ event, seat }`. TV3 viết trước `utils/eventStatus.js` và `utils/eventJson.js` của TV2 theo đúng chữ ký ở mục 1 (có test `tests/eventJson.test.js`); TV2 dùng tiếp, sửa thì giữ chữ ký. Frontend TV3 đã gọi API thật cho `/events/mine`, `/registrations/mine`, đăng ký / sửa / huỷ, người tham gia. Form đăng ký lần đầu đã lấy chi tiết từ `GET /public/events/:id` của TV1 với id thật. Trang Sự kiện và nút Xoá dùng `GET /events`, `DELETE /events/:id` (15/12/2026); đã bỏ `isMockId`. Đã xoá `src/mocks/` và các test giao diện dựa trên nó.
 - Ai được đăng ký: chỉ khi sự kiện đang mở, không phải sự kiện của mình, không phải admin, mỗi người một lượt (BR-31).
 - Form: SĐT bắt buộc, ghi chú tối đa 300 ký tự (BR-32).
 - Sửa thông tin đăng ký khi đăng ký chưa đóng (BR-34); huỷ trước giờ bắt đầu và trả lại chỗ (BR-35).
@@ -225,7 +225,7 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 
 **File sở hữu**
 - Backend: `models/Registration.js`, `tests/registration.model.test.js`, `utils/registrationStats.js`, `controllers/registrationController.js`, `routes/registrations.js`, `tests/registration.test.js`, `tests/eventJson.test.js`, `db/registrations.json`.
-- Frontend: `pages/Events.js`, `pages/MySchedule.js`, `pages/EventRegister.js`, `pages/MyRegistrations.js`, `pages/Participants.js`, `components/EventList.js`, `components/EventCalendar.js`, `testing/fakeApi.js`.
+- Frontend: `pages/Events.js`, `pages/MySchedule.js`, `pages/EventRegister.js`, `pages/MyRegistrations.js`, `pages/Participants.js`, `components/EventList.js`, `components/EventCalendar.js`, `components/EventCalendar.test.js`.
 
 **Nghiệm thu**
 - [x] Test: đăng ký sự kiện của mình → 400; khi chưa mở / đã đóng / hết chỗ → 400; đăng ký lần 2 → 409; admin đăng ký → 403.
