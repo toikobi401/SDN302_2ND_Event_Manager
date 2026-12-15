@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useAuth } from '../AuthContext';
+import { useCategories } from '../CategoriesContext';
 import { dayKey, formatTime, weekday } from '../dateUtils';
+import { categoryOf } from './EventBits';
 import { EventRow } from './EventList';
 
 const HP = 48; // px cho 1 giờ trên dòng giờ
@@ -29,7 +31,10 @@ export default function EventCalendar({ events, onChanged }) {
   const [selId, setSelId] = useState(null);
   const [y, m] = ym;
 
-  const kind = (e) => (user && e.createdBy._id === user._id ? 'own' : e.isRegistered ? 'reg' : '');
+  const { categories } = useCategories();
+  // Màu theo danh mục (BR-17), chữ trắng; quan hệ với người xem hiện bằng ★ (tổ chức) / ✓ (đã đăng ký)
+  const mark = (e) => (user && e.createdBy._id === user._id ? '★ ' : e.isRegistered ? '✓ ' : '');
+  const paint = (e) => { const c = categoryOf(e.category, categories).color; return { background: c, borderColor: c }; };
   const byDay = {};
   for (const e of events) { const k = dayKey(e.startTime); (byDay[k] = byDay[k] || []).push(e); }
 
@@ -67,7 +72,7 @@ export default function EventCalendar({ events, onChanged }) {
                 aria-label={`${c.getDate()} tháng ${m + 1}, ${list.length ? `${list.length} sự kiện` : 'không có sự kiện'}`} onClick={() => pick(k)}>
                 <span className={`cal-num${k === dayKey(today) ? ' today' : ''}`}>{c.getDate()}</span>
                 {list.slice(0, 2).map((e) => (
-                  <span key={e._id} className={`chip ${kind(e)}${e.status === 'ended' ? ' ended' : ''}`}>{formatTime(e.startTime)} {e.title}</span>
+                  <span key={e._id} className={`chip cat${e.status === 'ended' ? ' ended' : ''}`} style={paint(e)}>{mark(e)}{formatTime(e.startTime)} {e.title}</span>
                 ))}
                 {list.length > 2 && <span className="cap ps-1">+{list.length - 2} nữa</span>}
               </button>
@@ -75,9 +80,9 @@ export default function EventCalendar({ events, onChanged }) {
           })}
         </div>
         <div className="d-flex flex-wrap gap-3 mt-2 text-ink-2" style={{ fontSize: 13 }}>
-          <span className="d-inline-flex align-items-center gap-2"><span className="chip own" style={{ width: 14, height: 14, padding: 0 }} />Bạn tổ chức</span>
-          <span className="d-inline-flex align-items-center gap-2"><span className="chip reg" style={{ width: 14, height: 14, padding: 0 }} />Đã đăng ký</span>
-          <span className="d-inline-flex align-items-center gap-2"><span className="chip" style={{ width: 14, height: 14, padding: 0 }} />Sự kiện khác</span>
+          {categories.map((c) => <span key={c.name} className="d-inline-flex align-items-center gap-2"><span className="swatch" style={{ width: 12, height: 12, background: c.color }} />{c.name}</span>)}
+          <span aria-hidden="true" style={{ color: 'var(--rule-strong)' }}>/</span>
+          <span>★ Bạn tổ chức</span><span>✓ Đã đăng ký</span><span>Mờ = đã kết thúc</span>
         </div>
       </section>
 
@@ -99,9 +104,9 @@ export default function EventCalendar({ events, onChanged }) {
                   const s = d(e.startTime), top = ((s.getHours() - startH) * 60 + s.getMinutes()) / 60 * HP;
                   return (
                     <button key={e._id} type="button" aria-pressed={e === selected}
-                      className={`blk ${kind(e)}${e === selected ? ' sel' : ''}`} onClick={() => setSelId(e._id)}
-                      style={{ top, height: Math.max(26, (d(e.endTime) - s) / 36e5 * HP - 3), left: `calc(${(l * 100) / count}% + 2px)`, width: `calc(${100 / count}% - 4px)` }}>
-                      <span className="fw-semibold text-truncate" style={{ fontSize: 14 }}>{e.title}</span>
+                      className={`blk cat${e === selected ? ' sel' : ''}${e.status === 'ended' ? ' ended' : ''}`} onClick={() => setSelId(e._id)}
+                      style={{ ...paint(e), top, height: Math.max(26, (d(e.endTime) - s) / 36e5 * HP - 3), left: `calc(${(l * 100) / count}% + 2px)`, width: `calc(${100 / count}% - 4px)` }}>
+                      <span className="fw-semibold text-truncate" style={{ fontSize: 14 }}>{mark(e)}{e.title}</span>
                       <span className="mono" style={{ fontSize: 12 }}>{formatTime(e.startTime)} đến {formatTime(e.endTime)}</span>
                     </button>
                   );

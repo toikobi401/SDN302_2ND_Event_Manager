@@ -79,7 +79,7 @@ export default function EventDetail() {
     <>
       {categoryError && <Alert variant="danger">{categoryError}</Alert>}
       <nav aria-label="Đường dẫn" className="text-ink-2 mb-3" style={{ fontSize: 14 }}><Link to="/open">Đang mở đăng ký</Link> / <span className="text-body fw-semibold" aria-current="page">{e.title}</span></nav>
-      <div className="sheet mb-4" style={{ overflow: 'hidden' }}><Cover event={e} height={240} /></div>
+      <div className="sheet mb-4" style={{ overflow: 'hidden' }}><Cover event={e} height={280} /></div>
       <div className="d-flex flex-wrap gap-4 align-items-start">
         <div className="sheet sheet-top p-4 d-flex flex-column gap-4" style={{ flex: '999 1 560px', minWidth: 0 }}>
           <div className="d-flex flex-column gap-2">

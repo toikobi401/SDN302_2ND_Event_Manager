@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
-import api from '../api';
+import api, { assetUrl } from '../api';
 import { dayKey, formatShort, formatTime, groupByDay, weekday } from '../dateUtils';
 import { CategoryLabel, StatusTag, Tag } from './EventBits';
 import ConfirmModal from './ConfirmModal';
@@ -44,7 +44,9 @@ export function EventRow({ event: e, onChanged }) {
   }
 
   return (
-    <article className={`event-row${e.status === 'ended' ? ' ended' : ''}`}>
+    <article className={`event-row${e.status === 'ended' ? ' ended' : ''}${e.coverUrl ? ' has-cover' : ''}`}
+      // Ảnh bìa làm nền cả hàng, phủ lớp màu giấy 84% để chữ vẫn đọc được (docs/DESIGN.md)
+      style={e.coverUrl ? { backgroundImage: `linear-gradient(rgba(247,244,238,.84), rgba(247,244,238,.84)), url("${assetUrl(e.coverUrl)}")` } : undefined}>
       <div className="time">{formatTime(e.startTime)}<small>đến {formatTime(e.endTime)}</small></div>
       <div className="body">
         <h3 className="mb-0" style={{ fontSize: 20, fontWeight: 600, lineHeight: 1.3 }}>

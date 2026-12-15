@@ -89,11 +89,11 @@ Cập nhật: 14/12/2026 · Nguồn sự thật về nghiệp vụ của dự á
 | Hội thảo | `#3E4C7A` |
 | Workshop | `#74405C` |
 | Thể thao | `#5E6B33` |
-| Nghệ thuật | `#A6751E` |
+| Nghệ thuật | `#96650F` |
 | Tình nguyện | `#8A5A3B` |
 | Khác | `#5C6470` |
 
-Màu đổi ngày 14/12/2026 theo [DESIGN.md](DESIGN.md); chỉ dùng cho ô vuông 8px kèm chữ.
+Màu đổi ngày 14/12/2026 theo [DESIGN.md](DESIGN.md); dùng cho ô vuông 8px kèm chữ, và làm nền khối sự kiện trên Lịch (chữ trắng). Nghệ thuật đổi từ `#A6751E` sang `#96650F` ngày 15/12/2026 để chữ trắng đạt tương phản 4.5:1. **[chốt 15/12/2026]**
 
 - **BR-18 — Id không hợp lệ.** Id sai định dạng hoặc không tồn tại → 404 `Không tìm thấy`. **[đề xuất]**
 - **BR-49 — Thời điểm hiện thông tin vào phòng họp** (sự kiện online). **[chốt]**

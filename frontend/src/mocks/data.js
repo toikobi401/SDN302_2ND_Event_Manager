@@ -6,7 +6,7 @@ export const CATEGORIES = [
   { name: 'Hội thảo', color: '#3E4C7A', tint: '#E6E8EF' },
   { name: 'Workshop', color: '#74405C', tint: '#EEE5EA' },
   { name: 'Thể thao', color: '#5E6B33', tint: '#E8EADF' },
-  { name: 'Nghệ thuật', color: '#A6751E', tint: '#F2EAD9' },
+  { name: 'Nghệ thuật', color: '#96650F', tint: '#F2EAD9' },
   { name: 'Tình nguyện', color: '#8A5A3B', tint: '#EFE6DE' },
   { name: 'Khác', color: '#5C6470', tint: '#E9E8E4' },
 ];

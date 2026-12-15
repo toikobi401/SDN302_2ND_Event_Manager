@@ -41,19 +41,19 @@ export function DateTile({ date }) {
     </div>
   );
 }
-// Ảnh bìa; chưa có ảnh thì là poster chữ: danh mục + ngày mono trên nền màu danh mục
+// Ảnh bìa; chưa có ảnh thì là poster chữ: danh mục + ngày mono trên nền màu danh mục. Có ảnh thì nhãn và ngày đặt trên nền giấy.
 export function Cover({ event, height = 140, label }) {
   const { categories } = useCategories();
   const c = categoryOf(event.category, categories), d = new Date(event.startTime);
   const bg = event.coverUrl ? { backgroundImage: `url("${assetUrl(event.coverUrl)}")` } : { background: c.tint };
   return (
-    <div className="cover" style={{ height, ...bg }}>
+    <div className={`cover${event.coverUrl ? ' has-img' : ''}`} style={{ height, ...bg }}>
       <div className="d-flex justify-content-between align-items-center">
         <span className="cap cap-ink d-inline-flex align-items-center gap-2"><span className="swatch" style={{ background: c.color }} />{event.category}</span>
         {event.mode === 'online' && <span className="cap cap-ink">Online</span>}
       </div>
       <div className="d-flex justify-content-between align-items-end">
-        {!event.coverUrl && <span className="date">{String(d.getDate()).padStart(2, '0')}.{String(d.getMonth() + 1).padStart(2, '0')}</span>}
+        {<span className="date">{String(d.getDate()).padStart(2, '0')}.{String(d.getMonth() + 1).padStart(2, '0')}</span>}
         {label && <span className="text-ink-2" style={{ fontSize: 12 }}>{label}</span>}
       </div>
     </div>
