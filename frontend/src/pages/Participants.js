@@ -3,8 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, Spinner, Table } from 'react-bootstrap';
 import { Link, useParams } from 'react-router-dom';
-import { errMsg } from '../api';
-import { getParticipants } from '../mocks/api';
+import api, { errMsg } from '../api';
 import { formatShort, formatTime, weekday } from '../dateUtils';
 import { DateTile, StatusTag } from '../components/EventBits';
 import { initials } from '../components/AppNav';
@@ -19,8 +18,8 @@ export default function Participants() {
 
   useEffect(() => {
     let alive = true;
-    // TODO(TV3): api.get(`/events/${id}/participants`).then((r) => r.data) → { event, participants }
-    getParticipants(id).then((d) => alive && setData(d), (err) => alive && setError({ status: err.response?.status, message: errMsg(err) }));
+    // GET /api/events/:id/participants → { event, participants } (BR-37)
+    api.get(`/events/${id}/participants`).then(({ data: d }) => alive && setData(d), (err) => alive && setError({ status: err.response?.status, message: errMsg(err) }));
     return () => { alive = false; };
   }, [id]);
 

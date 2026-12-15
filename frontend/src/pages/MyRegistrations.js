@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, Nav, Spinner, Table } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { errMsg } from '../api';
-import { cancelRegistration, mockNow, myRegistrations } from '../mocks/api';
+import api, { errMsg } from '../api';
+
 import { formatShort, formatTime, weekday } from '../dateUtils';
 import { CategoryLabel, StatusTag } from '../components/EventBits';
 import ConfirmModal from '../components/ConfirmModal';
@@ -21,12 +21,12 @@ export default function MyRegistrations() {
 
   useEffect(() => {
     let alive = true;
-    // TODO(TV3): api.get('/registrations/mine', { params: { tab } }); mock lấy cả hai tab một lần để đếm số trên tab
-    myRegistrations().then((list) => alive && setRows(list), (err) => alive && setError(errMsg(err)));
+    // GET /api/registrations/mine — lấy cả hai tab một lần để đếm số trên tab (BR-28)
+    api.get('/registrations/mine').then(({ data }) => alive && setRows(data), (err) => alive && setError(errMsg(err)));
     return () => { alive = false; };
   }, [tick]);
 
-  const now = mockNow(); // TODO(TV3): new Date()
+  const now = new Date();
   const upcoming = (rows || []).filter((x) => new Date(x.event.endTime) > now);
   const past = (rows || []).filter((x) => new Date(x.event.endTime) <= now);
   const shown = tab === 'upcoming' ? upcoming : past;
@@ -90,7 +90,7 @@ export default function MyRegistrations() {
       <ConfirmModal
         show={!!cancel} onHide={() => setCancel(null)} title="Huỷ đăng ký?" confirmLabel="Huỷ đăng ký"
         body={cancel ? `Bạn sẽ mất chỗ trong “${cancel.title}”. Nếu còn hạn và còn chỗ, bạn có thể đăng ký lại.` : ''}
-        onConfirm={async () => { await cancelRegistration(cancel._id); setTick((t) => t + 1); }} // TODO(TV3): api.delete(`/events/${id}/register`)
+        onConfirm={async () => { await api.delete(`/events/${cancel._id}/register`); setTick((t) => t + 1); }} // BR-35
       />
     </>
   );

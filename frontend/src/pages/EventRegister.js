@@ -4,13 +4,22 @@ import { useEffect, useState } from 'react';
 import { Alert, Button, Form, Spinner } from 'react-bootstrap';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
-import { errMsg } from '../api';
-import { getEvent, mockNow, myRegistrations, register, updateRegistration } from '../mocks/api';
+import api, { errMsg } from '../api';
+import { getEvent } from '../mocks/api';
 import { formatShort, formatTime, weekday } from '../dateUtils';
 import { CategoryLabel, DateTile, SeatBar, StatusTag } from '../components/EventBits';
 import PageHeader from '../components/PageHeader';
 
 const REASON = { not_open: 'Sự kiện chưa mở đăng ký.', closed: 'Sự kiện đã đóng đăng ký.', full: 'Sự kiện đã hết chỗ.', ongoing: 'Sự kiện đã bắt đầu.', ended: 'Sự kiện đã kết thúc.' };
+
+// Đã đăng ký: lấy sự kiện từ GET /registrations/mine (API thật của TV3).
+// Chưa đăng ký: cần chi tiết sự kiện. TODO(TV1): api.get(`/public/events/${id}`) khi TV1 xong, bỏ getEvent của mock.
+async function loadEvent(id) {
+  const { data } = await api.get('/registrations/mine');
+  const found = data.find((x) => String(x.event._id) === String(id));
+  if (found) return { event: found.event, registration: found.registration };
+  return { event: await getEvent(id), registration: null };
+}
 
 export default function EventRegister() {
   const { id } = useParams();
@@ -24,10 +33,8 @@ export default function EventRegister() {
 
   useEffect(() => {
     let alive = true;
-    // TODO(TV3): api.get(`/public/events/${id}`) và api.get('/registrations/mine') thay cho mock
-    Promise.all([getEvent(id), myRegistrations()]).then(([e, regs]) => {
+    loadEvent(id).then(({ event: e, registration: r }) => {
       if (!alive) return;
-      const r = regs.find((x) => x.event._id === id)?.registration || null;
       setEvent(e); setMine(r);
       if (r) setForm({ phone: r.phone, note: r.note || '' });
     }, (err) => alive && setError(errMsg(err)));
@@ -37,16 +44,15 @@ export default function EventRegister() {
   if (!event) return error ? <Alert variant="danger">{error}</Alert> : <div className="py-5 text-center"><Spinner animation="border" role="status"><span className="visually-hidden">Đang tải…</span></Spinner></div>;
 
   const editing = !!mine;
-  const locked = editing ? mockNow() >= new Date(event.regCloseAt) : event.status !== 'open'; // BR-34 / BR-31
+  const locked = editing ? new Date() >= new Date(event.regCloseAt) : event.status !== 'open'; // BR-34 / BR-31
   const lockReason = editing ? 'Đăng ký đã đóng, không sửa được thông tin.' : REASON[event.status];
 
   const submit = async (ev) => {
     ev.preventDefault();
     setBusy(true); setError('');
     try {
-      // TODO(TV3): editing ? api.put(`/events/${id}/register`, form) : api.post(`/events/${id}/register`, form)
-      if (editing) await updateRegistration(id, form); else await register(id, form);
-      setEvent(await getEvent(id)); // tải lại để có hướng dẫn tham gia (BR-49)
+      if (editing) await api.put(`/events/${id}/register`, form); else await api.post(`/events/${id}/register`, form);
+      setEvent((await loadEvent(id)).event); // tải lại để có hướng dẫn tham gia (BR-49)
       setDone(true);
     } catch (err) { setError(errMsg(err)); } finally { setBusy(false); }
   };

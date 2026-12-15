@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
-import { cancelRegistration, deleteEvent, mockNow } from '../mocks/api';
+import api from '../api';
+import { deleteEvent } from '../mocks/api';
 import { dayKey, formatShort, formatTime, groupByDay, weekday } from '../dateUtils';
 import { CategoryLabel, StatusTag, Tag } from './EventBits';
 import ConfirmModal from './ConfirmModal';
@@ -69,12 +70,12 @@ export function EventRow({ event: e, onChanged }) {
       <ConfirmModal
         show={ask === 'delete'} onHide={() => setAsk(null)} title="Xoá sự kiện?" confirmLabel="Xoá sự kiện"
         body={`“${e.title}” và ${e.registeredCount} lượt đăng ký của nó sẽ bị xoá. Không thể hoàn tác.`}
-        onConfirm={async () => { await deleteEvent(e._id); onChanged?.(); }} // TODO(TV3): api.delete(`/events/${id}`) (endpoint của TV2)
+        onConfirm={async () => { await deleteEvent(e._id); onChanged?.(); }} // TODO(TV2): api.delete(`/events/${e._id}`) khi TV2 xong DELETE /events/:id
       />
       <ConfirmModal
         show={ask === 'cancel'} onHide={() => setAsk(null)} title="Huỷ đăng ký?" confirmLabel="Huỷ đăng ký"
         body={`Bạn sẽ mất chỗ trong “${e.title}”. Nếu còn hạn và còn chỗ, bạn có thể đăng ký lại.`}
-        onConfirm={async () => { await cancelRegistration(e._id); onChanged?.(); }} // TODO(TV3): api.delete(`/events/${id}/register`)
+        onConfirm={async () => { await api.delete(`/events/${e._id}/register`); onChanged?.(); }} // BR-35
       />
     </article>
   );
@@ -82,7 +83,7 @@ export function EventRow({ event: e, onChanged }) {
 
 export function DayBand({ date }) {
   const d = new Date(date);
-  const red = d.getDay() === 0 || dayKey(d) === dayKey(mockNow()); // Chủ nhật và hôm nay in đỏ son
+  const red = d.getDay() === 0 || dayKey(d) === dayKey(new Date()); // Chủ nhật và hôm nay in đỏ son
   return (
     <div className="day-band">
       <span className="num" style={{ color: red ? 'var(--accent)' : 'var(--ink)' }}>{String(d.getDate()).padStart(2, '0')}</span>
