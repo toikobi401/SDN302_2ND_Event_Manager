@@ -97,6 +97,7 @@ h1, h2, h3 { color: var(--ink); }
 .timeline .lanes { position: absolute; left: 52px; right: 0; top: 0; bottom: 0; }
 .blk { position: absolute; box-sizing: border-box; border-radius: var(--r); padding: 6px 8px; overflow: hidden; text-align: left; font: inherit; border: 1px solid var(--rule-strong); background: transparent; color: var(--ink-2); display: flex; flex-direction: column; gap: 2px; }
 .blk.sel { outline: 2px solid var(--ink); outline-offset: 2px; }
+.blk > * { flex-shrink: 0; } /* khối thấp: giữ tên ở dòng đầu, phần dưới bị cắt */
 
 /* Thẻ sự kiện có ảnh bìa (trang Đang mở đăng ký) */
 .cover { height: 140px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; border-bottom: 1px solid var(--rule); background-size: cover; background-position: center; }
