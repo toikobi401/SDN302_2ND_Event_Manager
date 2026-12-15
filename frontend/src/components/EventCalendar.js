@@ -83,6 +83,7 @@ export default function EventCalendar({ events, onChanged }) {
           {categories.map((c) => <span key={c.name} className="d-inline-flex align-items-center gap-2"><span className="swatch" style={{ width: 12, height: 12, background: c.color }} />{c.name}</span>)}
           <span aria-hidden="true" style={{ color: 'var(--rule-strong)' }}>/</span>
           <span>★ Bạn tổ chức</span><span>✓ Đã đăng ký</span><span>Mờ = đã kết thúc</span>
+          <span className="d-inline-flex align-items-center gap-2"><span className="swatch" style={{ width: 12, height: 12, borderRadius: '50%', background: 'var(--accent)' }} />Hôm nay</span>
         </div>
       </section>
 
