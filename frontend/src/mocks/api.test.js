@@ -49,8 +49,3 @@ test('xoá tài khoản: chỉ khi khoá đủ 30 ngày, dọn sự kiện và l
   expect((await api.listEvents()).some((e) => e._id === 'e5')).toBe(false);
   expect((await api.getParticipants('e3')).participants.map((p) => p.name)).toEqual(['Lê Minh Chi']);
 });
-
-test('isMockId: id giả thì true, ObjectId thật thì false', () => {
-  expect(api.isMockId('e3')).toBe(true);
-  expect(api.isMockId('665b00000000000000000003')).toBe(false);
-});

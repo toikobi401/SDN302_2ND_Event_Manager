@@ -3,13 +3,12 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, ButtonGroup, Spinner } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { errMsg } from '../api';
-import { listEvents, mockNow } from '../mocks/api';
+import api, { errMsg } from '../api';
 import PageHeader from '../components/PageHeader';
 import EventList from '../components/EventList';
 import EventCalendar from '../components/EventCalendar';
 
-export function SchedulePage({ title, sub, load, now }) {
+export function SchedulePage({ title, sub, load }) {
   const [view, setView] = useState('detail');
   const [events, setEvents] = useState(null);
   const [error, setError] = useState('');
@@ -34,15 +33,14 @@ export function SchedulePage({ title, sub, load, now }) {
       </ButtonGroup>
       {error && <Alert variant="danger" className="mt-3">{error}</Alert>}
       {!events && !error && <div className="py-5 text-center"><Spinner animation="border" role="status"><span className="visually-hidden">Đang tải…</span></Spinner></div>}
-      {events && (view === 'detail' ? <EventList events={events} onChanged={reload} now={now} /> : <EventCalendar events={events} onChanged={reload} now={now} />)}
+      {events && (view === 'detail' ? <EventList events={events} onChanged={reload} /> : <EventCalendar events={events} onChanged={reload} />)}
     </>
   );
 }
 
-// TODO(TV2): api.get('/events').then((r) => r.data) khi TV2 xong GET /events (trả theo toEventJSON)
-const loadAll = () => listEvents();
+// GET /api/events — mọi sự kiện, xếp theo giờ bắt đầu (BR-39)
+const loadAll = () => api.get('/events').then((r) => r.data);
 
 export default function Events() {
-  // "Hôm nay" theo cùng đồng hồ với dữ liệu giả; TODO(TV2): bỏ `now` khi dùng GET /events thật
-  return <SchedulePage title="Sự kiện" sub="Tất cả sự kiện, xếp theo giờ bắt đầu." load={loadAll} now={mockNow()} />;
+  return <SchedulePage title="Sự kiện" sub="Tất cả sự kiện, xếp theo giờ bắt đầu." load={loadAll} />;
 }

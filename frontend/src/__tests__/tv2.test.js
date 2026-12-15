@@ -23,7 +23,8 @@ function renderAt(path, userId) {
   );
 }
 
-afterEach(() => localStorage.clear());
+beforeEach(() => { jest.useFakeTimers('modern'); jest.setSystemTime(new Date('2026-12-14T10:00:00+07:00')); });
+afterEach(() => { localStorage.clear(); jest.useRealTimers(); });
 
 test('tạo sự kiện: form trống, Mở đăng ký điền sẵn lúc hiện tại', async () => {
   renderAt('/events/new', 'u3');

@@ -1,10 +1,8 @@
 // Chủ sở hữu: TV1 — xem docs/phan-cong-nghiep-vu.md
 import { Container } from 'react-bootstrap';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { useAuth } from './AuthContext';
 import { CategoriesProvider } from './CategoriesContext';
 import AppNav from './components/AppNav';
-import { syncMockUser } from './mocks/api';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -21,8 +19,6 @@ import MyRegistrations from './pages/MyRegistrations';
 import Participants from './pages/Participants';
 
 export default function App() {
-  // TODO(cả nhóm): bỏ dòng này cùng src/mocks khi mọi trang gọi API thật. Gán trong lúc render để effect của trang con thấy ngay.
-  syncMockUser(useAuth().user);
   return (
     <CategoriesProvider>
       <AppNav />

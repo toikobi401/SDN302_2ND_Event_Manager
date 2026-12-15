@@ -5,28 +5,21 @@ import { Alert, Button, Form, Spinner } from 'react-bootstrap';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import api, { errMsg } from '../api';
-import * as mock from '../mocks/api';
 import { formatShort, formatTime, weekday } from '../dateUtils';
 import { CategoryLabel, DateTile, SeatBar, StatusTag } from '../components/EventBits';
 import PageHeader from '../components/PageHeader';
 
 const REASON = { not_open: 'Sự kiện chưa mở đăng ký.', closed: 'Sự kiện đã đóng đăng ký.', full: 'Sự kiện đã hết chỗ.', ongoing: 'Sự kiện đã bắt đầu.', ended: 'Sự kiện đã kết thúc.' };
 
-// shortcut: sự kiện từ dữ liệu giả (id 'e1'…) thì đọc và ghi đều qua mock; bỏ khi các trang danh sách dùng API thật.
-// Đã đăng ký: lấy sự kiện từ GET /registrations/mine (API thật của TV3).
-// Chưa đăng ký: dùng API chi tiết của TV1 với id thật; id mock phục vụ các trang chưa chuyển.
+// Đã đăng ký: lấy sự kiện + lượt đăng ký từ GET /registrations/mine. Chưa đăng ký: GET /public/events/:id của TV1.
 async function loadEvent(id) {
-  const list = mock.isMockId(id) ? await mock.myRegistrations() : (await api.get('/registrations/mine')).data;
-  const found = list.find((x) => String(x.event._id) === String(id));
+  const { data } = await api.get('/registrations/mine');
+  const found = data.find((x) => String(x.event._id) === String(id));
   if (found) return { event: found.event, registration: found.registration };
-  const event = mock.isMockId(id) ? await mock.getEvent(id) : (await api.get(`/public/events/${id}`)).data;
-  return { event, registration: null };
+  return { event: (await api.get(`/public/events/${id}`)).data, registration: null };
 }
 
-function save(id, form, editing) {
-  if (mock.isMockId(id)) return editing ? mock.updateRegistration(id, form) : mock.register(id, form);
-  return editing ? api.put(`/events/${id}/register`, form) : api.post(`/events/${id}/register`, form);
-}
+const save = (id, form, editing) => (editing ? api.put(`/events/${id}/register`, form) : api.post(`/events/${id}/register`, form));
 
 export default function EventRegister() {
   const { id } = useParams();

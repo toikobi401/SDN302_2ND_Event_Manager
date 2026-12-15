@@ -4,6 +4,17 @@
 // Dùng: jest.mock('../api', () => require('../testing/fakeApi'));
 import * as mock from '../mocks/api';
 
+// FormData của EventForm → (body, file) như hàm mock nhận
+function fromForm(fd) {
+  const body = { online: {} };
+  let file = null;
+  for (const [k, v] of fd.entries()) {
+    const m = /^online\[(\w+)\]$/.exec(k);
+    if (m) body.online[m[1]] = v; else if (k === 'cover') file = v; else body[k] = v;
+  }
+  return [body, file];
+}
+
 const routes = [
   ['get', /^\/public\/categories$/, () => mock.getCategories()],
   ['get', /^\/public\/events\/open$/, (m, cfg) => mock.getOpenEvents(cfg?.params)],
@@ -13,6 +24,11 @@ const routes = [
   ['patch', /^\/users\/([^/]+)\/unlock$/, (m) => mock.unlockUser(m[1])],
   ['delete', /^\/users\/([^/]+)$/, (m) => mock.deleteUser(m[1])],
   ['get', /^\/events\/mine$/, () => mock.mineEvents()],
+  ['get', /^\/events$/, (m, cfg) => mock.listEvents(cfg?.params)],
+  ['post', /^\/events$/, (m, fd) => mock.createEvent(...fromForm(fd))],
+  ['put', /^\/events\/([^/]+)$/, (m, fd) => mock.updateEvent(m[1], ...fromForm(fd))],
+  ['delete', /^\/events\/([^/]+)$/, (m) => mock.deleteEvent(m[1])],
+  ['post', /^\/events\/([^/]+)\/close$/, (m) => mock.closeRegistration(m[1])],
   ['get', /^\/registrations\/mine$/, (m, cfg) => mock.myRegistrations({ tab: cfg?.params?.tab })],
   ['get', /^\/events\/([^/]+)\/participants$/, (m) => mock.getParticipants(m[1])],
   ['post', /^\/events\/([^/]+)\/register$/, (m, body) => mock.register(m[1], body)],
