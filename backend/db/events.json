@@ -235,5 +235,71 @@
     "updatedAt": {
       "$date": "2026-12-01T01:00:00.000Z"
     }
+  },
+  {
+    "_id": {
+      "$oid": "665b00000000000000000008"
+    },
+    "title": "CLB Nhiếp ảnh: chụp ảnh đường phố",
+    "description": "Đi bộ quanh khu phố cổ, thực hành bố cục và ánh sáng. Mang máy ảnh hoặc điện thoại.",
+    "category": "Nghệ thuật",
+    "startTime": {
+      "$date": "2026-12-18T08:00:00.000Z"
+    },
+    "endTime": {
+      "$date": "2026-12-18T10:00:00.000Z"
+    },
+    "regOpenAt": {
+      "$date": "2026-12-05T01:00:00.000Z"
+    },
+    "regCloseAt": {
+      "$date": "2026-12-17T16:59:00.000Z"
+    },
+    "mode": "offline",
+    "location": "Cổng chính",
+    "capacity": 20,
+    "coverImage": null,
+    "createdBy": {
+      "$oid": "665a00000000000000000003"
+    },
+    "createdAt": {
+      "$date": "2026-12-05T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-05T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665b00000000000000000009"
+    },
+    "title": "Tình nguyện dọn rác bờ hồ",
+    "description": "Nhặt rác và phân loại quanh bờ hồ. Ban tổ chức chuẩn bị găng tay và túi.",
+    "category": "Tình nguyện",
+    "startTime": {
+      "$date": "2026-12-18T07:30:00.000Z"
+    },
+    "endTime": {
+      "$date": "2026-12-18T08:30:00.000Z"
+    },
+    "regOpenAt": {
+      "$date": "2026-12-06T01:00:00.000Z"
+    },
+    "regCloseAt": {
+      "$date": "2026-12-18T05:00:00.000Z"
+    },
+    "mode": "offline",
+    "location": "Bờ hồ Thiền Quang",
+    "capacity": 30,
+    "coverImage": null,
+    "createdBy": {
+      "$oid": "665a00000000000000000004"
+    },
+    "createdAt": {
+      "$date": "2026-12-06T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-06T01:00:00.000Z"
+    }
   }
 ]

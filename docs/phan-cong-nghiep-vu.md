@@ -22,7 +22,7 @@ BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc c�
 - **Frontend:** mọi trang đã dựng theo canvas. Sáu trang TV1 đã gọi API thật: đăng nhập, đăng ký tài khoản, hồ sơ, quản lý tài khoản, đang mở đăng ký và chi tiết sự kiện. TV3 đã nối các luồng ghi ở mục trạng thái bên dưới. Những trang còn dùng `src/mocks/data.js` + `src/mocks/api.js` tiếp tục chuyển đổi theo phần việc; chỉ xoá mock khi không còn trang phụ thuộc.
 - **Gọi API:** `frontend/src/api.js` (axios, gắn sẵn token) và `errMsg(err)`.
 - **Model hiện có:** `User` và `Event` (bản mới theo BR-10, BR-17, BR-19, kèm `constants/categories.js`). `Event` chỉ kiểm tra ràng buộc không phụ thuộc thời điểm hiện tại; các quy tắc theo *now* (BR-20…26) TV2 kiểm tra ở controller. Đã có `Registration` (BR-32, BR-38: SĐT, ghi chú, unique theo cặp sự kiện + user).
-- **Dữ liệu mẫu:** `backend/db/` đã theo mô hình mới: 6 tài khoản, 7 sự kiện đủ các trạng thái, 11 lượt đăng ký. Cách nhập xem README.
+- **Dữ liệu mẫu:** `backend/db/` đã theo mô hình mới: 6 tài khoản, 9 sự kiện đủ các trạng thái (ngày 18/12 có 3 sự kiện chồng giờ), 11 lượt đăng ký. Cách nhập xem README.
 - **Đã cài:** express, mongoose, jsonwebtoken, bcryptjs, dotenv, cors, mongodb-memory-server, react-router-dom, axios.
 - **Upload ảnh bìa đã sẵn:** `multer` đã cài. `middleware/upload.js` có `uploadCover` (đã gắn vào `POST/PUT /api/events`, trường file `cover`) và `removeUpload`. File lưu ở `backend/uploads/` (không commit); DB lưu đường dẫn `/uploads/<uuid>.jpg|png`; ảnh xem qua `GET /uploads/...`. Request lỗi thì error handler tự xoá ảnh vừa lưu.
 
