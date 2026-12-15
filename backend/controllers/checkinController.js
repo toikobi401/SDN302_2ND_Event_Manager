@@ -22,7 +22,8 @@ const counts = async (event) => ({
   checkedIn: await Registration.countDocuments({ event: event._id, checkedInAt: { $ne: null } }),
 });
 const ticketJSON = (r) => ({
-  code: formatCode(r.ticketCode), name: r.user?.name || 'Tài khoản đã xoá', email: r.user?.email || null, seat: r.seat,
+  // Người soát là người tạo hoặc ban tổ chức nên được xem SĐT (BR-37)
+  code: formatCode(r.ticketCode), name: r.user?.name || 'Tài khoản đã xoá', email: r.user?.email || null, phone: r.phone, seat: r.seat,
   checkedInAt: r.checkedInAt || null, checkedInBy: r.checkedInBy ? { _id: r.checkedInBy._id, name: r.checkedInBy.name } : null,
 });
 const findTicket = (event, code) => Registration.findOne({ event: event._id, ticketCode: normalizeCode(code) })

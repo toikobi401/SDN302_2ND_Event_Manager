@@ -127,6 +127,7 @@ test('BR-54: người tạo và ban tổ chức soát vé; admin và người kh
   const pre = await api('GET', `/events/${e._id}/checkin/${code.toLowerCase()}`, { token: member.token });
   assert.equal(pre.body.ticket.name, `Người ${n - 3}`);
   assert.equal(pre.body.ticket.checkedInAt, null);
+  assert.equal(pre.body.ticket.phone, '0901234567'); // trang kết quả quét QR hiện SĐT
   assert.deepEqual([pre.body.registered, pre.body.checkedIn], [1, 0]);
   // Vé của sự kiện khác
   assert.deepEqual(await checkin(e, member, code2), { status: 404, body: { message: 'Vé không hợp lệ cho sự kiện này' } });
