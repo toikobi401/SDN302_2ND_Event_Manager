@@ -190,11 +190,11 @@ Thiết kế: [superpowers/specs/2026-12-15-ve-va-ban-to-chuc-design.md](superpo
 - **BR-53 — Vé vào cửa.** **[chốt 15/12/2026]**
   - Chỉ sự kiện **trực tiếp** có vé. Mỗi lượt đăng ký có **mã vé** ngẫu nhiên 8 ký tự (bỏ `0 O 1 I L`), hiển thị `XXXX-XXXX`, duy nhất toàn hệ thống; nhập không phân biệt hoa thường, bỏ qua gạch và khoảng trắng. **[đề xuất về định dạng]**
   - **Ảnh QR** chứa link `<địa chỉ web>/events/<id>/checkin?code=<mã>`, tạo ở backend, lưu ở `backend/qrs/<event-id>/<tên ngẫu nhiên>.png`; DB lưu mã (`ticketCode`) và đường dẫn ảnh (`qrPath`). Tên file là chuỗi ngẫu nhiên 128 bit, không chứa mã vé, để không ai dò được mã vé qua đường dẫn ảnh; mã vé vẫn 8 ký tự cho dễ nhập tay. Ảnh thiếu thì tạo lại khi người tham gia xem vé.
-  - Chỉ **chủ vé** thấy mã và QR, và chỉ **từ giờ bắt đầu sự kiện**: trang Đã đăng ký luôn có nút *Hiện vé vào cửa*, bấm mở hộp thoại; trước giờ bắt đầu hộp thoại chỉ báo "vé hiện lúc …", không có mã và QR. Backend không trả `ticketCode`, `qrPath` trước giờ bắt đầu. Người tổ chức không thấy mã vé trong danh sách người tham gia. **[chốt 15/12/2026]**
+  - Chỉ **chủ vé** thấy mã và QR, và chỉ **từ 1 tiếng trước giờ bắt đầu**, cùng lúc mở soát vé (BR-54): trang Đã đăng ký luôn có nút *Hiện vé vào cửa*, bấm mở hộp thoại; trước mốc đó hộp thoại chỉ báo "vé hiện lúc …", không có mã và QR. Backend không trả `ticketCode`, `qrPath` trước mốc đó (có `hasTicket`, `ticketOpensAt`). Người tổ chức không thấy mã vé trong danh sách người tham gia. **[chốt 15/12/2026]**
   - Huỷ đăng ký thì vé hết hiệu lực và xoá ảnh; đăng ký lại có mã mới. Xoá sự kiện thì xoá cả thư mục ảnh QR của nó.
 - **BR-54 — Soát vé.** **[đề xuất 15/12/2026; chủ dự án đã duyệt thiết kế]**
   - Người soát: **người tạo** và **thành viên ban tổ chức**. **Admin không soát vé** → 403.
-  - Chỉ trong khung **từ 60 phút trước giờ bắt đầu tới giờ kết thúc**; ngoài khung → 400 `Chưa tới giờ soát vé (mở lúc …)` / `Sự kiện đã kết thúc`.
+  - Chỉ trong khung **từ 1 tiếng trước giờ bắt đầu tới giờ kết thúc**, trùng lúc vé hiện cho người tham gia (BR-53); ngoài khung → 400 `Chưa tới giờ soát vé (mở lúc …)` / `Sự kiện đã kết thúc`.
   - Mã không thuộc sự kiện này → 404 `Vé không hợp lệ cho sự kiện này` (không nói vé thuộc sự kiện nào).
   - Mỗi vé vào **một lần**; soát lại → 409 `Vé đã dùng lúc …, người soát: …`. Hai người soát cùng một vé cùng lúc thì chỉ một bên thành công.
   - Xem trước vé (tên, email, ghế, đã vào chưa) không ghi gì; bấm xác nhận mới ghi `checkedInAt`, `checkedInBy`.

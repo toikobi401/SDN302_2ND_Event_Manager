@@ -2,9 +2,8 @@
 // Soát vé (BR-54): người tạo và ban tổ chức; admin không soát vé. Chỉ sự kiện trực tiếp có vé (BR-53).
 const Event = require('../models/Event');
 const Registration = require('../models/Registration');
-const { normalizeCode, formatCode } = require('../utils/tickets');
+const { normalizeCode, formatCode, ticketOpensAt } = require('../utils/tickets');
 
-const EARLY_MS = 60 * 60 * 1000; // mở soát vé 60 phút trước giờ bắt đầu
 const idOf = (x) => String(x?._id || x);
 const fail = (status, message) => { const e = new Error(message); e.status = status; throw e; };
 const hm = (d) => new Date(d).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
@@ -33,7 +32,7 @@ const findTicket = (event, code) => Registration.findOne({ event: event._id, tic
 exports.summary = async (req, res) => {
   const event = await loadForChecker(req.params.id, req.user);
   res.json({ event: { _id: event._id, title: event.title, startTime: event.startTime, endTime: event.endTime, location: event.location },
-    opensAt: new Date(event.startTime - EARLY_MS), ...(await counts(event)) });
+    opensAt: ticketOpensAt(event), ...(await counts(event)) });
 };
 
 // GET /api/events/:id/checkin/:code — xem trước vé, không ghi gì
@@ -48,7 +47,7 @@ exports.preview = async (req, res) => {
 exports.confirm = async (req, res) => {
   const event = await loadForChecker(req.params.id, req.user);
   const now = new Date();
-  if (now < event.startTime - EARLY_MS) fail(400, `Chưa tới giờ soát vé (mở lúc ${hm(event.startTime - EARLY_MS)})`);
+  if (now < ticketOpensAt(event)) fail(400, `Chưa tới giờ soát vé (mở lúc ${hm(ticketOpensAt(event))})`);
   if (now >= event.endTime) fail(400, 'Sự kiện đã kết thúc');
   const code = normalizeCode(req.body?.code);
   // Ghi nguyên tử: hai người soát cùng một vé cùng lúc thì chỉ một bên thành công

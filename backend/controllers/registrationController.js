@@ -5,7 +5,7 @@ const Registration = require('../models/Registration');
 const { getEventStatus } = require('../utils/eventStatus');
 const { toEventJSON } = require('../utils/eventJson');
 const { registrationStats } = require('../utils/registrationStats');
-const { issueTicket, removeTicketQr, formatCode } = require('../utils/tickets');
+const { issueTicket, removeTicketQr, formatCode, ticketOpensAt } = require('../utils/tickets');
 
 const REASON = {
   not_open: 'Sự kiện chưa mở đăng ký', closed: 'Sự kiện đã đóng đăng ký', full: 'Sự kiện đã hết chỗ',
@@ -17,12 +17,13 @@ const isCreator = (event, user) => idOf(event.createdBy) === idOf(user);
 const isOrganizer = (event, user) => (event.organizers || []).some((o) => idOf(o) === idOf(user)); // BR-52
 // BR-37 (mở rộng 15/12/2026): người tạo, ban tổ chức, admin xem danh sách kèm SĐT, ghi chú
 const canSeeParticipants = (event, user) => user.role === 'admin' || isCreator(event, user) || isOrganizer(event, user);
-// Vé chỉ hiện cho chủ vé, và chỉ từ giờ bắt đầu sự kiện (BR-53): trước đó không trả mã và ảnh QR
+// Vé chỉ hiện cho chủ vé, và chỉ từ 1 tiếng trước giờ bắt đầu, cùng lúc mở soát vé (BR-53, BR-54): trước đó không trả mã và ảnh QR
 const regJSON = (r, event) => {
-  const show = !!event && new Date() >= new Date(event.startTime);
+  const show = !!event && new Date() >= ticketOpensAt(event);
+  const opensAt = event?.startTime ? ticketOpensAt(event) : null;
   return {
     _id: r._id, event: r.event?._id || r.event, user: r.user?._id || r.user, phone: r.phone, note: r.note, createdAt: r.createdAt, updatedAt: r.updatedAt,
-    hasTicket: !!r.ticketCode, ticketCode: show ? formatCode(r.ticketCode) : null, qrPath: show ? r.qrPath || null : null, checkedInAt: r.checkedInAt || null,
+    hasTicket: !!r.ticketCode, ticketOpensAt: r.ticketCode ? opensAt : null, ticketCode: show ? formatCode(r.ticketCode) : null, qrPath: show ? r.qrPath || null : null, checkedInAt: r.checkedInAt || null,
   };
 };
 

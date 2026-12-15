@@ -10,6 +10,9 @@ const QRCode = require('qrcode');
 const { FRONTEND_ORIGIN } = require('../constants/auth');
 
 const QR_DIR = process.env.QR_DIR || path.join(__dirname, '..', 'qrs'); // test đặt QR_DIR ra thư mục tạm
+// BR-53, BR-54: vé hiện cho chủ vé và ban tổ chức bắt đầu soát từ 1 tiếng trước giờ bắt đầu
+const TICKET_OPEN_MS = 60 * 60 * 1000;
+const ticketOpensAt = (event) => new Date(new Date(event.startTime) - TICKET_OPEN_MS);
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // bỏ 0 O 1 I L cho khỏi đọc nhầm
 const idOf = (x) => String(x?._id || x);
 
@@ -51,4 +54,4 @@ function removeTicketQr(qrPath) {
 }
 const removeEventQrs = (eventId) => fs.rm(path.join(QR_DIR, path.basename(String(eventId))), { recursive: true, force: true }, () => {});
 
-module.exports = { QR_DIR, newCode, normalizeCode, formatCode, checkinUrl, issueTicket, removeTicketQr, removeEventQrs };
+module.exports = { TICKET_OPEN_MS, ticketOpensAt, QR_DIR, newCode, normalizeCode, formatCode, checkinUrl, issueTicket, removeTicketQr, removeEventQrs };
