@@ -104,8 +104,10 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 | PATCH | /api/users/:id/lock · /unlock | admin | không cần body; trả user an toàn. Khoá đặt `lockedAt = now` và thu hồi mọi phiên; mở khoá đặt `null`. Cấm cả khoá/mở khoá admin (BR-08, BR-42, BR-45) |
 | DELETE | /api/users/:id | admin | không cần body; user phải khoá đủ 30 × 24 giờ. Xoá sự kiện của user kèm ảnh bìa, mọi đăng ký vào các sự kiện đó, đăng ký của chính user và các phiên đăng nhập. Cấm xoá admin; thành công trả `{ message: 'Đã xoá tài khoản' }` (BR-08, BR-10, BR-30, BR-43…45) |
 | GET | /api/public/categories | công khai | trả mảng `{ name, color }` theo thứ tự trong `constants/categories.js` của TV2; không cần token hoặc DB (BR-17) |
-| GET | /api/public/events/open | công khai (`optionalAuth`) | `?q=&category=&mode=`; chỉ trả sự kiện `status = 'open'`, xếp theo `regCloseAt` tăng dần (BR-39) |
+| GET | /api/public/events/open | công khai (`optionalAuth`) | `?q=&category=&mode=`; chỉ trả sự kiện `status = 'open'`, xếp theo `regCloseAt` tăng dần (cùng mốc thì `_id` tăng dần). Trả JSON sự kiện chung, `isRegistered` và thông tin online theo người xem; không cache response (BR-16, BR-27, BR-39, BR-49) |
 | GET | /api/public/events/:id | công khai (`optionalAuth`) | chi tiết; thông tin online lọc bằng `toEventJSON` (BR-16, BR-49) |
+
+`GET /api/public/events/open`: `q` tìm chuỗi con trong tên, không phân biệt hoa/thường, ký tự như `+`, `.`, `[` được tìm nguyên văn. Ba bộ lọc đều trim khoảng trắng; rỗng thì bỏ qua, `category`/`mode` so khớp chính xác. Không có kết quả trả `200 []`; tham số lặp thành mảng trả `400 { message: 'Bộ lọc không hợp lệ' }`. Chỉ đọc các bộ lọc này; trạng thái và giờ tính ở server, người xem lấy từ `optionalAuth`.
 
 **Trang**
 - **Đăng nhập / Đăng ký tài khoản:** sau khi đăng nhập, quay về trang trước đó (BR-02).
@@ -117,11 +119,12 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 - `AuthContext`, `ProtectedRoute` (chặn trang cần đăng nhập, chặn trang chỉ dành cho admin), và route công khai.
 
 **File sở hữu**
-- Backend: `middleware/auth.js`, `controllers/authController.js`, `controllers/userController.js`, `controllers/publicController.js`, `routes/auth.js`, `routes/users.js`, `routes/public.js`, `services/authService.js`, `services/userService.js`, `services/publicService.js`, `models/RefreshSession.js`, `constants/auth.js`, `utils/tokens.js`, `utils/authCookies.js`, `tests/helpers.js`, `tests/auth.test.js`, `tests/authSession.test.js`, `tests/authMe.test.js`, `tests/profileUpdate.test.js`, `tests/users.test.js`, `tests/usersDelete.test.js`, `tests/public.test.js`.
+- Backend: `middleware/auth.js`, `controllers/authController.js`, `controllers/userController.js`, `controllers/publicController.js`, `routes/auth.js`, `routes/users.js`, `routes/public.js`, `services/authService.js`, `services/userService.js`, `services/publicService.js`, `models/RefreshSession.js`, `constants/auth.js`, `utils/tokens.js`, `utils/authCookies.js`, `tests/helpers.js`, `tests/auth.test.js`, `tests/authSession.test.js`, `tests/authMe.test.js`, `tests/profileUpdate.test.js`, `tests/users.test.js`, `tests/usersDelete.test.js`, `tests/public.test.js`, `tests/publicEvents.test.js`.
 - Frontend: `App.js`, `AuthContext.js`, `AuthContext.test.js`, `api.js` (dùng chung), `api.test.js`, `components/ProtectedRoute.js`, `pages/Login.js`, `pages/Register.js`, `pages/Profile.js`, `pages/AdminUsers.js`, `pages/OpenEvents.js`, `pages/EventDetail.js`.
 - Khác: `README.md` (tài khoản demo, hướng dẫn chạy).
 
 **Nghiệm thu**
+- [x] Test BR-39: danh sách đang mở chỉ trả `open`, xếp đúng `regCloseAt`, lọc tên/danh mục/hình thức, đếm đăng ký thực tế và lọc thông tin online theo người xem (BR-16, BR-27, BR-49; `tests/publicEvents.test.js`).
 - [x] Test BR-17: API danh mục công khai trả đúng mảng `{ name, color }` từ constants của TV2; không xác thực hoặc kết nối DB, query không thay đổi danh mục (`tests/public.test.js`).
 - [x] Test BR-08: access hết hạn → refresh và thử lại thành công; refresh token cũ/hết hạn bị từ chối; hai request refresh đồng thời chỉ một thành công; logout thu hồi phiên và JWT của phiên đó.
 - [x] Test frontend BR-08: nhiều request cùng hết hạn chỉ refresh một lần; không lặp vô hạn; không refresh khi thiếu quyền (403); không xoá phiên vì lỗi mạng.
