@@ -101,9 +101,9 @@ export default function EventForm() {
 
   return (
     <>
-      <h3>{id ? 'Sửa sự kiện' : 'Tạo sự kiện'}</h3>
+      <h3 className="page-title">{id ? 'Sửa sự kiện' : 'Tạo sự kiện'}</h3>
       {error && <Alert variant="danger">{error}</Alert>}
-      <Form onSubmit={submit}>
+      <Form onSubmit={submit} className="paper-form">
         <Form.Group className="mb-3">
           <Form.Label>Tên sự kiện</Form.Label>
           <Form.Control name="title" value={values.title} onChange={change} required />

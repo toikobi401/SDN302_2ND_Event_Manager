@@ -29,9 +29,9 @@ export default function Register() {
 
   return (
     <>
-      <h3>Đăng ký</h3>
+      <h3 className="page-title">Đăng ký</h3>
       {error && <Alert variant="danger">{error}</Alert>}
-      <Form onSubmit={submit}>
+      <Form onSubmit={submit} className="paper-form">
         <Form.Group className="mb-3">
           <Form.Label>Họ tên</Form.Label>
           <Form.Control name="name" required />
