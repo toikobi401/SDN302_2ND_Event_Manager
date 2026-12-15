@@ -195,7 +195,7 @@ Mở ĐK  <  Đóng ĐK  <  Bắt đầu  <  Kết thúc
 | **Quản lý sự kiện** | Admin | Mọi sự kiện; tab Sắp tới / Đã qua; tìm theo tên; lọc theo người tạo; sửa, xoá, xem người tham gia, đóng đăng ký. **[chốt]** |
 | **Quản lý tài khoản** | Admin | Nhóm G. **[chốt]** |
 
-**BR-40 — Nút trên thẻ sự kiện**, theo người đang xem. **[đề xuất]**
+**BR-40 — Nút trên thẻ sự kiện**, theo người đang xem, ở trang Lịch của tôi. Trang Sự kiện chỉ để xem, theo BR-51. **[đề xuất]**
 
 | Người xem / tình huống | Nút |
 |---|---|
@@ -204,6 +204,10 @@ Mở ĐK  <  Đóng ĐK  <  Bắt đầu  <  Kết thúc
 | User khác, sự kiện Chưa mở / Đã đóng / Hết chỗ | Nút tắt kèm lý do (Chưa mở thì kèm giờ mở) |
 | Đã đăng ký, sự kiện chưa bắt đầu | Huỷ đăng ký |
 | Sự kiện Đang diễn ra / Đã kết thúc | Thẻ mờ, không có nút đăng ký hay huỷ |
+
+**BR-51 — Trang Sự kiện (`/events`) chỉ để xem.** **[chốt 15/12/2026]**
+- Ở cả chế độ Chi tiết và Lịch, mỗi sự kiện chỉ có nút **Xem chi tiết** dẫn tới trang Chi tiết, kể cả sự kiện đang diễn ra và đã kết thúc. Không có nút Đăng ký, Huỷ đăng ký, Sửa, Xoá, Người tham gia.
+- Các thao tác đó làm ở trang Chi tiết, Lịch của tôi (BR-40), Đã đăng ký và trang quản lý.
 
 ## G. Admin quản lý tài khoản
 

@@ -35,7 +35,7 @@ export function lanes(list) {
   return placed;
 }
 
-export default function EventCalendar({ events, onChanged }) {
+export default function EventCalendar({ events, onChanged, viewOnly }) {
   const { user } = useAuth();
   const today = new Date();
   const [ym, setYm] = useState([today.getFullYear(), today.getMonth()]);
@@ -128,7 +128,7 @@ export default function EventCalendar({ events, onChanged }) {
                 })}
               </div>
             </div>
-            {selected && <div style={{ borderTop: '1px solid var(--ink)' }}><EventRow event={selected} onChanged={onChanged} /></div>}
+            {selected && <div style={{ borderTop: '1px solid var(--ink)' }}><EventRow event={selected} onChanged={onChanged} viewOnly={viewOnly} /></div>}
           </>
         )}
       </section>

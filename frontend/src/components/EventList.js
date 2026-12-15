@@ -20,7 +20,8 @@ function regLabel(e) {
 }
 
 // Một hàng sự kiện; EventCalendar dùng lại cho thẻ chi tiết của khối được chọn.
-export function EventRow({ event: e, onChanged }) {
+// viewOnly (trang Sự kiện, BR-51): chỉ có nút Xem chi tiết; còn lại nút theo người xem (BR-40).
+export function EventRow({ event: e, onChanged, viewOnly }) {
   const { user } = useAuth();
   const [ask, setAsk] = useState(null); // 'delete' | 'cancel'
   const isOwner = !!user && e.createdBy._id === user._id;
@@ -29,7 +30,9 @@ export function EventRow({ event: e, onChanged }) {
   const reg = regLabel(e);
 
   let actions = null;
-  if (canManage) {
+  if (viewOnly) {
+    actions = <Button as={Link} to={`/events/${e._id}`} variant="outline-dark">Xem chi tiết</Button>;
+  } else if (canManage) {
     actions = (
       <>
         <Button as={Link} to={`/events/${e._id}/participants`} variant="outline-dark">Người tham gia <span className="mono fw-normal">{e.registeredCount}</span></Button>
@@ -94,12 +97,12 @@ export function DayBand({ date }) {
   );
 }
 
-export default function EventList({ events, onChanged }) {
+export default function EventList({ events, onChanged, viewOnly }) {
   if (!events.length) return <p className="text-ink-2 py-5 text-center">Chưa có sự kiện nào.</p>;
   return groupByDay(events).map((g) => (
     <section key={g.key} aria-label={`${weekday(g.date)} ${g.key}`}>
       <DayBand date={g.date} />
-      {g.events.map((e) => <EventRow key={e._id} event={e} onChanged={onChanged} />)}
+      {g.events.map((e) => <EventRow key={e._id} event={e} onChanged={onChanged} viewOnly={viewOnly} />)}
     </section>
   ));
 }

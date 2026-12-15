@@ -26,11 +26,14 @@ const renderAt = (path, routePath, el, userId) => {
   );
 };
 
-test('Sự kiện (An): 7 sự kiện, Tổng kết học kỳ có nút tắt ghi giờ mở; chuyển sang Lịch không lỗi', async () => {
+test('Sự kiện (An): 7 sự kiện, chỉ có Xem chi tiết kể cả sự kiện đã kết thúc (BR-51); chuyển sang Lịch không lỗi', async () => {
   renderAt('/events', '/events', <Events />, 'u2');
   expect(await screen.findByText('Tổng kết học kỳ')).toBeInTheDocument();
   expect(screen.getAllByRole('article')).toHaveLength(7);
-  expect(screen.getByRole('button', { name: /Mở đăng ký lúc 08:00 20\/12/ })).toBeDisabled();
+  const rows = screen.getAllByRole('article');
+  for (const row of rows) expect(within(row).getAllByRole('button').map((b) => b.textContent)).toEqual(['Xem chi tiết']);
+  const ended = rows.find((r) => within(r).queryByText('Họp CLB Lập trình'));
+  expect(within(ended).getByRole('button', { name: 'Xem chi tiết' })).toHaveAttribute('href', '/events/e1');
   fireEvent.click(screen.getByRole('button', { name: 'Lịch' }));
   expect(await screen.findByText(/Tháng 12/)).toBeInTheDocument();
 });

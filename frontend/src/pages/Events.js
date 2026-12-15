@@ -8,7 +8,7 @@ import PageHeader from '../components/PageHeader';
 import EventList from '../components/EventList';
 import EventCalendar from '../components/EventCalendar';
 
-export function SchedulePage({ title, sub, load }) {
+export function SchedulePage({ title, sub, load, viewOnly }) {
   const [view, setView] = useState('detail');
   const [events, setEvents] = useState(null);
   const [error, setError] = useState('');
@@ -33,7 +33,7 @@ export function SchedulePage({ title, sub, load }) {
       </ButtonGroup>
       {error && <Alert variant="danger" className="mt-3">{error}</Alert>}
       {!events && !error && <div className="py-5 text-center"><Spinner animation="border" role="status"><span className="visually-hidden">Đang tải…</span></Spinner></div>}
-      {events && (view === 'detail' ? <EventList events={events} onChanged={reload} /> : <EventCalendar events={events} onChanged={reload} />)}
+      {events && (view === 'detail' ? <EventList events={events} onChanged={reload} viewOnly={viewOnly} /> : <EventCalendar events={events} onChanged={reload} viewOnly={viewOnly} />)}
     </>
   );
 }
@@ -42,5 +42,6 @@ export function SchedulePage({ title, sub, load }) {
 const loadAll = () => api.get('/events').then((r) => r.data);
 
 export default function Events() {
-  return <SchedulePage title="Sự kiện" sub="Tất cả sự kiện, xếp theo giờ bắt đầu." load={loadAll} />;
+  // BR-51: trang Sự kiện chỉ để xem; đăng ký, huỷ, sửa, xoá làm ở trang Chi tiết và các trang khác
+  return <SchedulePage title="Sự kiện" sub="Tất cả sự kiện, xếp theo giờ bắt đầu." load={loadAll} viewOnly />;
 }
