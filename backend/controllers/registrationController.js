@@ -17,11 +17,14 @@ const isCreator = (event, user) => idOf(event.createdBy) === idOf(user);
 const isOrganizer = (event, user) => (event.organizers || []).some((o) => idOf(o) === idOf(user)); // BR-52
 // BR-37 (mở rộng 15/12/2026): người tạo, ban tổ chức, admin xem danh sách kèm SĐT, ghi chú
 const canSeeParticipants = (event, user) => user.role === 'admin' || isCreator(event, user) || isOrganizer(event, user);
-// Vé chỉ hiện cho chủ vé (BR-53): mã, ảnh QR, giờ vào cửa
-const regJSON = (r) => ({
-  _id: r._id, event: r.event?._id || r.event, user: r.user?._id || r.user, phone: r.phone, note: r.note, createdAt: r.createdAt, updatedAt: r.updatedAt,
-  ticketCode: formatCode(r.ticketCode), qrPath: r.qrPath || null, checkedInAt: r.checkedInAt || null,
-});
+// Vé chỉ hiện cho chủ vé, và chỉ từ giờ bắt đầu sự kiện (BR-53): trước đó không trả mã và ảnh QR
+const regJSON = (r, event) => {
+  const show = !!event && new Date() >= new Date(event.startTime);
+  return {
+    _id: r._id, event: r.event?._id || r.event, user: r.user?._id || r.user, phone: r.phone, note: r.note, createdAt: r.createdAt, updatedAt: r.updatedAt,
+    hasTicket: !!r.ticketCode, ticketCode: show ? formatCode(r.ticketCode) : null, qrPath: show ? r.qrPath || null : null, checkedInAt: r.checkedInAt || null,
+  };
+};
 
 async function withStats(events, viewer) {
   const { counts, mine } = await registrationStats(events.map((e) => e._id), viewer?._id);
@@ -59,7 +62,7 @@ exports.register = async (req, res) => {
       .catch((err) => { if (err.code === 11000 && err.keyPattern?.seat) return null; throw err; }); // ghế vừa bị người khác lấy
     if (reg) {
       if (event.mode === 'offline') await issueTicket(reg); // BR-53: sự kiện trực tiếp có vé
-      return res.status(201).json(regJSON(reg));
+      return res.status(201).json(regJSON(reg, event));
     }
   }
   res.status(400).json({ message: REASON.full });
@@ -74,7 +77,7 @@ exports.update = async (req, res) => {
   if (new Date() >= event.regCloseAt) return res.status(400).json({ message: 'Đăng ký đã đóng, không sửa được thông tin' });
   reg.set({ phone: req.body?.phone, note: req.body?.note ?? '' });
   await reg.save();
-  res.json(regJSON(reg));
+  res.json(regJSON(reg, event));
 };
 
 // DELETE /api/events/:id/register — BR-35: huỷ được trước giờ bắt đầu, trả lại chỗ
@@ -101,7 +104,7 @@ exports.myRegistrations = async (req, res) => {
   // BR-53: vé sự kiện trực tiếp; lượt cũ chưa có mã hoặc ảnh QR bị thiếu thì cấp lại lúc đọc
   for (const r of regs) if (r.event.mode === 'offline') await issueTicket(r);
   const events = await withStats(regs.map((r) => r.event), req.user);
-  res.json(regs.map((r, i) => ({ registration: regJSON(r), event: events[i] })));
+  res.json(regs.map((r, i) => ({ registration: regJSON(r, r.event), event: events[i] })));
 };
 
 // GET /api/events/:id/participants — người tạo, ban tổ chức, admin; kèm SĐT, ghi chú, giờ vào cửa, theo thứ tự đăng ký (BR-37, BR-54)

@@ -31,6 +31,8 @@ async function makeEvent(owner, o = {}) {
   return e;
 }
 const register = (e, u) => api('POST', `/events/${e._id}/register`, { token: u.token, body: { phone: '0901234567' } });
+// BR-53: API chỉ trả mã vé từ giờ bắt đầu; test soát vé đọc mã thẳng từ DB như người tham gia mở vé lúc tới cửa
+const codeOf = async (e, u) => { const r = await Registration.findOne({ event: e._id, user: u.id }); return `${r.ticketCode.slice(0, 4)}-${r.ticketCode.slice(4)}`; };
 const addOrg = (e, owner, email) => api('POST', `/events/${e._id}/organizers`, { token: owner.token, body: { email } });
 const checkin = (e, u, code) => api('POST', `/events/${e._id}/checkin`, { token: u.token, body: { code } });
 
@@ -39,23 +41,29 @@ test('chuẩn hoá mã vé: bỏ gạch, khoảng trắng, không phân biệt h
   assert.equal(normalizeCode('K7Q4 MX9P'), 'K7Q4MX9P');
 });
 
-test('BR-53: đăng ký sự kiện trực tiếp có mã vé XXXX-XXXX và ảnh QR trong qrs/<event-id>; online thì không có vé', async () => {
+test('BR-53: vé sự kiện trực tiếp có mã 8 ký tự và ảnh QR trong qrs/<event-id>, nhưng chỉ trả ra từ giờ bắt đầu; online không có vé', async () => {
   const owner = await signup(), u = await signup();
   const e = await makeEvent(owner);
   const r = await register(e, u);
   assert.equal(r.status, 201);
-  assert.match(r.body.ticketCode, /^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
+  assert.deepEqual([r.body.hasTicket, r.body.ticketCode, r.body.qrPath], [true, null, null]); // chưa bắt đầu: không lộ mã
+  const reg = await Registration.findOne({ event: e._id, user: u.id });
+  assert.match(reg.ticketCode, /^[2-9A-HJKMNP-Z]{8}$/);
   // Tên file ảnh QR ngẫu nhiên 128 bit, không chứa mã vé (không dò mã qua /qrs)
-  assert.match(r.body.qrPath, new RegExp(`^/qrs/${e._id}/[A-Za-z0-9_-]{22}\\.png$`));
-  assert.equal(r.body.qrPath.includes(r.body.ticketCode.replace('-', '')), false);
-  assert.ok(fs.existsSync(path.join(QR_DIR, String(e._id), path.basename(r.body.qrPath))));
+  assert.match(reg.qrPath, new RegExp(`^/qrs/${e._id}/[A-Za-z0-9_-]{22}\\.png$`));
+  assert.equal(reg.qrPath.includes(reg.ticketCode), false);
+  assert.ok(fs.existsSync(path.join(QR_DIR, String(e._id), path.basename(reg.qrPath))));
+  // Sự kiện đã bắt đầu: /registrations/mine trả mã và ảnh
+  await Event.updateOne({ _id: e._id }, { regCloseAt: at(-2), startTime: at(-1) });
+  const mine = await api('GET', '/registrations/mine', { token: u.token });
+  assert.equal(mine.body[0].registration.ticketCode, `${reg.ticketCode.slice(0, 4)}-${reg.ticketCode.slice(4)}`);
+  assert.equal(mine.body[0].registration.qrPath, reg.qrPath);
   const online = await makeEvent(owner, { mode: 'online', location: undefined, online: { platform: 'Zoom', link: 'https://zoom.us/j/1' } });
   const r2 = await register(online, u);
-  assert.equal(r2.body.ticketCode, null);
-  assert.equal(r2.body.qrPath, null);
+  assert.deepEqual([r2.body.hasTicket, r2.body.ticketCode, r2.body.qrPath], [false, null, null]);
   // Người tổ chức không thấy mã vé trong danh sách người tham gia
   const list = await api('GET', `/events/${e._id}/participants`, { token: owner.token });
-  assert.equal(JSON.stringify(list.body).includes(r.body.ticketCode.replace('-', '')), false);
+  assert.equal(JSON.stringify(list.body).includes(reg.ticketCode), false);
 });
 
 test('BR-53: /registrations/mine cấp lại mã và ảnh QR cho lượt đăng ký cũ thiếu vé; huỷ đăng ký thì xoá ảnh', async () => {
@@ -63,8 +71,10 @@ test('BR-53: /registrations/mine cấp lại mã và ảnh QR cho lượt đăng
   const e = await makeEvent(owner, { regCloseAt: at(10), startTime: at(20), endTime: at(22) });
   await Registration.create({ event: e._id, user: u.id, seat: 1, phone: '0901234567' }); // như dữ liệu cũ
   const mine = await api('GET', '/registrations/mine', { token: u.token });
-  const { ticketCode, qrPath } = mine.body[0].registration;
-  assert.match(ticketCode, /^.{4}-.{4}$/);
+  assert.equal(mine.body[0].registration.hasTicket, true);
+  assert.equal(mine.body[0].registration.ticketCode, null); // chưa tới giờ bắt đầu
+  const { ticketCode, qrPath } = await Registration.findOne({ event: e._id, user: u.id });
+  assert.match(ticketCode, /^.{8}$/);
   const file = path.join(QR_DIR, String(e._id), path.basename(qrPath));
   assert.ok(fs.existsSync(file));
   assert.ok(qrPath.endsWith('.png'));
@@ -108,8 +118,8 @@ test('BR-54: người tạo và ban tổ chức soát vé; admin và người kh
   const e = await makeEvent(owner);
   const e2 = await makeEvent(owner);
   await addOrg(e, owner, member.email);
-  const code = (await register(e, u)).body.ticketCode;
-  const code2 = (await register(e2, u2)).body.ticketCode;
+  await register(e, u); const code = await codeOf(e, u);
+  await register(e2, u2); const code2 = await codeOf(e2, u2);
   assert.equal((await checkin(e, admin, code)).body.message, 'Admin không soát vé');
   assert.equal((await checkin(e, other, code)).status, 403);
   // Xem trước không ghi gì
@@ -139,7 +149,7 @@ test('BR-54: hai người soát cùng một vé cùng lúc → chỉ một bên 
   const owner = await signup(), member = await signup(), u = await signup();
   const e = await makeEvent(owner);
   await addOrg(e, owner, member.email);
-  const code = (await register(e, u)).body.ticketCode;
+  await register(e, u); const code = await codeOf(e, u);
   const rs = await Promise.all([checkin(e, owner, code), checkin(e, member, code), checkin(e, owner, code)]);
   assert.deepEqual(rs.map((r) => r.status).sort(), [200, 409, 409]);
 });
