@@ -21,6 +21,8 @@ exports.unlock = async (req, res) => {
 };
 
 exports.remove = async (req, res) => {
-  res.status(501).json({ message: 'Chưa cài đặt (TV1: remove)' });
+  await userService.remove(req.params.id);
+  res.set('Cache-Control', 'no-store');
+  return res.json({ message: 'Đã xoá tài khoản' });
 };
 

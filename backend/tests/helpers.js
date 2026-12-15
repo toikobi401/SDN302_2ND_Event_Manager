@@ -11,7 +11,8 @@ function setup() {
 
   test.before(async () => {
     process.env.JWT_SECRET = 'test-secret';
-    mongo = await MongoMemoryServer.create();
+    // Windows có thể khởi động mongod chậm khi máy đang build frontend.
+    mongo = await MongoMemoryServer.create({ instance: { launchTimeout: 30_000 } });
     await mongoose.connect(mongo.getUri());
     const app = require('../app');
     // BR-05: chờ index email unique trước khi kiểm tra đăng ký trùng.
