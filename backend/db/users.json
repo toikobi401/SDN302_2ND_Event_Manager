@@ -98,5 +98,53 @@
     "updatedAt": {
       "$date": "2026-12-09T03:00:00.000Z"
     }
+  },
+  {
+    "_id": {
+      "$oid": "665a00000000000000000007"
+    },
+    "name": "User 06",
+    "email": "user06@example.com",
+    "password": "$2b$10$pilbmKMwRL4qayvqyc3BOu0v7he7hivEM.nbAX/YncjmqXfs5ws8S",
+    "role": "user",
+    "lockedAt": null,
+    "createdAt": {
+      "$date": "2026-10-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-10-01T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665a00000000000000000008"
+    },
+    "name": "User 07",
+    "email": "user07@example.com",
+    "password": "$2b$10$pilbmKMwRL4qayvqyc3BOu0v7he7hivEM.nbAX/YncjmqXfs5ws8S",
+    "role": "user",
+    "lockedAt": null,
+    "createdAt": {
+      "$date": "2026-10-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-10-01T01:00:00.000Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665a00000000000000000009"
+    },
+    "name": "User 08",
+    "email": "user08@example.com",
+    "password": "$2b$10$pilbmKMwRL4qayvqyc3BOu0v7he7hivEM.nbAX/YncjmqXfs5ws8S",
+    "role": "user",
+    "lockedAt": null,
+    "createdAt": {
+      "$date": "2026-10-01T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-10-01T01:00:00.000Z"
+    }
   }
 ]

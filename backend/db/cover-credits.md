@@ -11,3 +11,5 @@
 | `sample-chia-se-thuc-tap.jpg` | Chia sẻ kinh nghiệm thực tập | [Onlineteacher.jpg](https://commons.wikimedia.org/wiki/File:Onlineteacher.jpg) | Phil Roeder from Des Moines, IA, USA | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |  |
 | `sample-ngay-hoi-viec-lam.jpg` | Ngày hội việc làm IT 2026 | [STEM Career Fair (30078018113).jpg](https://commons.wikimedia.org/wiki/File:STEM_Career_Fair_(30078018113).jpg) | North Charleston from North Charleston, SC, United States | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |  |
 | `sample-tong-ket-hoc-ky.jpg` | Tổng kết học kỳ | [Chulalongkorn University Auditorium.jpg](https://commons.wikimedia.org/wiki/File:Chulalongkorn_University_Auditorium.jpg) | Supanut Arunoprayote | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |  |
+
+Các sự kiện thêm cho buổi demo 16/12 dùng lại ảnh trên: Hội nghị NCKH → `sample-hoi-thao-ai.jpg`, Webinar định hướng nghề nghiệp → `sample-chia-se-thuc-tap.jpg`, Workshop Git → `sample-workshop-react.jpg`.
