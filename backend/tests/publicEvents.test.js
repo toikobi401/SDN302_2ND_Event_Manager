@@ -67,7 +67,7 @@ test('chỉ trả open trong đủ 6 trạng thái, đếm đúng đăng ký và
   await register(sooner, participant);
   await createEvent({ regOpenAt: new Date(now + HOUR), regCloseAt: new Date(now + 2 * HOUR) });
   await createEvent({ regCloseAt: new Date(now - HOUR) });
-  await createEvent({ regCloseAt: new Date(now - HOUR), startTime: new Date(now - HOUR), endTime: new Date(now + HOUR) });
+  await createEvent({ regCloseAt: new Date(now - 2 * HOUR), startTime: new Date(now - HOUR), endTime: new Date(now + HOUR) }); // BR-50
   await createEvent({ regCloseAt: new Date(now - 3 * HOUR), startTime: new Date(now - 2 * HOUR), endTime: new Date(now - HOUR) });
   const response = await list();
   assert.equal(response.status, 200);
@@ -83,8 +83,8 @@ test('biên thời gian: Mở ĐK <= now < Đóng ĐK, không trả sự kiện 
   const closingSoon = await createEvent({ regCloseAt: new Date(now + 1) });
   await createEvent({ regOpenAt: new Date(now + 1) });
   await createEvent({ regCloseAt: new Date(now) });
-  await createEvent({ regCloseAt: new Date(now), startTime: new Date(now) });
-  await createEvent({ regCloseAt: new Date(now - HOUR), startTime: new Date(now - HOUR), endTime: new Date(now) });
+  await createEvent({ regCloseAt: new Date(now - 1), startTime: new Date(now) }); // BR-50
+  await createEvent({ regCloseAt: new Date(now - 2 * HOUR), startTime: new Date(now - HOUR), endTime: new Date(now) }); // BR-50
   const response = await list();
   assert.equal(response.status, 200);
   assert.deepEqual(ids(response), [closingSoon, opening].map((event) => String(event._id)));

@@ -109,17 +109,21 @@ Màu đổi ngày 14/12/2026 theo [DESIGN.md](DESIGN.md); dùng cho ô vuông 8p
 Các mốc luôn phải theo thứ tự:
 
 ```
-Mở ĐK  <  Đóng ĐK  ≤  Bắt đầu  <  Kết thúc
+Mở ĐK  <  Đóng ĐK  <  Bắt đầu  <  Kết thúc
 ```
 
-- **BR-19 — Thứ tự các mốc** như trên; backend kiểm tra khi tạo và mỗi lần sửa, sai → 400. **[chốt: Đóng ĐK ≤ Bắt đầu; phần còn lại: đề xuất]**
-  - Đóng ĐK muộn nhất là **đúng giờ bắt đầu** sự kiện, không phải trước một ngày. **[chốt]**
+- **BR-19 — Thứ tự các mốc** như trên; backend kiểm tra khi tạo và mỗi lần sửa, sai → 400. **[đề xuất; mốc Đóng ĐK so với Bắt đầu: xem BR-50]**
+  - *(đã bỏ 15/12/2026)*: ~~Đóng ĐK muộn nhất là đúng giờ bắt đầu sự kiện~~. Thay bằng BR-50.
+- **BR-50 — Mở ĐK và Đóng ĐK phải trước giờ bắt đầu.** **[chốt 15/12/2026]**
+  - Mở ĐK < Đóng ĐK < Bắt đầu, so theo giờ và **không được bằng**: Mở ĐK không được trùng hay sau Đóng ĐK; Đóng ĐK không được trùng giờ bắt đầu.
+  - Ví dụ sự kiện bắt đầu 09:00 ngày 20/12 thì Đóng ĐK muộn nhất 08:59 ngày 20/12 (lưu tới phút, BR-29).
+  - Sai → 400 `Đăng ký phải đóng trước giờ bắt đầu sự kiện` hoặc `Thời điểm đóng đăng ký phải sau thời điểm mở đăng ký`.
 - **BR-20 — Khi tạo sự kiện** **[đề xuất]**
   - *Bắt đầu* > now và *Đóng ĐK* > now.
   - *Mở ĐK* có thể là bây giờ hoặc tương lai. Form điền sẵn = thời điểm tạo. Nếu là quá khứ thì coi như mở ngay.
 - **BR-21 — Sửa Mở ĐK:** chỉ khi đăng ký **chưa mở** (now < Mở ĐK). Đã mở thì khoá trường này. **[chốt]**
 - **BR-22 — Sửa Đóng ĐK: chỉ được gia hạn.** **[chốt]**
-  - Mốc mới phải muộn hơn mốc cũ, > now và ≤ Bắt đầu.
+  - Mốc mới phải muộn hơn mốc cũ, > now và < Bắt đầu (BR-50).
   - Muốn đóng sớm hơn thì dùng BR-23, không sửa lùi.
 - **BR-23 — Đóng đăng ký sớm.** **[chốt]**
   - Người tạo (và admin **[đề xuất]**) bấm "Đóng đăng ký" khi đăng ký **đang mở**: hệ thống đặt Đóng ĐK = now.
@@ -128,7 +132,7 @@ Mở ĐK  <  Đóng ĐK  ≤  Bắt đầu  <  Kết thúc
   - Dù đóng do hết hạn hay do đóng sớm, đều mở lại được bằng cách **gia hạn** Đóng ĐK theo BR-22, miễn sự kiện chưa bắt đầu.
   - Không cần cờ "đã đóng sớm": chỉ có một trường Đóng ĐK.
 - **BR-25 — Sửa giờ sự kiện.** **[chốt]**
-  - Được sửa kể cả khi đã có người đăng ký, miễn: *Bắt đầu* mới > now, *Bắt đầu* mới ≥ Đóng ĐK, và *Kết thúc* > *Bắt đầu*. Sai → 400.
+  - Được sửa kể cả khi đã có người đăng ký, miễn: *Bắt đầu* mới > now, *Bắt đầu* mới > Đóng ĐK (BR-50), và *Kết thúc* > *Bắt đầu*. Sai → 400.
   - Người tổ chức tự báo cho người tham gia.
 - **BR-26 — Sự kiện đã bắt đầu** (now ≥ Bắt đầu) thì không sửa được nữa, chỉ xem hoặc xoá. **[đề xuất]**
 - **BR-27 — Trạng thái sự kiện** tính ra từ dữ liệu, không lưu. Kiểm tra theo thứ tự, gặp điều kiện đúng đầu tiên thì dừng: **[đề xuất]**
@@ -249,7 +253,7 @@ Các thay đổi so với bản trước khi thêm cửa sổ đăng ký:
 |---|---|
 | Hạn đăng ký **không bắt buộc**, để trống = giờ bắt đầu | Bắt buộc có **Mở ĐK** và **Đóng ĐK** (BR-10, BR-19) |
 | Muốn mở lại thì "lùi hạn" (chưa thành quy tắc) | Chỉ được gia hạn (BR-22); đóng sớm (BR-23); mở lại bằng gia hạn (BR-24) |
-| Sửa giờ sự kiện không ràng buộc với hạn đăng ký | Bắt đầu mới phải ≥ Đóng ĐK và > now (BR-25); đã bắt đầu thì không sửa (BR-26) |
+| Sửa giờ sự kiện không ràng buộc với hạn đăng ký | Bắt đầu mới phải > Đóng ĐK (BR-50) và > now (BR-25); đã bắt đầu thì không sửa (BR-26) |
 | "Đã diễn ra" khi now ≥ Bắt đầu | Tách thành **Đang diễn ra** và **Đã kết thúc**; thêm **Chưa mở đăng ký** (BR-27) |
 | Tab Sắp tới / Đã qua chưa định nghĩa | Tính theo giờ Kết thúc (BR-28) |
 | Sửa thông tin đăng ký "đến hạn đăng ký" | Đến khi đăng ký đóng, kể cả đóng sớm; mở lại thì sửa lại được (BR-34) |

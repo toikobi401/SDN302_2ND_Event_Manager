@@ -26,7 +26,7 @@ export const users = [
 const ev = (o) => ({ description: '', coverImage: null, mode: 'offline', ...o });
 export const events = [
   ev({ _id: 'e1', title: 'Họp CLB Lập trình', description: 'Họp định kỳ tháng 12, phân công dự án cuối kỳ.', category: 'Khác', location: 'Phòng 305', capacity: 30, createdBy: 'u2',
-       startTime: t('2026-12-10T19:00'), endTime: t('2026-12-10T21:00'), regOpenAt: t('2026-12-01T08:00'), regCloseAt: t('2026-12-10T19:00') }),
+       startTime: t('2026-12-10T19:00'), endTime: t('2026-12-10T21:00'), regOpenAt: t('2026-12-01T08:00'), regCloseAt: t('2026-12-10T18:00') }),
   ev({ _id: 'e2', title: 'Hội thảo AI trong giáo dục', description: 'Chia sẻ ứng dụng AI vào việc học và giảng dạy.', category: 'Hội thảo', location: 'Hội trường A', capacity: 100, createdBy: 'u2',
        startTime: t('2026-12-16T09:00'), endTime: t('2026-12-16T11:00'), regOpenAt: t('2026-12-01T08:00'), regCloseAt: t('2026-12-15T23:59') }),
   ev({ _id: 'e3', title: 'Workshop ReactJS cơ bản', description: 'Thực hành dựng giao diện với React và React-Bootstrap. Mang laptop.', category: 'Workshop', location: 'Phòng Lab 2', capacity: 2, createdBy: 'u2',

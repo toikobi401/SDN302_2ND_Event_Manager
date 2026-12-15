@@ -122,7 +122,7 @@ function checkFields(b) {
   for (const [k, m] of [['startTime', 'thời gian bắt đầu'], ['endTime', 'thời gian kết thúc'], ['regOpenAt', 'thời điểm mở đăng ký'], ['regCloseAt', 'thời điểm đóng đăng ký']]) if (!b[k]) return 'Vui lòng nhập ' + m;
   if (d(b.endTime) <= d(b.startTime)) return 'Thời gian kết thúc phải sau thời gian bắt đầu';
   if (d(b.regCloseAt) <= d(b.regOpenAt)) return 'Thời điểm đóng đăng ký phải sau thời điểm mở đăng ký';
-  if (d(b.regCloseAt) > d(b.startTime)) return 'Đăng ký phải đóng trước hoặc đúng giờ bắt đầu sự kiện';
+  if (d(b.regCloseAt) >= d(b.startTime)) return 'Đăng ký phải đóng trước giờ bắt đầu sự kiện'; // BR-50
   if (b.mode === 'offline' && !b.location?.trim()) return 'Vui lòng nhập địa điểm';
   if (b.mode === 'online' && !/^https?:\/\/\S+$/.test(b.online?.link || '')) return 'Vui lòng nhập link cuộc họp hợp lệ';
   if (!Number.isInteger(Number(b.capacity)) || Number(b.capacity) < 1) return 'Số chỗ tối đa phải là số nguyên từ 1 trở lên';

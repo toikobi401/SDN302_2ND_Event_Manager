@@ -57,8 +57,11 @@ test('tạo: thiếu trường / sai thứ tự mốc / quá khứ → 400 tiế
     [{ location: '' }, 'Vui lòng nhập địa điểm'],
     [{ capacity: 0 }, 'Số chỗ tối đa phải từ 1 trở lên'],
     [{ endTime: iso(47) }, 'Thời gian kết thúc phải sau thời gian bắt đầu'],
-    [{ regCloseAt: iso(49) }, 'Đăng ký phải đóng trước hoặc đúng giờ bắt đầu sự kiện'],
+    [{ regCloseAt: iso(49) }, 'Đăng ký phải đóng trước giờ bắt đầu sự kiện'],
     [{ regOpenAt: iso(30) }, 'Thời điểm đóng đăng ký phải sau thời điểm mở đăng ký'],
+    // BR-50: Đóng ĐK trùng giờ bắt đầu, hoặc Mở ĐK trùng Đóng ĐK → 400
+    [{ startTime: '2026-12-30T02:00:00.000Z', regCloseAt: '2026-12-30T02:00:00.000Z', endTime: '2026-12-30T04:00:00.000Z' }, 'Đăng ký phải đóng trước giờ bắt đầu sự kiện'],
+    [{ regOpenAt: iso(24), regCloseAt: iso(24) }, 'Thời điểm đóng đăng ký phải sau thời điểm mở đăng ký'],
     [{ mode: 'online', online: { platform: 'Zoom', link: 'không phải link' } }, 'Link cuộc họp không hợp lệ'],
     [{ regOpenAt: iso(-5), regCloseAt: iso(-3), startTime: iso(-2), endTime: iso(1) }, 'Giờ bắt đầu phải ở tương lai'],
     [{ regOpenAt: iso(-5), regCloseAt: iso(-1) }, 'Thời điểm đóng đăng ký phải ở tương lai'],
@@ -107,11 +110,11 @@ test('quy tắc thời gian khi sửa (BR-21, BR-22, BR-23, BR-24, BR-25, BR-26)
   // BR-22: sửa lùi Đóng ĐK → 400; gia hạn → 200; Đóng ĐK sau giờ bắt đầu → 400 (BR-19)
   assert.equal(msg(await put(e, owner, { regCloseAt: iso(12) })), 'Chỉ được gia hạn thời điểm đóng đăng ký; muốn đóng sớm hãy dùng nút Đóng đăng ký');
   assert.equal((await put(e, owner, { regCloseAt: iso(30) })).status, 200);
-  assert.equal(msg(await put(e, owner, { regCloseAt: iso(49) })), 'Đăng ký phải đóng trước hoặc đúng giờ bắt đầu sự kiện');
+  assert.equal(msg(await put(e, owner, { regCloseAt: iso(49) })), 'Đăng ký phải đóng trước giờ bắt đầu sự kiện');
   // BR-21: đã mở thì không sửa Mở ĐK
   assert.equal(msg(await put(e, owner, { regOpenAt: iso(1) })), 'Đăng ký đã mở, không sửa được thời điểm mở');
   // BR-25: dời giờ bắt đầu sớm hơn Đóng ĐK → 400; dời hợp lệ → 200
-  assert.equal(msg(await put(e, owner, { startTime: iso(20), endTime: iso(22) })), 'Đăng ký phải đóng trước hoặc đúng giờ bắt đầu sự kiện');
+  assert.equal(msg(await put(e, owner, { startTime: iso(20), endTime: iso(22) })), 'Đăng ký phải đóng trước giờ bắt đầu sự kiện');
   assert.equal((await put(e, owner, { startTime: iso(60), endTime: iso(62) })).status, 200);
   // BR-23 rồi BR-24: đóng sớm → closed; gia hạn sang tương lai → mở lại
   const closed = await api('POST', `/events/${e._id}/close`, { token: owner.token });

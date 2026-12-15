@@ -188,7 +188,7 @@ export default function EventForm() {
                   )}
                 </Section>
 
-                <Section title="Đăng ký" sub="Thứ tự: Mở đăng ký < Đóng đăng ký ≤ Bắt đầu < Kết thúc.">
+                <Section title="Đăng ký" sub="Thứ tự: Mở đăng ký < Đóng đăng ký < Bắt đầu < Kết thúc.">
                   <Row className="g-3">
                     <Col sm={6}>
                       <Form.Group controlId="ef-open">
@@ -203,8 +203,8 @@ export default function EventForm() {
                         <Form.Control type="datetime-local" value={form.regCloseAt} onChange={set('regCloseAt')}
                           min={event ? toLocalInput(event.regCloseAt) : form.regOpenAt || undefined} max={form.startTime || undefined} />
                         <Form.Text>{event
-                          ? `Chỉ được gia hạn: chọn mốc sau ${formatShort(event.regCloseAt)}, muộn nhất đúng giờ bắt đầu. Gia hạn sang mốc sau hiện tại = mở lại đăng ký (BR-22, BR-24).`
-                          : 'Sau giờ mở, muộn nhất đúng giờ bắt đầu sự kiện. Sau khi tạo chỉ được gia hạn; muốn đóng sớm thì dùng nút Đóng đăng ký.'}</Form.Text>
+                          ? `Chỉ được gia hạn: chọn mốc sau ${formatShort(event.regCloseAt)}, phải trước giờ bắt đầu. Gia hạn sang mốc sau hiện tại = mở lại đăng ký (BR-22, BR-24).`
+                          : 'Sau giờ mở và trước giờ bắt đầu sự kiện (BR-50). Sau khi tạo chỉ được gia hạn; muốn đóng sớm thì dùng nút Đóng đăng ký.'}</Form.Text>
                       </Form.Group>
                     </Col>
                   </Row>
@@ -264,7 +264,7 @@ export default function EventForm() {
               <h2 className="cap cap-ink mb-2">Lưu ý</h2>
               <ul className="mb-0 ps-3 d-flex flex-column gap-1">
                 <li>Kết thúc phải sau bắt đầu.</li>
-                <li>Mở đăng ký &lt; Đóng đăng ký ≤ giờ bắt đầu.</li>
+                <li>Mở đăng ký &lt; Đóng đăng ký &lt; giờ bắt đầu.</li>
                 <li>Sau khi tạo: Đóng đăng ký chỉ được gia hạn; đóng sớm bằng nút riêng.</li>
                 <li>Sự kiện đã bắt đầu thì không sửa được nữa.</li>
               </ul>
