@@ -62,6 +62,13 @@ export default function EventRegister() {
       <section className="sheet sheet-top p-4 mx-auto text-center d-flex flex-column align-items-center gap-3" style={{ maxWidth: 640 }} role="status">
         <h1 className="mb-0" style={{ fontSize: 25, fontWeight: 700 }}>{editing ? 'Đã lưu thông tin đăng ký' : 'Đăng ký thành công'}</h1>
         <p className="mb-0">Sự kiện <b>{event.title}</b> · {weekday(event.startTime)} {formatShort(event.startTime)}</p>
+        {event.mode !== 'online' && (
+          // BR-53: vé chỉ hiện từ 1 tiếng trước giờ bắt đầu, ở trang Đã đăng ký
+          <div className="sheet p-3 text-start w-100" style={{ background: 'var(--paper)', fontSize: 14 }}>
+            <b>Vé vào cửa</b> (mã QR và mã vé) hiện từ <b className="mono">{formatShort(new Date(new Date(event.startTime) - 36e5))}</b>, 1 tiếng trước giờ bắt đầu.
+            {' '}Mở ở trang <Link to="/my-registrations">Đã đăng ký</Link> → nút “Hiện vé vào cửa”.
+          </div>
+        )}
         {event.mode === 'online' && (
           <div className="sheet p-3 text-start w-100" style={{ background: 'var(--paper)', fontSize: 14 }}>
             <div><span className="text-ink-2">Nền tảng:</span> {event.online?.platform}</div>

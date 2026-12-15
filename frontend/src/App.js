@@ -17,6 +17,7 @@ import AdminEvents from './pages/AdminEvents';
 import EventRegister from './pages/EventRegister';
 import MyRegistrations from './pages/MyRegistrations';
 import Participants from './pages/Participants';
+import CheckIn from './pages/CheckIn';
 
 export default function App() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="/events/:id/edit" element={<ProtectedRoute><EventForm /></ProtectedRoute>} />
           <Route path="/events/:id/register" element={<ProtectedRoute><EventRegister /></ProtectedRoute>} />
           <Route path="/events/:id/participants" element={<ProtectedRoute><Participants /></ProtectedRoute>} />
+          <Route path="/events/:id/checkin" element={<ProtectedRoute><CheckIn /></ProtectedRoute>} />
           <Route path="/my-registrations" element={<ProtectedRoute><MyRegistrations /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="/admin/events" element={<ProtectedRoute adminOnly><AdminEvents /></ProtectedRoute>} />

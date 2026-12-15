@@ -226,7 +226,7 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 
 **File sở hữu**
 - Backend: `models/Registration.js`, `tests/registration.model.test.js`, `utils/registrationStats.js`, `controllers/registrationController.js`, `routes/registrations.js`, `tests/registration.test.js`, `tests/eventJson.test.js`, `db/registrations.json`.
-- Frontend: `pages/Events.js`, `pages/MySchedule.js`, `pages/EventRegister.js`, `pages/MyRegistrations.js`, `pages/Participants.js`, `components/EventList.js`, `components/EventCalendar.js`, `components/EventCalendar.test.js`.
+- Frontend: `pages/Events.js`, `pages/MySchedule.js`, `pages/EventRegister.js`, `pages/MyRegistrations.js`, `pages/Participants.js`, `components/EventList.js`, `components/EventCalendar.js`, `components/EventCalendar.test.js`, `components/TicketModal.js`, `pages/CheckIn.js` (vé, soát vé, BR-52…55).
 
 **Nghiệm thu**
 - [x] Test: đăng ký sự kiện của mình → 400; khi chưa mở / đã đóng / hết chỗ → 400; đăng ký lần 2 → 409; admin đăng ký → 403.

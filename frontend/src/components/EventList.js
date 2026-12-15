@@ -32,6 +32,14 @@ export function EventRow({ event: e, onChanged, viewOnly }) {
   let actions = null;
   if (viewOnly) {
     actions = <Button as={Link} to={`/events/${e._id}`} variant="outline-dark">Xem chi tiết</Button>;
+  } else if (e.isOrganizer) {
+    // BR-52: thành viên ban tổ chức xem người tham gia và soát vé, không sửa hay xoá
+    actions = (
+      <>
+        <Button as={Link} to={`/events/${e._id}/participants`} variant="outline-dark">Người tham gia <span className="mono fw-normal">{e.registeredCount}</span></Button>
+        {e.mode !== 'online' && e.status !== 'ended' && <Button as={Link} to={`/events/${e._id}/checkin`} variant="outline-dark">Soát vé</Button>}
+      </>
+    );
   } else if (canManage) {
     actions = (
       <>
@@ -57,6 +65,7 @@ export function EventRow({ event: e, onChanged, viewOnly }) {
         </h3>
         <div className="d-flex flex-wrap gap-3">
           {isOwner && <Tag tone="ink">Bạn tổ chức</Tag>}
+          {e.isOrganizer && <Tag tone="ink">Ban tổ chức</Tag>}
           {e.isRegistered && <Tag tone="ink">✓ Đã đăng ký</Tag>}
           <StatusTag status={e.status} />
         </div>
