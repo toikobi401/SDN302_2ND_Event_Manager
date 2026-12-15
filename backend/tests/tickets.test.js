@@ -45,8 +45,10 @@ test('BR-53: đăng ký sự kiện trực tiếp có mã vé XXXX-XXXX và ản
   const r = await register(e, u);
   assert.equal(r.status, 201);
   assert.match(r.body.ticketCode, /^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
-  assert.equal(r.body.qrPath, `/qrs/${e._id}/${r.body.ticketCode.replace('-', '')}.png`);
-  assert.ok(fs.existsSync(path.join(QR_DIR, String(e._id), r.body.ticketCode.replace('-', '') + '.png')));
+  // Tên file ảnh QR ngẫu nhiên 128 bit, không chứa mã vé (không dò mã qua /qrs)
+  assert.match(r.body.qrPath, new RegExp(`^/qrs/${e._id}/[A-Za-z0-9_-]{22}\\.png$`));
+  assert.equal(r.body.qrPath.includes(r.body.ticketCode.replace('-', '')), false);
+  assert.ok(fs.existsSync(path.join(QR_DIR, String(e._id), path.basename(r.body.qrPath))));
   const online = await makeEvent(owner, { mode: 'online', location: undefined, online: { platform: 'Zoom', link: 'https://zoom.us/j/1' } });
   const r2 = await register(online, u);
   assert.equal(r2.body.ticketCode, null);
@@ -63,7 +65,7 @@ test('BR-53: /registrations/mine cấp lại mã và ảnh QR cho lượt đăng
   const mine = await api('GET', '/registrations/mine', { token: u.token });
   const { ticketCode, qrPath } = mine.body[0].registration;
   assert.match(ticketCode, /^.{4}-.{4}$/);
-  const file = path.join(QR_DIR, String(e._id), ticketCode.replace('-', '') + '.png');
+  const file = path.join(QR_DIR, String(e._id), path.basename(qrPath));
   assert.ok(fs.existsSync(file));
   assert.ok(qrPath.endsWith('.png'));
   assert.equal((await api('DELETE', `/events/${e._id}/register`, { token: u.token })).status, 200);

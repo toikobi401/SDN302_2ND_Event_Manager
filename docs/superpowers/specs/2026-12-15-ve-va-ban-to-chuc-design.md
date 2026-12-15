@@ -76,7 +76,7 @@ Hiện chưa có cách chứng minh một người **đã đăng ký** khi họ 
 - `Event.organizers: [ObjectId<User>]` (mặc định `[]`). Lý do: danh sách nhỏ, luôn đọc cùng sự kiện, kiểm quyền một truy vấn. **[đề xuất của mình]**
 - `Registration` thêm:
   - `ticketCode: String` (8 ký tự chuẩn hoá, không gạch), index **unique, partial** (`ticketCode` tồn tại);
-  - `qrPath: String` — đường dẫn ảnh QR `/qrs/<event-id>/<mã>.png`. Ảnh nằm ở `backend/qrs/<event-id>/` (gitignore), phục vụ tĩnh ở `/qrs`, giống ảnh bìa: file trên đĩa, DB chỉ lưu đường dẫn. **[chủ dự án chốt]**
+  - `qrPath: String` — đường dẫn ảnh QR `/qrs/<event-id>/<tên ngẫu nhiên 128 bit>.png` (không dùng mã vé làm tên file: `/qrs` công khai, dùng mã vé sẽ cho dò ra mã; mã vé vẫn 8 ký tự). Ảnh nằm ở `backend/qrs/<event-id>/` (gitignore), phục vụ tĩnh ở `/qrs`, giống ảnh bìa: file trên đĩa, DB chỉ lưu đường dẫn. **[chủ dự án chốt]**
   - Ảnh thiếu (máy mới, dữ liệu mẫu) thì tạo lại lúc đọc vé. Huỷ đăng ký → xoá ảnh; xoá sự kiện → xoá cả thư mục `qrs/<event-id>`.
   - `checkedInAt: Date | null`, `checkedInBy: ObjectId<User> | null`.
 - Sinh mã bằng `crypto.randomInt` trên bảng 31 ký tự; trùng (rất hiếm) thì sinh lại.

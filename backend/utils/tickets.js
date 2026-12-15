@@ -1,6 +1,8 @@
 // Chủ sở hữu: TV3 — xem docs/phan-cong-nghiep-vu.md
 // Vé vào cửa (BR-53): mã ngẫu nhiên + ảnh QR chứa link soát vé.
-// Ảnh nằm ở backend/qrs/<event-id>/<mã>.png (gitignore), DB lưu đường dẫn '/qrs/<event-id>/<mã>.png'.
+// Ảnh nằm ở backend/qrs/<event-id>/<tên ngẫu nhiên>.png (gitignore), DB lưu đường dẫn '/qrs/<event-id>/<tên>.png'.
+// Tên file là chuỗi ngẫu nhiên 128 bit, tách khỏi mã vé 8 ký tự: /qrs phục vụ công khai nên tên file không được
+// cho phép dò ra mã vé (mã vé chỉ dùng ở trang soát vé, luôn cần đăng nhập và quyền ban tổ chức).
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -29,8 +31,9 @@ async function issueTicket(reg) {
       reg.ticketCode = undefined; // trùng mã (rất hiếm): sinh mã khác
     }
   }
-  const qrPath = `/qrs/${eventId}/${reg.ticketCode}.png`;
-  const file = path.join(QR_DIR, eventId, `${reg.ticketCode}.png`);
+  const name = reg.qrPath?.startsWith(`/qrs/${eventId}/`) ? path.basename(reg.qrPath) : `${crypto.randomBytes(16).toString('base64url')}.png`;
+  const qrPath = `/qrs/${eventId}/${name}`;
+  const file = path.join(QR_DIR, eventId, name);
   if (!fs.existsSync(file)) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     await QRCode.toFile(file, checkinUrl(eventId, reg.ticketCode), { width: 320, margin: 1 });
