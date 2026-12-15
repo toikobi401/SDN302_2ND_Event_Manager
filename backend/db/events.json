@@ -21,7 +21,7 @@
     "mode": "offline",
     "location": "Phòng 305",
     "capacity": 30,
-    "coverImage": null,
+    "coverImage": "/uploads/sample-hop-clb-lap-trinh.jpg",
     "createdBy": {
       "$oid": "665a00000000000000000002"
     },
@@ -54,7 +54,7 @@
     "mode": "offline",
     "location": "Hội trường A",
     "capacity": 100,
-    "coverImage": null,
+    "coverImage": "/uploads/sample-hoi-thao-ai.jpg",
     "createdBy": {
       "$oid": "665a00000000000000000002"
     },
@@ -87,7 +87,7 @@
     "mode": "offline",
     "location": "Phòng Lab 2",
     "capacity": 2,
-    "coverImage": null,
+    "coverImage": "/uploads/sample-workshop-react.jpg",
     "createdBy": {
       "$oid": "665a00000000000000000002"
     },
@@ -120,7 +120,7 @@
     "mode": "offline",
     "location": "Công viên Thống Nhất",
     "capacity": 200,
-    "coverImage": null,
+    "coverImage": "/uploads/sample-giai-chay-bo.jpg",
     "createdBy": {
       "$oid": "665a00000000000000000003"
     },
@@ -159,7 +159,7 @@
       "guide": "Vào trước 5 phút, đổi tên hiển thị thành họ tên thật."
     },
     "capacity": 50,
-    "coverImage": null,
+    "coverImage": "/uploads/sample-chia-se-thuc-tap.jpg",
     "createdBy": {
       "$oid": "665a00000000000000000005"
     },
@@ -192,7 +192,7 @@
     "mode": "offline",
     "location": "Sảnh chính",
     "capacity": 300,
-    "coverImage": null,
+    "coverImage": "/uploads/sample-ngay-hoi-viec-lam.jpg",
     "createdBy": {
       "$oid": "665a00000000000000000001"
     },
@@ -225,7 +225,7 @@
     "mode": "offline",
     "location": "Hội trường B",
     "capacity": 150,
-    "coverImage": null,
+    "coverImage": "/uploads/sample-tong-ket-hoc-ky.jpg",
     "createdBy": {
       "$oid": "665a00000000000000000001"
     },

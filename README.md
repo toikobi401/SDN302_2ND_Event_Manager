@@ -27,7 +27,7 @@ npm start                # http://localhost:3000, gọi thẳng API ở :5000
 
 ## Dữ liệu mẫu
 
-`backend/db/` chứa dữ liệu mẫu cho 3 collection (`users.json`, `events.json`, `registrations.json`, định dạng MongoDB Extended JSON). Các mốc thời gian tính theo ngày 14/12/2026, khi đó 7 sự kiện có đủ các trạng thái: đã kết thúc, đang mở, hết chỗ, đã đóng đăng ký, chưa mở đăng ký.
+`backend/db/` chứa dữ liệu mẫu cho 3 collection (`users.json`, `events.json`, `registrations.json`, định dạng MongoDB Extended JSON). Các mốc thời gian tính theo ngày 14/12/2026, khi đó 7 sự kiện có đủ các trạng thái: đã kết thúc, đang mở, hết chỗ, đã đóng đăng ký, chưa mở đăng ký. Mỗi sự kiện có ảnh bìa thật ở `backend/uploads/sample-*.jpg` (ảnh Wikimedia Commons, nguồn và giấy phép ở [backend/db/cover-credits.md](backend/db/cover-credits.md)); xoá hay đổi ảnh của sự kiện mẫu không xoá các file này.
 
 Nhập bằng **MongoDB Compass**: tạo DB `event_manager` → collection `users` → *Add Data → Import JSON* → chọn `users.json`; làm tương tự với `events` và `registrations`. Sau đó tạo 2 index unique cho `registrations`: `{ event: 1, user: 1 }` và `{ event: 1, seat: 1 }` (BR-36; backend cũng tự tạo khi khởi động).
 Hoặc dòng lệnh (cần MongoDB Database Tools):

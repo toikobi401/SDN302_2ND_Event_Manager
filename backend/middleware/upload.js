@@ -41,6 +41,7 @@ function uploadCover(req, res, next) {
 // Xoá file ảnh cũ khi đổi ảnh / xoá sự kiện. Chỉ xoá file nằm trong UPLOAD_DIR.
 function removeUpload(coverImage) {
   if (!coverImage) return;
+  if (path.basename(coverImage).startsWith('sample-')) return; // ảnh của dữ liệu mẫu được commit, dùng lại mỗi lần nạp lại dữ liệu mẫu
   const file = path.join(UPLOAD_DIR, path.basename(coverImage));
   fs.rm(file, { force: true }, () => {});
 }

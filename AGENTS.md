@@ -47,7 +47,7 @@ Cách nhập dữ liệu mẫu và danh sách tài khoản demo: xem [README.md]
   - Chữ hiển thị bằng tiếng Việt; dùng component React-Bootstrap.
   - Giao diện theo **[docs/DESIGN.md](docs/DESIGN.md)**: token, quy ước trình bày và văn bản. Hình mẫu là artboard *Thành phần & quy ước* trên canvas. Không đưa lại màu Tailwind mặc định, badge pill, hay Card cho từng sự kiện.
   - Danh mục và màu khai báo **một lần**, dùng chung cho backend và frontend.
-- **Ảnh bìa:** chỉ qua `uploadCover`. File nằm ở `backend/uploads/` (đã gitignore), DB chỉ lưu đường dẫn `/uploads/<tên file>`. Đổi hoặc xoá thì gọi `removeUpload` cho ảnh cũ. Không lưu file vào DB, không dùng tên file người dùng gửi.
+- **Ảnh bìa:** chỉ qua `uploadCover`. File nằm ở `backend/uploads/` (đã gitignore, trừ ảnh của dữ liệu mẫu `sample-*.jpg` được commit và `removeUpload` không xoá), DB chỉ lưu đường dẫn `/uploads/<tên file>`. Đổi hoặc xoá thì gọi `removeUpload` cho ảnh cũ. Không lưu file vào DB, không dùng tên file người dùng gửi.
 - **Ngày giờ** (BR-19 … BR-29): mọi so sánh thời gian làm ở backend theo giờ server; lưu UTC; hiển thị `vi-VN`. Với `<input type="datetime-local">`, chuyển bằng giờ địa phương, **không dùng `toISOString().slice(0,16)`** (sẽ lệch múi giờ).
 
 ## Làm việc nhóm & Git
