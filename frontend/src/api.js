@@ -15,6 +15,18 @@ let sessionVersion = 0;
 
 export const errMsg = (err) => err.response?.data?.message || 'Có lỗi xảy ra';
 
+// BR-10: /uploads thuộc backend, khác origin của CRA khi chạy local.
+export const assetUrl = (value) => value ? new URL(value, new URL(options.baseURL, window.location.origin)).href : null;
+
+function accessExpiry(token) {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return Number.isFinite(payload.exp) ? payload.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
 export function clearSession() {
   sessionVersion += 1;
   localStorage.removeItem('token');
@@ -64,8 +76,15 @@ export function logoutSession() {
   return logoutPromise;
 }
 
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+api.interceptors.request.use(async (config) => {
+  let token = localStorage.getItem('token');
+  const expiry = token ? accessExpiry(token) : null;
+  // BR-08: API optionalAuth trả 200 cho khách, nên refresh JWT đã hết hạn trước khi gửi.
+  const publicCategories = /^\/?public\/categories(?:\?|$)/.test(config.url || '');
+  if (!loggingOut && !publicCategories && expiry !== null && expiry <= Date.now()) {
+    await refreshSession();
+    token = localStorage.getItem('token');
+  }
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });

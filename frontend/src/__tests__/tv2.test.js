@@ -6,6 +6,7 @@ import EventForm from '../pages/EventForm';
 import AdminEvents from '../pages/AdminEvents';
 
 jest.mock('../AuthContext', () => require('../testing/fakeAuth'));
+jest.mock('../api', () => require('../testing/fakeApi'));
 
 function renderAt(path, userId) {
   localStorage.setItem('mockUserId', userId);

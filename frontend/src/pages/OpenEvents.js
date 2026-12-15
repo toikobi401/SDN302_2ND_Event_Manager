@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { Alert, Button, Form, Spinner } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
-import { errMsg } from '../api';
-import { getCategories, getOpenEvents } from '../mocks/api';
+import api, { errMsg } from '../api';
+import { useCategories } from '../CategoriesContext';
 import { CategoryLabel, Cover, SeatBar, Tag } from '../components/EventBits';
 import PageHeader from '../components/PageHeader';
 import { formatShort, formatTime, weekday } from '../dateUtils';
@@ -12,18 +12,27 @@ import { formatShort, formatTime, weekday } from '../dateUtils';
 export default function OpenEvents() {
   const { user } = useAuth();
   const [filter, setFilter] = useState({ q: '', category: '', mode: '' });
-  const [categories, setCategories] = useState([]);
-  const [events, setEvents] = useState(null);
-  const [error, setError] = useState('');
+  const { categories, error: categoryError } = useCategories();
+  const [result, setResult] = useState(null);
+  const [failure, setFailure] = useState(null);
+  const [tick, setTick] = useState(0);
+  const key = `${JSON.stringify(filter)}:${user?._id || ''}:${user?.role || ''}:${tick}`;
+  const events = result?.key === key ? result.data : null;
+  const error = failure?.key === key ? failure.message : '';
 
   useEffect(() => {
-    // TODO(TV1): GET /api/public/categories
-    getCategories().then(setCategories);
+    const reload = () => setTick((value) => value + 1);
+    window.addEventListener('focus', reload);
+    return () => window.removeEventListener('focus', reload);
   }, []);
   useEffect(() => {
-    // TODO(TV1): GET /api/public/events/open?q=&category=&mode= (BR-39)
-    getOpenEvents(filter).then(setEvents, (err) => setError(errMsg(err)));
-  }, [filter]);
+    let active = true;
+    // BR-39: backend lọc trạng thái và thứ tự; response cũ không ghi đè bộ lọc/người xem mới.
+    api.get('/public/events/open', { params: filter }).then(({ data }) => {
+      if (active) setResult({ key, data });
+    }, (err) => { if (active) setFailure({ key, message: errMsg(err) }); });
+    return () => { active = false; };
+  }, [filter, key]);
 
   const set = (k) => (e) => setFilter({ ...filter, [k]: e.target.value });
 
@@ -37,9 +46,10 @@ export default function OpenEvents() {
         <Form.Group controlId="open-mode" style={{ flex: '1 1 180px' }}><Form.Label>Hình thức</Form.Label>
           <Form.Select value={filter.mode} onChange={set('mode')}><option value="">Tất cả</option><option value="offline">Trực tiếp</option><option value="online">Online</option></Form.Select></Form.Group>
       </Form>
-      {error && <Alert variant="danger">{error}</Alert>}
-      {!events ? <Spinner animation="border" role="status"><span className="visually-hidden">Đang tải…</span></Spinner>
-        : events.length === 0 ? <p className="text-ink-2">Không có sự kiện nào khớp bộ lọc.</p> : (
+      {categoryError && <Alert variant="danger">{categoryError}</Alert>}
+      {error && <Alert variant="danger">{error} <Button size="sm" variant="outline-dark" onClick={() => setTick((value) => value + 1)}>Thử lại</Button></Alert>}
+      {!events && !error && <Spinner animation="border" role="status"><span className="visually-hidden">Đang tải…</span></Spinner>}
+      {events && (events.length === 0 ? <p className="text-ink-2">Không có sự kiện nào khớp bộ lọc.</p> : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 20 }}>
             {events.map((e) => {
               const mine = e.createdBy._id === user?._id;
@@ -59,14 +69,14 @@ export default function OpenEvents() {
                     <div className="mt-auto pt-2 d-flex flex-wrap align-items-center justify-content-end gap-2">
                       {mine ? <Tag tone="ink">Bạn tổ chức</Tag> : e.isRegistered && <Tag tone="ink">✓ Đã đăng ký</Tag>}
                       <Button variant="outline-dark" as={Link} to={`/events/${e._id}`}>Xem chi tiết</Button>
-                      {!mine && !e.isRegistered && user?.role !== 'admin' && <Button variant="primary" as={Link} to={`/events/${e._id}/register`}>Đăng ký</Button>}
+                      {!mine && !e.isRegistered && user?.role !== 'admin' && <Button variant="primary" as={Link} to={user ? `/events/${e._id}/register` : '/login'} state={user ? undefined : { from: `/events/${e._id}` }}>Đăng ký</Button>}
                     </div>
                   </div>
                 </article>
               );
             })}
           </div>
-        )}
+        ))}
       <p className="mt-4 mb-0 text-ink-2" style={{ fontSize: 14 }}>Sự kiện chưa mở đăng ký, hết chỗ, đã đóng đăng ký hoặc đã bắt đầu không hiện ở đây. Khách chưa đăng nhập vẫn xem được trang này.</p>
     </>
   );

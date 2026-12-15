@@ -14,12 +14,13 @@ const REASON = { not_open: 'Sự kiện chưa mở đăng ký.', closed: 'Sự k
 
 // shortcut: sự kiện từ dữ liệu giả (id 'e1'…) thì đọc và ghi đều qua mock; bỏ khi các trang danh sách dùng API thật.
 // Đã đăng ký: lấy sự kiện từ GET /registrations/mine (API thật của TV3).
-// Chưa đăng ký: cần chi tiết sự kiện. TODO(TV1): api.get(`/public/events/${id}`) khi TV1 xong, bỏ mock.getEvent.
+// Chưa đăng ký: dùng API chi tiết của TV1 với id thật; id mock phục vụ các trang chưa chuyển.
 async function loadEvent(id) {
   const list = mock.isMockId(id) ? await mock.myRegistrations() : (await api.get('/registrations/mine')).data;
   const found = list.find((x) => String(x.event._id) === String(id));
   if (found) return { event: found.event, registration: found.registration };
-  return { event: await mock.getEvent(id), registration: null };
+  const event = mock.isMockId(id) ? await mock.getEvent(id) : (await api.get(`/public/events/${id}`)).data;
+  return { event, registration: null };
 }
 
 function save(id, form, editing) {

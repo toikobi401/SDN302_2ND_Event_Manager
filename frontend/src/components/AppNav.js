@@ -2,7 +2,6 @@
 import { Button, Container, Nav, Navbar } from 'react-bootstrap';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
-import { mockNow } from '../mocks/api';
 
 const USER = [['/events', 'Sự kiện'], ['/open', 'Đang mở đăng ký'], ['/my-schedule', 'Lịch của tôi'], ['/my-registrations', 'Đã đăng ký']];
 const ADMIN = [['/events', 'Sự kiện'], ['/open', 'Đang mở đăng ký'], ['/admin/events', 'Quản lý sự kiện'], ['/admin/users', 'Quản lý tài khoản']];
@@ -12,7 +11,7 @@ export const initials = (name = '') => name.trim().split(/\s+/).slice(-2).map((w
 export default function AppNav() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const today = mockNow(); // TODO(TV1): dùng new Date() khi bỏ mock
+  const today = new Date();
   const items = !user ? GUEST : user.role === 'admin' ? ADMIN : USER;
   return (
     <Navbar expand="md" className="app-nav py-0">

@@ -19,7 +19,7 @@ BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc c�
 ## 0. Đã có sẵn
 
 - **Khung backend MVC:** mọi route bên dưới **đã được nối sẵn** tới controller stub, trả `501 Chưa cài đặt`. Error handler nằm trong `app.js`.
-- **Frontend mockup:** mọi trang đã dựng xong theo canvas, chạy trên `src/mocks/data.js` + `src/mocks/api.js`. Mỗi hàm trong `src/mocks/api.js` ứng với một endpoint ở bảng API của từng người, có `TODO(TVx)` ghi dòng thay bằng `api.get/post…` thật. Việc còn lại của frontend: thay các hàm mock bằng API thật, rồi xoá `src/mocks` (và `src/mocks/api.test.js`).
+- **Frontend:** mọi trang đã dựng theo canvas. Sáu trang TV1 đã gọi API thật: đăng nhập, đăng ký tài khoản, hồ sơ, quản lý tài khoản, đang mở đăng ký và chi tiết sự kiện. TV3 đã nối các luồng ghi ở mục trạng thái bên dưới. Những trang còn dùng `src/mocks/data.js` + `src/mocks/api.js` tiếp tục chuyển đổi theo phần việc; chỉ xoá mock khi không còn trang phụ thuộc.
 - **Gọi API:** `frontend/src/api.js` (axios, gắn sẵn token) và `errMsg(err)`.
 - **Model hiện có:** `User` và `Event` (bản mới theo BR-10, BR-17, BR-19, kèm `constants/categories.js`). `Event` chỉ kiểm tra ràng buộc không phụ thuộc thời điểm hiện tại; các quy tắc theo *now* (BR-20…26) TV2 kiểm tra ở controller. Đã có `Registration` (BR-32, BR-38: SĐT, ghi chú, unique theo cặp sự kiện + user).
 - **Dữ liệu mẫu:** `backend/db/` đã theo mô hình mới: 6 tài khoản, 7 sự kiện đủ các trạng thái, 11 lượt đăng ký. Cách nhập xem README.
@@ -69,7 +69,7 @@ BR-46…48 (lỗi API, kiểm tra ở backend, hỏi xác nhận) là việc c�
 | `models/Registration.js` và `utils/registrationStats.js`: `registrationStats(eventIds, userId)` → `{ counts: Map, mine: Set }` | TV3 | TV1, TV2 |
 | `tests/helpers.js`: `setup`, `api`, `createUser` | TV1 | cả nhóm |
 
-Frontend lấy danh mục từ `GET /api/public/categories`, không tự khai báo lại.
+Frontend lấy danh mục từ `GET /api/public/categories` qua `CategoriesProvider` của TV1 trong `App.js`, không tự khai báo lại. `components/EventBits.js` của TV2 dùng context này cho nhãn/màu, và `assetUrl` trong `api.js` để ảnh `/uploads/...` trỏ về backend.
 
 BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các thành viên nên tạo phiên qua API đăng ký/đăng nhập; chỉ ký JWT bằng id user sẽ không đủ để gọi route có `auth`.
 
@@ -112,18 +112,19 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 **Trang**
 - **Đăng nhập / Đăng ký tài khoản:** sau khi đăng nhập, quay về trang trước đó (BR-02).
 - **Hồ sơ cá nhân** (`/profile`).
-- **Quản lý tài khoản** (`/admin/users`).
-- **Đang mở đăng ký** (`/open`): lưới thẻ sự kiện, tìm theo tên, lọc theo danh mục và hình thức.
-- **Chi tiết sự kiện** (`/events/:id`): khung đăng ký đổi theo `status` và `isRegistered`. Chưa mở thì hiện "Mở đăng ký lúc …"; khách thì hiện "Đăng nhập để đăng ký". Nút Đăng ký dẫn tới trang của TV3.
+- **Quản lý tài khoản** (`/admin/users`): API thật cho danh sách, khoá/mở khoá và xoá sau xác nhận; backend quyết định điều kiện xoá đủ 30 ngày.
+- **Đang mở đăng ký** (`/open`): API thật, lưới thẻ sự kiện, tìm theo tên, lọc theo danh mục và hình thức. Bỏ qua response cũ khi đổi bộ lọc/người xem.
+- **Chi tiết sự kiện** (`/events/:id`): API thật, khung đăng ký đổi theo `status` và `isRegistered`. Chưa mở thì hiện "Mở đăng ký lúc …"; khách thì hiện "Đăng nhập để đăng ký" và quay lại đúng sự kiện sau đăng nhập. Nút Đăng ký dẫn tới trang của TV3 bằng id thật; huỷ qua API TV3 sau xác nhận. Tải lại khi đến mốc thời gian tiếp theo hoặc cửa sổ được focus; không giữ thông tin online của người xem trước.
 - **Thanh menu** trong `App.js`: theo canvas; avatar dẫn tới trang Hồ sơ; admin có thêm 2 mục quản lý.
 - `AuthContext`, `ProtectedRoute` (chặn trang cần đăng nhập, chặn trang chỉ dành cho admin), và route công khai.
 
 **File sở hữu**
 - Backend: `middleware/auth.js`, `controllers/authController.js`, `controllers/userController.js`, `controllers/publicController.js`, `routes/auth.js`, `routes/users.js`, `routes/public.js`, `services/authService.js`, `services/userService.js`, `services/publicService.js`, `models/RefreshSession.js`, `constants/auth.js`, `utils/tokens.js`, `utils/authCookies.js`, `tests/helpers.js`, `tests/auth.test.js`, `tests/authSession.test.js`, `tests/authMe.test.js`, `tests/profileUpdate.test.js`, `tests/users.test.js`, `tests/usersDelete.test.js`, `tests/public.test.js`, `tests/publicEvents.test.js`, `tests/publicEventDetail.test.js`.
-- Frontend: `App.js`, `AuthContext.js`, `AuthContext.test.js`, `api.js` (dùng chung), `api.test.js`, `components/ProtectedRoute.js`, `pages/Login.js`, `pages/Register.js`, `pages/Profile.js`, `pages/AdminUsers.js`, `pages/OpenEvents.js`, `pages/EventDetail.js`.
+- Frontend: `App.js`, `AuthContext.js`, `AuthContext.test.js`, `CategoriesContext.js` (dùng chung), `api.js` (dùng chung), `api.test.js`, `components/AppNav.js`, `components/ProtectedRoute.js`, `pages/Login.js`, `pages/Register.js`, `pages/Profile.js`, `pages/AdminUsers.js`, `pages/OpenEvents.js`, `pages/EventDetail.js`, `__tests__/tv1Api.test.js`.
 - Khác: `README.md` (tài khoản demo, hướng dẫn chạy).
 
 **Nghiệm thu**
+- [x] Test tích hợp frontend ba trang với HTTP client giả: quyền admin, khoá/mở khoá/xoá, xác nhận và lỗi API, đủ 30 ngày; danh mục/ảnh backend, lọc sự kiện và response trả muộn, lỗi/rỗng; đăng nhập giữ đường dẫn về chi tiết, đăng ký lần đầu bằng id thật, huỷ và tải lại, thay người xem và các mốc thời gian (BR-08, BR-16, BR-17, BR-30, BR-35, BR-39, BR-41…45, BR-48, BR-49; `__tests__/tv1Api.test.js`, `api.test.js`).
 - [x] Test BR-39: danh sách đang mở chỉ trả `open`, xếp đúng `regCloseAt`, lọc tên/danh mục/hình thức, đếm đăng ký thực tế và lọc thông tin online theo người xem (BR-16, BR-27, BR-49; `tests/publicEvents.test.js`).
 - [x] Test BR-17: API danh mục công khai trả đúng mảng `{ name, color }` từ constants của TV2; không xác thực hoặc kết nối DB, query không thay đổi danh mục (`tests/public.test.js`).
 - [x] Test BR-08: access hết hạn → refresh và thử lại thành công; refresh token cũ/hết hạn bị từ chối; hai request refresh đồng thời chỉ một thành công; logout thu hồi phiên và JWT của phiên đó.
@@ -190,7 +191,7 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 
 **Quy tắc phụ trách:** BR-31…40.
 
-> **Trạng thái 15/12/2026:** backend xong (`registrationController`, `registrationStats`, 11 test). BR-36 dùng số ghế `seat` với index unique `{ event, seat }`. TV3 viết trước `utils/eventStatus.js` và `utils/eventJson.js` của TV2 theo đúng chữ ký ở mục 1 (có test `tests/eventJson.test.js`); TV2 dùng tiếp, sửa thì giữ chữ ký. Frontend TV3 đã gọi API thật cho `/events/mine`, `/registrations/mine`, đăng ký / sửa / huỷ, người tham gia; trang Sự kiện và nút Xoá còn chờ API của TV2, đăng ký mới còn chờ `GET /public/events/:id` của TV1. Trong lúc chờ, sự kiện có id giả (`e1`…) thì mọi thao tác đi qua mock, id thật thì đi qua API (`isMockId` trong `src/mocks/api.js`).
+> **Trạng thái 15/12/2026:** backend xong (`registrationController`, `registrationStats`, 11 test). BR-36 dùng số ghế `seat` với index unique `{ event, seat }`. TV3 viết trước `utils/eventStatus.js` và `utils/eventJson.js` của TV2 theo đúng chữ ký ở mục 1 (có test `tests/eventJson.test.js`); TV2 dùng tiếp, sửa thì giữ chữ ký. Frontend TV3 đã gọi API thật cho `/events/mine`, `/registrations/mine`, đăng ký / sửa / huỷ, người tham gia. Form đăng ký lần đầu đã lấy chi tiết từ `GET /public/events/:id` của TV1 với id thật. Trang Sự kiện và nút Xoá còn chờ API của TV2. Trong lúc chờ, sự kiện có id giả (`e1`…) thì mọi thao tác đi qua mock, id thật thì đi qua API (`isMockId` trong `src/mocks/api.js`).
 - Ai được đăng ký: chỉ khi sự kiện đang mở, không phải sự kiện của mình, không phải admin, mỗi người một lượt (BR-31).
 - Form: SĐT bắt buộc, ghi chú tối đa 300 ký tự (BR-32).
 - Sửa thông tin đăng ký khi đăng ký chưa đóng (BR-34); huỷ trước giờ bắt đầu và trả lại chỗ (BR-35).
@@ -230,4 +231,4 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 - [x] Test: sửa thông tin sau khi đóng đăng ký (hết hạn và đóng sớm) → 400 `Đăng ký đã đóng, không sửa được thông tin`; mở lại (TV2 gia hạn) thì sửa được; huỷ sau giờ bắt đầu → 400.
 - [x] Test: người không phải người tạo gọi `/participants` → 403.
 - [x] `db/registrations.json` khớp với `db/events.json`.
-- [ ] Bằng tay (chờ TV1/TV2 xong `GET /public/events/:id` và `GET /events` để cả app dùng chung id thật): chuyển Chi tiết ↔ Lịch; chọn ngày trong lịch → hiện dòng giờ; bấm vào khối sự kiện → hiện thẻ chi tiết với đúng các nút theo quyền.
+- [ ] Bằng tay (còn chờ TV2 nối `GET /events` để cả app dùng chung id thật): chuyển Chi tiết ↔ Lịch; chọn ngày trong lịch → hiện dòng giờ; bấm vào khối sự kiện → hiện thẻ chi tiết với đúng các nút theo quyền.

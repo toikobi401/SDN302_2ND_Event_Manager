@@ -5,6 +5,13 @@
 import * as mock from '../mocks/api';
 
 const routes = [
+  ['get', /^\/public\/categories$/, () => mock.getCategories()],
+  ['get', /^\/public\/events\/open$/, (m, cfg) => mock.getOpenEvents(cfg?.params)],
+  ['get', /^\/public\/events\/([^/]+)$/, (m) => mock.getEvent(m[1])],
+  ['get', /^\/users$/, () => mock.listUsers()],
+  ['patch', /^\/users\/([^/]+)\/lock$/, (m) => mock.lockUser(m[1])],
+  ['patch', /^\/users\/([^/]+)\/unlock$/, (m) => mock.unlockUser(m[1])],
+  ['delete', /^\/users\/([^/]+)$/, (m) => mock.deleteUser(m[1])],
   ['get', /^\/events\/mine$/, () => mock.mineEvents()],
   ['get', /^\/registrations\/mine$/, (m, cfg) => mock.myRegistrations({ tab: cfg?.params?.tab })],
   ['get', /^\/events\/([^/]+)\/participants$/, (m) => mock.getParticipants(m[1])],
@@ -23,4 +30,5 @@ const call = (method) => async (url, arg) => {
 
 const api = { get: call('get'), post: call('post'), put: call('put'), patch: call('patch'), delete: call('delete') };
 export const errMsg = (err) => err.response?.data?.message || 'Có lỗi xảy ra';
+export const assetUrl = (value) => value ? new URL(value, 'http://localhost:5000/api').href : null;
 export default api;
