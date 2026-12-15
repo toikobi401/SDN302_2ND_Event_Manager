@@ -268,3 +268,5 @@ export function deleteUser(id) {
   return wait({ message: 'Đã xoá' });
 }
 export const mockNow = now;
+// Id của dữ liệu giả ('e1', 'u2'…) không phải ObjectId 24 ký tự hex. Trang dùng để gửi thao tác về đúng nguồn đã tải sự kiện.
+export const isMockId = (id) => !/^[a-f\d]{24}$/i.test(String(id));

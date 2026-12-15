@@ -5,7 +5,7 @@ import { Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import api from '../api';
-import { deleteEvent } from '../mocks/api';
+import { cancelRegistration, deleteEvent, isMockId } from '../mocks/api';
 import { dayKey, formatShort, formatTime, groupByDay, weekday } from '../dateUtils';
 import { CategoryLabel, StatusTag, Tag } from './EventBits';
 import ConfirmModal from './ConfirmModal';
@@ -28,6 +28,8 @@ export function EventRow({ event: e, onChanged }) {
   const canManage = isOwner || user?.role === 'admin';
   const started = e.status === 'ongoing' || e.status === 'ended';
   const reg = regLabel(e);
+  // shortcut: trang Sự kiện còn dùng dữ liệu giả → thao tác đi theo nguồn của hàng; bỏ nhánh mock khi TV2 xong GET /events
+  const fromMock = isMockId(e._id);
 
   let actions = null;
   if (canManage) {
@@ -70,20 +72,20 @@ export function EventRow({ event: e, onChanged }) {
       <ConfirmModal
         show={ask === 'delete'} onHide={() => setAsk(null)} title="Xoá sự kiện?" confirmLabel="Xoá sự kiện"
         body={`“${e.title}” và ${e.registeredCount} lượt đăng ký của nó sẽ bị xoá. Không thể hoàn tác.`}
-        onConfirm={async () => { await deleteEvent(e._id); onChanged?.(); }} // TODO(TV2): api.delete(`/events/${e._id}`) khi TV2 xong DELETE /events/:id
+        onConfirm={async () => { await (fromMock ? deleteEvent(e._id) : api.delete(`/events/${e._id}`)); onChanged?.(); }} // DELETE /events/:id của TV2
       />
       <ConfirmModal
         show={ask === 'cancel'} onHide={() => setAsk(null)} title="Huỷ đăng ký?" confirmLabel="Huỷ đăng ký"
         body={`Bạn sẽ mất chỗ trong “${e.title}”. Nếu còn hạn và còn chỗ, bạn có thể đăng ký lại.`}
-        onConfirm={async () => { await api.delete(`/events/${e._id}/register`); onChanged?.(); }} // BR-35
+        onConfirm={async () => { await (fromMock ? cancelRegistration(e._id) : api.delete(`/events/${e._id}/register`)); onChanged?.(); }} // BR-35
       />
     </article>
   );
 }
 
-export function DayBand({ date }) {
+export function DayBand({ date, now = new Date() }) {
   const d = new Date(date);
-  const red = d.getDay() === 0 || dayKey(d) === dayKey(new Date()); // Chủ nhật và hôm nay in đỏ son
+  const red = d.getDay() === 0 || dayKey(d) === dayKey(now); // Chủ nhật và hôm nay in đỏ son
   return (
     <div className="day-band">
       <span className="num" style={{ color: red ? 'var(--accent)' : 'var(--ink)' }}>{String(d.getDate()).padStart(2, '0')}</span>
@@ -93,11 +95,11 @@ export function DayBand({ date }) {
   );
 }
 
-export default function EventList({ events, onChanged }) {
+export default function EventList({ events, onChanged, now }) {
   if (!events.length) return <p className="text-ink-2 py-5 text-center">Chưa có sự kiện nào.</p>;
   return groupByDay(events).map((g) => (
     <section key={g.key} aria-label={`${weekday(g.date)} ${g.key}`}>
-      <DayBand date={g.date} />
+      <DayBand date={g.date} now={now} />
       {g.events.map((e) => <EventRow key={e._id} event={e} onChanged={onChanged} />)}
     </section>
   ));

@@ -76,7 +76,7 @@ export default function Participants() {
                   <tr key={p._id}>
                     <td className="mono text-ink-2">{i + 1}</td>
                     <td><span className="d-inline-flex align-items-center gap-2"><span className="avatar">{initials(p.name)}</span><span className="fw-semibold">{p.name}</span></span></td>
-                    <td><a href={`mailto:${p.email}`}>{p.email}</a></td>
+                    <td>{p.email ? <a href={`mailto:${p.email}`}>{p.email}</a> : <span className="text-ink-2">—</span>}</td>
                     <td><a className="mono" href={`tel:${p.phone}`}>{phoneView(p.phone)}</a></td>
                     <td className={p.note ? '' : 'text-ink-2'}>{p.note || 'Không có'}</td>
                     <td className="mono text-ink-2">{formatShort(p.registeredAt)}</td>

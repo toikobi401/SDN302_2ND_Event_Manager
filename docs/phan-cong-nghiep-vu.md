@@ -186,7 +186,7 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 
 **Quy tắc phụ trách:** BR-31…40.
 
-> **Trạng thái 15/12/2026:** backend xong (`registrationController`, `registrationStats`, 9 test). TV3 viết trước `utils/eventStatus.js` và `utils/eventJson.js` của TV2 theo đúng chữ ký ở mục 1 (có test `tests/eventJson.test.js`); TV2 dùng tiếp, sửa thì giữ chữ ký. Frontend TV3 đã gọi API thật cho `/events/mine`, `/registrations/mine`, đăng ký / sửa / huỷ, người tham gia; trang Sự kiện và nút Xoá còn chờ API của TV2, đăng ký mới còn chờ `GET /public/events/:id` của TV1.
+> **Trạng thái 15/12/2026:** backend xong (`registrationController`, `registrationStats`, 11 test). BR-36 dùng số ghế `seat` với index unique `{ event, seat }`. TV3 viết trước `utils/eventStatus.js` và `utils/eventJson.js` của TV2 theo đúng chữ ký ở mục 1 (có test `tests/eventJson.test.js`); TV2 dùng tiếp, sửa thì giữ chữ ký. Frontend TV3 đã gọi API thật cho `/events/mine`, `/registrations/mine`, đăng ký / sửa / huỷ, người tham gia; trang Sự kiện và nút Xoá còn chờ API của TV2, đăng ký mới còn chờ `GET /public/events/:id` của TV1. Trong lúc chờ, sự kiện có id giả (`e1`…) thì mọi thao tác đi qua mock, id thật thì đi qua API (`isMockId` trong `src/mocks/api.js`).
 - Ai được đăng ký: chỉ khi sự kiện đang mở, không phải sự kiện của mình, không phải admin, mỗi người một lượt (BR-31).
 - Form: SĐT bắt buộc, ghi chú tối đa 300 ký tự (BR-32).
 - Sửa thông tin đăng ký khi đăng ký chưa đóng (BR-34); huỷ trước giờ bắt đầu và trả lại chỗ (BR-35).
@@ -217,8 +217,8 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 - **Người tham gia** (`/events/:id/participants`): bảng; API trả 403 thì hiện màn hình "không có quyền".
 
 **File sở hữu**
-- Backend: `models/Registration.js`, `tests/registration.model.test.js`, `utils/registrationStats.js`, `controllers/registrationController.js`, `routes/registrations.js`, `tests/registration.test.js`, `db/registrations.json`.
-- Frontend: `pages/Events.js`, `pages/MySchedule.js`, `pages/EventRegister.js`, `pages/MyRegistrations.js`, `pages/Participants.js`, `components/EventList.js`, `components/EventCalendar.js`.
+- Backend: `models/Registration.js`, `tests/registration.model.test.js`, `utils/registrationStats.js`, `controllers/registrationController.js`, `routes/registrations.js`, `tests/registration.test.js`, `tests/eventJson.test.js`, `db/registrations.json`.
+- Frontend: `pages/Events.js`, `pages/MySchedule.js`, `pages/EventRegister.js`, `pages/MyRegistrations.js`, `pages/Participants.js`, `components/EventList.js`, `components/EventCalendar.js`, `testing/fakeApi.js`.
 
 **Nghiệm thu**
 - [x] Test: đăng ký sự kiện của mình → 400; khi chưa mở / đã đóng / hết chỗ → 400; đăng ký lần 2 → 409; admin đăng ký → 403.
