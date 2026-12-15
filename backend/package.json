@@ -5,7 +5,8 @@
   "scripts": {
     "start": "nodemon index.js",
     "test": "node --test",
-    "seed": "node seed.js"
+    "seed": "node seed.js",
+    "seed:data": "node seed-data.js"
   },
   "keywords": [],
   "author": "",

@@ -17,6 +17,7 @@ cd backend
 npm install
 cp .env.example .env     # sửa MONGO_URI, JWT_SECRET
 npm run seed             # tạo admin theo ADMIN_EMAIL / ADMIN_PASSWORD
+npm run seed:data        # nạp dữ liệu mẫu để trang Sự kiện có nội dung
 npm start                # http://localhost:5000
 
 # Frontend (terminal khác)

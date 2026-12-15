@@ -10,6 +10,7 @@ router.use(auth);
 // /mine phải đứng trước /:id
 router.get('/mine', reg.mine);
 router.get('/', events.list);
+router.get('/:id', events.getOne);
 router.post('/', uploadCover, events.create); // multipart, ảnh ở trường "cover"
 router.put('/:id', uploadCover, events.update);
 router.delete('/:id', events.remove);
