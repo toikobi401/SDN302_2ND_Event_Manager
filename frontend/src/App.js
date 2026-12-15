@@ -2,6 +2,7 @@
 import { Container } from 'react-bootstrap';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './AuthContext';
+import { CategoriesProvider } from './CategoriesContext';
 import AppNav from './components/AppNav';
 import { syncMockUser } from './mocks/api';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -23,7 +24,7 @@ export default function App() {
   // TODO(cả nhóm): bỏ dòng này cùng src/mocks khi mọi trang gọi API thật. Gán trong lúc render để effect của trang con thấy ngay.
   syncMockUser(useAuth().user);
   return (
-    <>
+    <CategoriesProvider>
       <AppNav />
       <Container as="main" style={{ maxWidth: 1120 }} className="py-4 pb-5">
         <Routes>
@@ -48,6 +49,6 @@ export default function App() {
           <Route path="*" element={<Navigate to="/events" replace />} />
         </Routes>
       </Container>
-    </>
+    </CategoriesProvider>
   );
 }

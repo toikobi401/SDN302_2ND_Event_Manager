@@ -5,6 +5,7 @@ import App from './App';
 import { AuthProvider } from './AuthContext';
 
 jest.mock('./AuthContext', () => require('./testing/fakeAuth'));
+jest.mock('./api', () => require('./testing/fakeApi'));
 
 const renderApp = (path, userId) => {
   localStorage.clear();

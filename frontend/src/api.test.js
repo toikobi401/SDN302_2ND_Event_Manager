@@ -1,7 +1,7 @@
 // Chủ sở hữu: TV1 — BR-08: kiểm tra interceptor với Axios thật, adapter giả lập HTTP.
 jest.mock('axios', () => jest.requireActual('axios/dist/browser/axios.cjs'));
 import axios from 'axios';
-import api, { authApi, authenticateSession, clearSession, logoutSession, refreshSession } from './api';
+import api, { assetUrl, authApi, authenticateSession, clearSession, logoutSession, refreshSession } from './api';
 
 const ok = (config, data = {}) => ({ status: 200, statusText: 'OK', data, headers: {}, config });
 const denied = (config, status = 401, message = 'Vui lòng đăng nhập') => Promise.reject(new axios.AxiosError(
@@ -141,4 +141,54 @@ test('logout chờ refresh xong rồi thu hồi phiên, không giữ lại token
   await Promise.all([refreshing, loggingOut]);
   expect(authApi.defaults.adapter.mock.calls.map(([config]) => config.url)).toEqual(['/auth/refresh', '/auth/logout']);
   expect(localStorage.getItem('token')).toBeNull();
+});
+
+const expiredJwt = () => `header.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) - 1 }))}.signature`;
+
+test('JWT hết hạn được refresh trước GET optionalAuth, không gửi request thành khách (BR-08)', async () => {
+  localStorage.setItem('token', expiredJwt());
+  authApi.defaults.adapter = jest.fn((config) => Promise.resolve(ok(config, { token: 'fresh' })));
+  api.defaults.adapter = jest.fn((config) => Promise.resolve(ok(config, { isRegistered: true })));
+  const response = await api.get('/public/events/event-id');
+  expect(response.data.isRegistered).toBe(true);
+  expect(authApi.defaults.adapter).toHaveBeenCalledTimes(1);
+  expect(api.defaults.adapter).toHaveBeenCalledTimes(1);
+  expect(api.defaults.adapter.mock.calls[0][0].headers.Authorization).toBe('Bearer fresh');
+});
+
+test('nhiều request có JWT hết hạn chờ chung một refresh trước khi gửi (BR-08)', async () => {
+  localStorage.setItem('token', expiredJwt());
+  const gate = deferred();
+  authApi.defaults.adapter = jest.fn(async (config) => { await gate.promise; return ok(config, { token: 'fresh' }); });
+  api.defaults.adapter = jest.fn((config) => Promise.resolve(ok(config)));
+  const requests = [api.get('/public/events/open'), api.get('/public/events/event-id')];
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(api.defaults.adapter).not.toHaveBeenCalled();
+  gate.resolve();
+  await Promise.all(requests);
+  expect(authApi.defaults.adapter).toHaveBeenCalledTimes(1);
+  expect(api.defaults.adapter).toHaveBeenCalledTimes(2);
+});
+
+test('refresh bị từ chối trước request: xoá phiên và không gửi token hết hạn (BR-08)', async () => {
+  localStorage.setItem('token', expiredJwt());
+  authApi.defaults.adapter = jest.fn((config) => denied(config));
+  api.defaults.adapter = jest.fn((config) => Promise.resolve(ok(config)));
+  await expect(api.get('/public/events/open')).rejects.toMatchObject({ response: { status: 401 } });
+  expect(api.defaults.adapter).not.toHaveBeenCalled();
+  expect(localStorage.getItem('token')).toBeNull();
+});
+
+test('ảnh upload dùng origin backend; URL tuyệt đối và ảnh trống xử lý đúng (BR-10)', () => {
+  expect(assetUrl('/uploads/cover.png')).toBe('http://localhost:5000/uploads/cover.png');
+  expect(assetUrl('https://example.com/cover.png')).toBe('https://example.com/cover.png');
+  expect(assetUrl(null)).toBeNull();
+});
+
+test('danh mục công khai không phải chờ refresh phiên đã hết hạn (BR-17)', async () => {
+  localStorage.setItem('token', expiredJwt());
+  authApi.defaults.adapter = jest.fn((config) => denied(config));
+  api.defaults.adapter = jest.fn((config) => Promise.resolve(ok(config, [])));
+  expect((await api.get('/public/categories')).data).toEqual([]);
+  expect(authApi.defaults.adapter).not.toHaveBeenCalled();
 });

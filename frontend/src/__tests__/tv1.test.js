@@ -11,6 +11,10 @@ import Profile from '../pages/Profile';
 import Register from '../pages/Register';
 
 jest.mock('../AuthContext', () => require('../testing/fakeAuth'));
+jest.mock('../api', () => require('../testing/fakeApi'));
+
+beforeEach(() => { jest.useFakeTimers('modern'); jest.setSystemTime(new Date('2026-12-14T10:00:00+07:00')); });
+afterEach(() => { jest.runOnlyPendingTimers(); jest.useRealTimers(); });
 
 const renderAt = (path, routePath, el, userId) => {
   localStorage.clear();

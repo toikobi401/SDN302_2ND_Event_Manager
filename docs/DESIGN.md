@@ -61,6 +61,8 @@ Ngoài 4 việc đó, mọi thứ dùng màu mực.
 | Tình nguyện | `#8A5A3B` | `#EFE6DE` |
 | Khác | `#5C6470` | `#E9E8E4` |
 
+Frontend lấy tên/màu danh mục từ `GET /api/public/categories`, không khai báo lại bảng màu. Các nền poster nhạt ở trên là mẫu tham chiếu; khi dùng API, tạo nền bằng `color-mix(in srgb, <màu danh mục> 14%, white)`. Trong lúc chưa có danh mục, dùng nền giấy và màu mực trung tính.
+
 **Chữ**
 - *Be Vietnam Pro* 400/600/700 cho nội dung. *JetBrains Mono* 500/600 cho giờ, ngày, số chỗ, SĐT, mã.
 - Thang cỡ chữ: **12 · 14 · 16 · 20 · 25 · 32**; riêng ngày trên poster ảnh bìa dùng 40.

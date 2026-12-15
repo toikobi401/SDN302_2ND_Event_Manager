@@ -57,6 +57,12 @@ Xác thực (BR-08): access JWT có hạn 15 phút, refresh token có hạn tố
 
 Test Login bằng Thunder Client: `POST http://localhost:5000/api/auth/login`, JSON `{ "email": "an@example.com", "password": "123456" }`. Sau đó gọi `POST /api/auth/refresh` hoặc `POST /api/auth/logout` trên cùng host với cookie jar đang bật; refresh token không gửi trong JSON. `GET /api/auth/me` dùng header `Authorization: Bearer <token>`.
 
+## Frontend TV1
+
+Các trang đăng nhập, đăng ký tài khoản, hồ sơ, quản lý tài khoản (`/admin/users`), đang mở đăng ký (`/open`) và chi tiết sự kiện (`/events/:id`) đã gọi API thật. Cần chạy cả backend và frontend; có thể đặt `REACT_APP_API_URL` nếu backend không ở `http://localhost:5000/api`.
+
+Trang công khai lấy danh mục/màu từ backend, gửi bộ lọc tên/danh mục/hình thức và hiển thị thông tin online đúng dữ liệu server đã lọc (BR-16, BR-17, BR-39, BR-49). Token đã hết hạn được refresh trước request `optionalAuth` để giữ đúng người xem. Trang chi tiết tải lại khi đến mốc thời gian tiếp theo hoặc quay lại cửa sổ. Đăng ký lần đầu bằng id thật dẫn sang form TV3 và gọi API thật; các trang TV2/TV3 chưa chuyển đổi vẫn có thể dùng mock.
+
 ## Test
 
 ```bash
@@ -73,3 +79,5 @@ npm test -- --test-concurrency=1
 ```
 
 Hai biến chỉ có hiệu lực trong terminal hiện tại. Bộ test tạo DB và port tạm riêng, không dùng DB `event_manager` đang chạy. Chạy test frontend không tương tác bằng `npm test -- --watchAll=false --runInBand`.
+
+Test tích hợp frontend TV1 nằm ở `frontend/src/__tests__/tv1Api.test.js`: quyền admin, khoá/mở khoá/xoá và xác nhận, bộ lọc và response trả muộn, lỗi/rỗng, danh mục/ảnh từ backend, chuyển sang đăng ký bằng id thật, huỷ đăng ký và cập nhật chi tiết theo người xem/thời gian. Test dùng HTTP client giả; `src/api.test.js` kiểm tra interceptor axios và refresh bằng adapter giả.
