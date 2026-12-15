@@ -1,5 +1,6 @@
 // Chủ sở hữu: TV3 — xem docs/phan-cong-nghiep-vu.md
-// "Sự kiện đã đăng ký": tab Sắp tới / Đã qua theo giờ kết thúc (BR-28); sửa thông tin (BR-34), huỷ (BR-35).
+// "Sự kiện đã đăng ký": tab Sắp tới / Đã qua theo giờ kết thúc (BR-28); sửa thông tin (BR-34), huỷ (BR-35, BR-55);
+// vé vào cửa của sự kiện trực tiếp mở bằng nút → hộp thoại (canvas 13, 17; BR-53).
 import { useEffect, useState } from 'react';
 import { Alert, Button, Nav, Spinner, Table } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
@@ -8,6 +9,7 @@ import api, { errMsg } from '../api';
 import { formatShort, formatTime, weekday } from '../dateUtils';
 import { CategoryLabel, StatusTag } from '../components/EventBits';
 import ConfirmModal from '../components/ConfirmModal';
+import TicketModal from '../components/TicketModal';
 import PageHeader from '../components/PageHeader';
 
 const phoneView = (p) => p.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3');
@@ -18,6 +20,7 @@ export default function MyRegistrations() {
   const [error, setError] = useState('');
   const [tick, setTick] = useState(0);
   const [cancel, setCancel] = useState(null);
+  const [ticketFor, setTicketFor] = useState(null); // id sự kiện đang mở vé
 
   useEffect(() => {
     let alive = true;
@@ -33,7 +36,7 @@ export default function MyRegistrations() {
 
   return (
     <>
-      <PageHeader title="Sự kiện đã đăng ký" sub="Sửa thông tin được đến khi đóng đăng ký; huỷ được trước giờ bắt đầu.">
+      <PageHeader title="Sự kiện đã đăng ký" sub="Sửa thông tin được đến khi đóng đăng ký; huỷ được trước giờ bắt đầu. Sự kiện trực tiếp: bấm “Hiện vé vào cửa” để lấy mã QR và mã vé, vé hiện từ 1 tiếng trước giờ bắt đầu.">
         <Button as={Link} to="/open" variant="outline-dark">Tìm sự kiện đang mở</Button>
       </PageHeader>
       <Nav variant="underline" activeKey={tab} onSelect={(k) => setTab(k)} className="mb-3">
@@ -47,8 +50,8 @@ export default function MyRegistrations() {
       )}
       {!!shown.length && (
         <div className="sheet" style={{ overflowX: 'auto' }}>
-          <Table style={{ minWidth: 900 }}>
-            <thead><tr><th style={{ width: '27%' }}>Sự kiện</th><th style={{ width: '15%' }}>Thời gian</th><th style={{ width: '20%' }}>Địa điểm</th><th style={{ width: '22%' }}>Thông tin đăng ký</th><th style={{ width: '16%' }}>Thao tác</th></tr></thead>
+          <Table style={{ minWidth: 1040 }}>
+            <thead><tr><th style={{ width: '22%' }}>Sự kiện</th><th style={{ width: '13%' }}>Thời gian</th><th style={{ width: '16%' }}>Địa điểm</th><th style={{ width: '20%' }}>Thông tin đăng ký</th><th style={{ width: '15%' }}>Vé vào cửa</th><th style={{ width: '14%' }}>Thao tác</th></tr></thead>
             <tbody>
               {shown.map(({ registration: r, event: e }) => {
                 const closed = now >= new Date(e.regCloseAt), started = now >= new Date(e.startTime);
@@ -74,11 +77,17 @@ export default function MyRegistrations() {
                       <span className="text-ink-2">Đăng ký lúc <span className="mono">{formatShort(r.createdAt)}</span></span>
                       <span className="text-ink-2">{closed ? 'Đã đóng đăng ký' : <>Sửa được đến <span className="mono">{formatShort(e.regCloseAt)}</span></>}</span>
                     </div></td>
+                    <td>{e.mode === 'online' ? <span className="text-ink-2" style={{ fontSize: 13 }}>Online · không cần vé</span> : (
+                      <div className="d-flex flex-column gap-1 align-items-start">
+                        <Button size="sm" variant="outline-dark" onClick={() => setTicketFor(e._id)}>Hiện vé vào cửa</Button>
+                        {r.checkedInAt && <span className="cap cap-ink">✓ Đã vào lúc {formatTime(r.checkedInAt)}</span>}
+                      </div>
+                    )}</td>
                     <td><div className="d-flex flex-column gap-2">
                       {closed
                         ? <Button size="sm" variant="outline-dark" disabled title="Đăng ký đã đóng, không sửa được thông tin">Sửa thông tin</Button>
                         : <Button size="sm" as={Link} to={`/events/${e._id}/register`} variant="outline-dark">Sửa thông tin</Button>}
-                      <Button size="sm" variant="outline-danger" disabled={started} onClick={() => setCancel(e)}>Huỷ đăng ký</Button>
+                      <Button size="sm" variant="outline-danger" disabled={started || !!r.checkedInAt} title={r.checkedInAt ? 'Đã vào cửa, không huỷ được nữa' : undefined} onClick={() => setCancel(e)}>Huỷ đăng ký</Button>
                     </div></td>
                   </tr>
                 );
@@ -87,6 +96,7 @@ export default function MyRegistrations() {
           </Table>
         </div>
       )}
+      <TicketModal eventId={ticketFor} onHide={() => setTicketFor(null)} />
       <ConfirmModal
         show={!!cancel} onHide={() => setCancel(null)} title="Huỷ đăng ký?" confirmLabel="Huỷ đăng ký"
         body={cancel ? `Bạn sẽ mất chỗ trong “${cancel.title}”. Nếu còn hạn và còn chỗ, bạn có thể đăng ký lại.` : ''}

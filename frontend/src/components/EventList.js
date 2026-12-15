@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
-import api from '../api';
-import { cancelRegistration, deleteEvent, isMockId } from '../mocks/api';
+import api, { assetUrl } from '../api';
 import { dayKey, formatShort, formatTime, groupByDay, weekday } from '../dateUtils';
 import { CategoryLabel, StatusTag, Tag } from './EventBits';
 import ConfirmModal from './ConfirmModal';
@@ -21,18 +20,27 @@ function regLabel(e) {
 }
 
 // Một hàng sự kiện; EventCalendar dùng lại cho thẻ chi tiết của khối được chọn.
-export function EventRow({ event: e, onChanged }) {
+// viewOnly (trang Sự kiện, BR-51): chỉ có nút Xem chi tiết; còn lại nút theo người xem (BR-40).
+export function EventRow({ event: e, onChanged, viewOnly }) {
   const { user } = useAuth();
   const [ask, setAsk] = useState(null); // 'delete' | 'cancel'
   const isOwner = !!user && e.createdBy._id === user._id;
   const canManage = isOwner || user?.role === 'admin';
   const started = e.status === 'ongoing' || e.status === 'ended';
   const reg = regLabel(e);
-  // shortcut: trang Sự kiện còn dùng dữ liệu giả → thao tác đi theo nguồn của hàng; bỏ nhánh mock khi TV2 xong GET /events
-  const fromMock = isMockId(e._id);
 
   let actions = null;
-  if (canManage) {
+  if (viewOnly) {
+    actions = <Button as={Link} to={`/events/${e._id}`} variant="outline-dark">Xem chi tiết</Button>;
+  } else if (e.isOrganizer) {
+    // BR-52: thành viên ban tổ chức xem người tham gia và soát vé, không sửa hay xoá
+    actions = (
+      <>
+        <Button as={Link} to={`/events/${e._id}/participants`} variant="outline-dark">Người tham gia <span className="mono fw-normal">{e.registeredCount}</span></Button>
+        {e.mode !== 'online' && e.status !== 'ended' && <Button as={Link} to={`/events/${e._id}/checkin`} variant="outline-dark">Soát vé</Button>}
+      </>
+    );
+  } else if (canManage) {
     actions = (
       <>
         <Button as={Link} to={`/events/${e._id}/participants`} variant="outline-dark">Người tham gia <span className="mono fw-normal">{e.registeredCount}</span></Button>
@@ -47,7 +55,9 @@ export function EventRow({ event: e, onChanged }) {
   }
 
   return (
-    <article className={`event-row${e.status === 'ended' ? ' ended' : ''}`}>
+    <article className={`event-row${e.status === 'ended' ? ' ended' : ''}${e.coverUrl ? ' has-cover' : ''}`}
+      // Ảnh bìa làm nền cả hàng, phủ lớp màu giấy 84% để chữ vẫn đọc được (docs/DESIGN.md)
+      style={e.coverUrl ? { backgroundImage: `linear-gradient(rgba(247,244,238,.84), rgba(247,244,238,.84)), url("${assetUrl(e.coverUrl)}")` } : undefined}>
       <div className="time">{formatTime(e.startTime)}<small>đến {formatTime(e.endTime)}</small></div>
       <div className="body">
         <h3 className="mb-0" style={{ fontSize: 20, fontWeight: 600, lineHeight: 1.3 }}>
@@ -55,6 +65,7 @@ export function EventRow({ event: e, onChanged }) {
         </h3>
         <div className="d-flex flex-wrap gap-3">
           {isOwner && <Tag tone="ink">Bạn tổ chức</Tag>}
+          {e.isOrganizer && <Tag tone="ink">Ban tổ chức</Tag>}
           {e.isRegistered && <Tag tone="ink">✓ Đã đăng ký</Tag>}
           <StatusTag status={e.status} />
         </div>
@@ -72,20 +83,20 @@ export function EventRow({ event: e, onChanged }) {
       <ConfirmModal
         show={ask === 'delete'} onHide={() => setAsk(null)} title="Xoá sự kiện?" confirmLabel="Xoá sự kiện"
         body={`“${e.title}” và ${e.registeredCount} lượt đăng ký của nó sẽ bị xoá. Không thể hoàn tác.`}
-        onConfirm={async () => { await (fromMock ? deleteEvent(e._id) : api.delete(`/events/${e._id}`)); onChanged?.(); }} // DELETE /events/:id của TV2
+        onConfirm={async () => { await api.delete(`/events/${e._id}`); onChanged?.(); }} // BR-15
       />
       <ConfirmModal
         show={ask === 'cancel'} onHide={() => setAsk(null)} title="Huỷ đăng ký?" confirmLabel="Huỷ đăng ký"
         body={`Bạn sẽ mất chỗ trong “${e.title}”. Nếu còn hạn và còn chỗ, bạn có thể đăng ký lại.`}
-        onConfirm={async () => { await (fromMock ? cancelRegistration(e._id) : api.delete(`/events/${e._id}/register`)); onChanged?.(); }} // BR-35
+        onConfirm={async () => { await api.delete(`/events/${e._id}/register`); onChanged?.(); }} // BR-35
       />
     </article>
   );
 }
 
-export function DayBand({ date, now = new Date() }) {
+export function DayBand({ date }) {
   const d = new Date(date);
-  const red = d.getDay() === 0 || dayKey(d) === dayKey(now); // Chủ nhật và hôm nay in đỏ son
+  const red = d.getDay() === 0 || dayKey(d) === dayKey(new Date()); // Chủ nhật và hôm nay in đỏ son
   return (
     <div className="day-band">
       <span className="num" style={{ color: red ? 'var(--accent)' : 'var(--ink)' }}>{String(d.getDate()).padStart(2, '0')}</span>
@@ -95,12 +106,12 @@ export function DayBand({ date, now = new Date() }) {
   );
 }
 
-export default function EventList({ events, onChanged, now }) {
+export default function EventList({ events, onChanged, viewOnly }) {
   if (!events.length) return <p className="text-ink-2 py-5 text-center">Chưa có sự kiện nào.</p>;
   return groupByDay(events).map((g) => (
     <section key={g.key} aria-label={`${weekday(g.date)} ${g.key}`}>
-      <DayBand date={g.date} now={now} />
-      {g.events.map((e) => <EventRow key={e._id} event={e} onChanged={onChanged} />)}
+      <DayBand date={g.date} />
+      {g.events.map((e) => <EventRow key={e._id} event={e} onChanged={onChanged} viewOnly={viewOnly} />)}
     </section>
   ));
 }

@@ -3,7 +3,7 @@
     "_id": {
       "$oid": "665a00000000000000000001"
     },
-    "name": "Admin",
+    "name": "Admin 01",
     "email": "admin@example.com",
     "password": "$2b$10$R0p6i3.TNFi6onOB5BcgSu3OcXGVyCmnX7c8fOc47MIx02NU63wYK",
     "role": "admin",
@@ -19,8 +19,8 @@
     "_id": {
       "$oid": "665a00000000000000000002"
     },
-    "name": "Nguyễn Văn An",
-    "email": "an@example.com",
+    "name": "User 01",
+    "email": "user01@example.com",
     "password": "$2b$10$pilbmKMwRL4qayvqyc3BOu0v7he7hivEM.nbAX/YncjmqXfs5ws8S",
     "role": "user",
     "lockedAt": null,
@@ -35,8 +35,8 @@
     "_id": {
       "$oid": "665a00000000000000000003"
     },
-    "name": "Trần Thị Bình",
-    "email": "binh@example.com",
+    "name": "User 02",
+    "email": "user02@example.com",
     "password": "$2b$10$pilbmKMwRL4qayvqyc3BOu0v7he7hivEM.nbAX/YncjmqXfs5ws8S",
     "role": "user",
     "lockedAt": null,
@@ -51,8 +51,8 @@
     "_id": {
       "$oid": "665a00000000000000000004"
     },
-    "name": "Lê Minh Chi",
-    "email": "chi@example.com",
+    "name": "User 03",
+    "email": "user03@example.com",
     "password": "$2b$10$pilbmKMwRL4qayvqyc3BOu0v7he7hivEM.nbAX/YncjmqXfs5ws8S",
     "role": "user",
     "lockedAt": null,
@@ -67,8 +67,8 @@
     "_id": {
       "$oid": "665a00000000000000000005"
     },
-    "name": "Phạm Quốc Dũng",
-    "email": "dung@example.com",
+    "name": "User 04",
+    "email": "user04@example.com",
     "password": "$2b$10$pilbmKMwRL4qayvqyc3BOu0v7he7hivEM.nbAX/YncjmqXfs5ws8S",
     "role": "user",
     "lockedAt": {
@@ -85,8 +85,8 @@
     "_id": {
       "$oid": "665a00000000000000000006"
     },
-    "name": "Hoàng Thu Hà",
-    "email": "ha@example.com",
+    "name": "User 05",
+    "email": "user05@example.com",
     "password": "$2b$10$pilbmKMwRL4qayvqyc3BOu0v7he7hivEM.nbAX/YncjmqXfs5ws8S",
     "role": "user",
     "lockedAt": {

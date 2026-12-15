@@ -33,7 +33,7 @@ function timing(status) {
   const at = (hours) => new Date(now + hours * HOUR);
   if (status === 'not_open') return { regOpenAt: at(1), regCloseAt: at(2) };
   if (status === 'closed') return { regCloseAt: at(-1) };
-  if (status === 'ongoing') return { regCloseAt: at(-1), startTime: at(-1), endTime: at(1) };
+  if (status === 'ongoing') return { regCloseAt: at(-2), startTime: at(-1), endTime: at(1) }; // BR-50: Đóng ĐK < Bắt đầu
   if (status === 'ended') return { regCloseAt: at(-3), startTime: at(-2), endTime: at(-1) };
   return {};
 }
@@ -64,7 +64,7 @@ test('khách xem chi tiết offline: JSON chung, chỉ tên người tạo, khô
     startTime: event.startTime.toISOString(), endTime: event.endTime.toISOString(),
     regOpenAt: event.regOpenAt.toISOString(), regCloseAt: event.regCloseAt.toISOString(),
     mode: 'offline', location: event.location, capacity: event.capacity, registeredCount: 0,
-    coverUrl: event.coverImage, createdBy: { _id: String(owner._id), name: owner.name }, status: 'open', isRegistered: false,
+    coverUrl: event.coverImage, createdBy: { _id: String(owner._id), name: owner.name }, status: 'open', isRegistered: false, isOrganizer: false,
   });
   assert.equal(response.headers.get('cache-control'), 'no-store');
 });
@@ -143,10 +143,11 @@ test('biên BR-49: hiện link đúng giờ bắt đầu và ẩn đúng giờ k
   const now = Date.now();
   const start = now + 60_000;
   const end = now + 120_000;
-  const event = await createEvent({ mode: 'online', online: ONLINE, regCloseAt: new Date(start), startTime: new Date(start), endTime: new Date(end) });
+  const event = await createEvent({ mode: 'online', online: ONLINE, regCloseAt: new Date(start - 30_000), startTime: new Date(start), endTime: new Date(end) });
   await register(event, viewer);
   t.mock.timers.enable({ apis: ['Date'], now });
-  for (const [time, status, online] of [[start - 1, 'open', GUIDE_ONLY], [start, 'ongoing', ONLINE], [end - 1, 'ongoing', ONLINE], [end, 'ended', GUIDE_ONLY]]) {
+  for (const [time, status, online] of [[start - 1, 'closed', GUIDE_ONLY], // BR-50: trước giờ bắt đầu đăng ký đã đóng
+     [start, 'ongoing', ONLINE], [end - 1, 'ongoing', ONLINE], [end, 'ended', GUIDE_ONLY]]) {
     t.mock.timers.setTime(time);
     const response = await detail(event, { token });
     assert.equal(response.status, 200);

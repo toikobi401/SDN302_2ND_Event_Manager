@@ -89,11 +89,11 @@ Cập nhật: 14/12/2026 · Nguồn sự thật về nghiệp vụ của dự á
 | Hội thảo | `#3E4C7A` |
 | Workshop | `#74405C` |
 | Thể thao | `#5E6B33` |
-| Nghệ thuật | `#A6751E` |
+| Nghệ thuật | `#96650F` |
 | Tình nguyện | `#8A5A3B` |
 | Khác | `#5C6470` |
 
-Màu đổi ngày 14/12/2026 theo [DESIGN.md](DESIGN.md); chỉ dùng cho ô vuông 8px kèm chữ.
+Màu đổi ngày 14/12/2026 theo [DESIGN.md](DESIGN.md); dùng cho ô vuông 8px kèm chữ, và làm nền khối sự kiện trên Lịch (chữ trắng). Nghệ thuật đổi từ `#A6751E` sang `#96650F` ngày 15/12/2026 để chữ trắng đạt tương phản 4.5:1. **[chốt 15/12/2026]**
 
 - **BR-18 — Id không hợp lệ.** Id sai định dạng hoặc không tồn tại → 404 `Không tìm thấy`. **[đề xuất]**
 - **BR-49 — Thời điểm hiện thông tin vào phòng họp** (sự kiện online). **[chốt]**
@@ -109,17 +109,21 @@ Màu đổi ngày 14/12/2026 theo [DESIGN.md](DESIGN.md); chỉ dùng cho ô vu�
 Các mốc luôn phải theo thứ tự:
 
 ```
-Mở ĐK  <  Đóng ĐK  ≤  Bắt đầu  <  Kết thúc
+Mở ĐK  <  Đóng ĐK  <  Bắt đầu  <  Kết thúc
 ```
 
-- **BR-19 — Thứ tự các mốc** như trên; backend kiểm tra khi tạo và mỗi lần sửa, sai → 400. **[chốt: Đóng ĐK ≤ Bắt đầu; phần còn lại: đề xuất]**
-  - Đóng ĐK muộn nhất là **đúng giờ bắt đầu** sự kiện, không phải trước một ngày. **[chốt]**
+- **BR-19 — Thứ tự các mốc** như trên; backend kiểm tra khi tạo và mỗi lần sửa, sai → 400. **[đề xuất; mốc Đóng ĐK so với Bắt đầu: xem BR-50]**
+  - *(đã bỏ 15/12/2026)*: ~~Đóng ĐK muộn nhất là đúng giờ bắt đầu sự kiện~~. Thay bằng BR-50.
+- **BR-50 — Mở ĐK và Đóng ĐK phải trước giờ bắt đầu.** **[chốt 15/12/2026]**
+  - Mở ĐK < Đóng ĐK < Bắt đầu, so theo giờ và **không được bằng**: Mở ĐK không được trùng hay sau Đóng ĐK; Đóng ĐK không được trùng giờ bắt đầu.
+  - Ví dụ sự kiện bắt đầu 09:00 ngày 20/12 thì Đóng ĐK muộn nhất 08:59 ngày 20/12 (lưu tới phút, BR-29).
+  - Sai → 400 `Đăng ký phải đóng trước giờ bắt đầu sự kiện` hoặc `Thời điểm đóng đăng ký phải sau thời điểm mở đăng ký`.
 - **BR-20 — Khi tạo sự kiện** **[đề xuất]**
   - *Bắt đầu* > now và *Đóng ĐK* > now.
   - *Mở ĐK* có thể là bây giờ hoặc tương lai. Form điền sẵn = thời điểm tạo. Nếu là quá khứ thì coi như mở ngay.
 - **BR-21 — Sửa Mở ĐK:** chỉ khi đăng ký **chưa mở** (now < Mở ĐK). Đã mở thì khoá trường này. **[chốt]**
 - **BR-22 — Sửa Đóng ĐK: chỉ được gia hạn.** **[chốt]**
-  - Mốc mới phải muộn hơn mốc cũ, > now và ≤ Bắt đầu.
+  - Mốc mới phải muộn hơn mốc cũ, > now và < Bắt đầu (BR-50).
   - Muốn đóng sớm hơn thì dùng BR-23, không sửa lùi.
 - **BR-23 — Đóng đăng ký sớm.** **[chốt]**
   - Người tạo (và admin **[đề xuất]**) bấm "Đóng đăng ký" khi đăng ký **đang mở**: hệ thống đặt Đóng ĐK = now.
@@ -128,7 +132,7 @@ Mở ĐK  <  Đóng ĐK  ≤  Bắt đầu  <  Kết thúc
   - Dù đóng do hết hạn hay do đóng sớm, đều mở lại được bằng cách **gia hạn** Đóng ĐK theo BR-22, miễn sự kiện chưa bắt đầu.
   - Không cần cờ "đã đóng sớm": chỉ có một trường Đóng ĐK.
 - **BR-25 — Sửa giờ sự kiện.** **[chốt]**
-  - Được sửa kể cả khi đã có người đăng ký, miễn: *Bắt đầu* mới > now, *Bắt đầu* mới ≥ Đóng ĐK, và *Kết thúc* > *Bắt đầu*. Sai → 400.
+  - Được sửa kể cả khi đã có người đăng ký, miễn: *Bắt đầu* mới > now, *Bắt đầu* mới > Đóng ĐK (BR-50), và *Kết thúc* > *Bắt đầu*. Sai → 400.
   - Người tổ chức tự báo cho người tham gia.
 - **BR-26 — Sự kiện đã bắt đầu** (now ≥ Bắt đầu) thì không sửa được nữa, chỉ xem hoặc xoá. **[đề xuất]**
 - **BR-27 — Trạng thái sự kiện** tính ra từ dữ liệu, không lưu. Kiểm tra theo thứ tự, gặp điều kiện đúng đầu tiên thì dừng: **[đề xuất]**
@@ -154,7 +158,7 @@ Mở ĐK  <  Đóng ĐK  ≤  Bắt đầu  <  Kết thúc
 
 - **BR-31 — Ai đăng ký được.** **[chốt]**
   - User đã đăng nhập, không phải admin (BR-03).
-  - Không đăng ký sự kiện **của chính mình**.
+  - Không đăng ký sự kiện **của chính mình**, hay sự kiện mình **trong ban tổ chức** (BR-52, thêm 15/12/2026).
   - Chỉ khi trạng thái là **Đang mở** (BR-27).
   - Mỗi user chỉ có **một** lượt đăng ký cho mỗi sự kiện.
 - **BR-32 — Form đăng ký.** **[chốt]**
@@ -168,10 +172,33 @@ Mở ĐK  <  Đóng ĐK  ≤  Bắt đầu  <  Kết thúc
   - Huỷ đăng ký vẫn theo BR-35 (được tới giờ bắt đầu); huỷ không phải là sửa thông tin.
 - **BR-35 — Huỷ đăng ký** được khi **now < Bắt đầu**, phải hỏi xác nhận. Huỷ thì trả lại chỗ; nếu đăng ký vẫn đang mở thì người khác đăng ký vào được. **[đề xuất]**
 - **BR-36 — Không vượt số chỗ** khi nhiều người đăng ký cùng lúc: backend kiểm tra và ghi bằng thao tác nguyên tử, không chỉ đếm rồi ghi. **[đề xuất]**
-- **BR-37 — SĐT và ghi chú** của người đăng ký chỉ người tạo sự kiện và admin xem được. **[chốt]**
+- **BR-37 — SĐT và ghi chú** của người đăng ký chỉ người tạo sự kiện, **thành viên ban tổ chức** (BR-52, thêm 15/12/2026) và admin xem được. **[chốt]**
 - **BR-38 — Lưu trữ.** **[chốt: có form → phải tách collection]**
-  - Mỗi lượt đăng ký là một document `Registration { event, user, phone, note, seat, createdAt, updatedAt }`, unique theo cặp (event, user). `seat` (1…capacity, unique theo cặp (event, seat)) là cách backend thực hiện BR-36.
+  - Mỗi lượt đăng ký là một document `Registration { event, user, phone, note, seat, ticketCode, qrPath, checkedInAt, checkedInBy, createdAt, updatedAt }`, unique theo cặp (event, user). Vé và soát vé: BR-53, BR-54. `seat` (1…capacity, unique theo cặp (event, seat)) là cách backend thực hiện BR-36.
   - Mô hình này thay cho mảng `Event.participants` của thiết kế cũ.
+
+## E2. Ban tổ chức, vé & soát vé
+
+Thiết kế: [superpowers/specs/2026-12-15-ve-va-ban-to-chuc-design.md](superpowers/specs/2026-12-15-ve-va-ban-to-chuc-design.md).
+
+- **BR-52 — Ban tổ chức sự kiện.** **[chốt 15/12/2026]**
+  - Mỗi sự kiện có danh sách thành viên ban tổ chức, không gồm người tạo.
+  - **Chỉ người tạo** thêm/bớt thành viên. **Admin không thêm/bớt**: admin chỉ quản lý chung các sự kiện và tài khoản, không can thiệp nhân sự nội bộ của sự kiện.
+  - Thêm bằng email. Không thêm được: chính người tạo, tài khoản admin, tài khoản đang bị khoá, người đã có trong ban (409), người đã đăng ký sự kiện đó (phải huỷ đăng ký trước). **[đề xuất về điều kiện]**
+  - Thành viên được **soát vé** (BR-54) và **xem danh sách người tham gia kèm SĐT, ghi chú** (BR-37). Không sửa, xoá, đóng đăng ký, hay thêm/bớt thành viên. Không đăng ký tham gia sự kiện đó (BR-31).
+  - Sự kiện mình trong ban tổ chức hiện ở Lịch của tôi, JSON sự kiện có `isOrganizer`.
+- **BR-53 — Vé vào cửa.** **[chốt 15/12/2026]**
+  - Chỉ sự kiện **trực tiếp** có vé. Mỗi lượt đăng ký có **mã vé** ngẫu nhiên 8 ký tự (bỏ `0 O 1 I L`), hiển thị `XXXX-XXXX`, duy nhất toàn hệ thống; nhập không phân biệt hoa thường, bỏ qua gạch và khoảng trắng. **[đề xuất về định dạng]**
+  - **Ảnh QR** chứa link `<địa chỉ web>/events/<id>/checkin?code=<mã>`, tạo ở backend, lưu ở `backend/qrs/<event-id>/<tên ngẫu nhiên>.png`; DB lưu mã (`ticketCode`) và đường dẫn ảnh (`qrPath`). Tên file là chuỗi ngẫu nhiên 128 bit, không chứa mã vé, để không ai dò được mã vé qua đường dẫn ảnh; mã vé vẫn 8 ký tự cho dễ nhập tay. Ảnh thiếu thì tạo lại khi người tham gia xem vé.
+  - Chỉ **chủ vé** thấy mã và QR, và chỉ **từ 1 tiếng trước giờ bắt đầu**, cùng lúc mở soát vé (BR-54): trang Đã đăng ký luôn có nút *Hiện vé vào cửa*, bấm mở hộp thoại; trước mốc đó hộp thoại chỉ báo "vé hiện lúc …", không có mã và QR. Backend không trả `ticketCode`, `qrPath` trước mốc đó (có `hasTicket`, `ticketOpensAt`). Người tổ chức không thấy mã vé trong danh sách người tham gia. **[chốt 15/12/2026]**
+  - Huỷ đăng ký thì vé hết hiệu lực và xoá ảnh; đăng ký lại có mã mới. Xoá sự kiện thì xoá cả thư mục ảnh QR của nó.
+- **BR-54 — Soát vé.** **[đề xuất 15/12/2026; chủ dự án đã duyệt thiết kế]**
+  - Người soát: **người tạo** và **thành viên ban tổ chức**. **Admin không soát vé** → 403.
+  - Chỉ trong khung **từ 1 tiếng trước giờ bắt đầu tới giờ kết thúc**, trùng lúc vé hiện cho người tham gia (BR-53); ngoài khung → 400 `Chưa tới giờ soát vé (mở lúc …)` / `Sự kiện đã kết thúc`.
+  - Mã không thuộc sự kiện này → 404 `Vé không hợp lệ cho sự kiện này` (không nói vé thuộc sự kiện nào).
+  - Mỗi vé vào **một lần**; soát lại → 409 `Vé đã dùng lúc …, người soát: …`. Hai người soát cùng một vé cùng lúc thì chỉ một bên thành công.
+  - Xem trước vé (tên, email, ghế, đã vào chưa) không ghi gì; bấm xác nhận mới ghi `checkedInAt`, `checkedInBy`.
+- **BR-55 — Đã vào cửa thì không huỷ đăng ký** được nữa (soát vé mở trước giờ bắt đầu, còn BR-35 cho huỷ tới giờ bắt đầu) → 400 `Bạn đã vào cửa, không huỷ đăng ký được nữa`. **[đề xuất]**
 
 ## F. Các trang & hiển thị
 
@@ -191,7 +218,7 @@ Mở ĐK  <  Đóng ĐK  ≤  Bắt đầu  <  Kết thúc
 | **Quản lý sự kiện** | Admin | Mọi sự kiện; tab Sắp tới / Đã qua; tìm theo tên; lọc theo người tạo; sửa, xoá, xem người tham gia, đóng đăng ký. **[chốt]** |
 | **Quản lý tài khoản** | Admin | Nhóm G. **[chốt]** |
 
-**BR-40 — Nút trên thẻ sự kiện**, theo người đang xem. **[đề xuất]**
+**BR-40 — Nút trên thẻ sự kiện**, theo người đang xem, ở trang Lịch của tôi. Trang Sự kiện chỉ để xem, theo BR-51. **[đề xuất]**
 
 | Người xem / tình huống | Nút |
 |---|---|
@@ -200,6 +227,10 @@ Mở ĐK  <  Đóng ĐK  ≤  Bắt đầu  <  Kết thúc
 | User khác, sự kiện Chưa mở / Đã đóng / Hết chỗ | Nút tắt kèm lý do (Chưa mở thì kèm giờ mở) |
 | Đã đăng ký, sự kiện chưa bắt đầu | Huỷ đăng ký |
 | Sự kiện Đang diễn ra / Đã kết thúc | Thẻ mờ, không có nút đăng ký hay huỷ |
+
+**BR-51 — Trang Sự kiện (`/events`) chỉ để xem.** **[chốt 15/12/2026]**
+- Ở cả chế độ Chi tiết và Lịch, mỗi sự kiện chỉ có nút **Xem chi tiết** dẫn tới trang Chi tiết, kể cả sự kiện đang diễn ra và đã kết thúc. Không có nút Đăng ký, Huỷ đăng ký, Sửa, Xoá, Người tham gia.
+- Các thao tác đó làm ở trang Chi tiết, Lịch của tôi (BR-40), Đã đăng ký và trang quản lý.
 
 ## G. Admin quản lý tài khoản
 
@@ -214,7 +245,8 @@ Mở ĐK  <  Đóng ĐK  ≤  Bắt đầu  <  Kết thúc
   - Nút Xoá bị tắt và hiện "còn N ngày" cho tới khi đủ.
 - **BR-44 — Khi xoá một tài khoản**, xoá luôn: **[chốt]**
   - các sự kiện người đó tạo, cùng mọi lượt đăng ký của các sự kiện đó;
-  - các lượt đăng ký của chính người đó.
+  - các lượt đăng ký của chính người đó;
+  - ảnh QR vé của các lượt đăng ký trên, và tên người đó trong mọi ban tổ chức (BR-52, BR-53; thêm 15/12/2026).
 - **BR-45 — Bảo vệ tài khoản admin.**
   - Không khoá hoặc mở khoá tài khoản admin, kể cả chính admin đang thao tác → 400 `Không thể thao tác trên tài khoản admin`. **[chốt 14/12/2026]**
   - Không xoá tài khoản admin. **[đề xuất]**
@@ -249,7 +281,7 @@ Các thay đổi so với bản trước khi thêm cửa sổ đăng ký:
 |---|---|
 | Hạn đăng ký **không bắt buộc**, để trống = giờ bắt đầu | Bắt buộc có **Mở ĐK** và **Đóng ĐK** (BR-10, BR-19) |
 | Muốn mở lại thì "lùi hạn" (chưa thành quy tắc) | Chỉ được gia hạn (BR-22); đóng sớm (BR-23); mở lại bằng gia hạn (BR-24) |
-| Sửa giờ sự kiện không ràng buộc với hạn đăng ký | Bắt đầu mới phải ≥ Đóng ĐK và > now (BR-25); đã bắt đầu thì không sửa (BR-26) |
+| Sửa giờ sự kiện không ràng buộc với hạn đăng ký | Bắt đầu mới phải > Đóng ĐK (BR-50) và > now (BR-25); đã bắt đầu thì không sửa (BR-26) |
 | "Đã diễn ra" khi now ≥ Bắt đầu | Tách thành **Đang diễn ra** và **Đã kết thúc**; thêm **Chưa mở đăng ký** (BR-27) |
 | Tab Sắp tới / Đã qua chưa định nghĩa | Tính theo giờ Kết thúc (BR-28) |
 | Sửa thông tin đăng ký "đến hạn đăng ký" | Đến khi đăng ký đóng, kể cả đóng sớm; mở lại thì sửa lại được (BR-34) |
@@ -267,5 +299,4 @@ Những tài liệu và code dưới đây viết trước các quyết định 
   - Chưa có các trường mới, chưa có cửa sổ đăng ký.
   - Ghi mọi trang đều cần đăng nhập.
 - [docs/superpowers/plans/2026-12-14-event-manager.md](superpowers/plans/2026-12-14-event-manager.md): theo thiết kế cũ.
-- [docs/phan-cong-nghiep-vu.md](phan-cong-nghiep-vu.md): còn `ParticipantsModal`, chưa chia việc cho các trang và quy tắc mới.
-- **Code:** đã có model `Event` (BR-10/17/19), `Registration` (BR-32/38) và upload ảnh bìa (BR-10) ngày 14/12/2026. Controller vẫn là stub.
+- **Code:** từ 15/12/2026 mọi controller đã cài đặt và frontend gọi API thật; không còn lệch đã biết so với file này.

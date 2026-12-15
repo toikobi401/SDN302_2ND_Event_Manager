@@ -4,7 +4,7 @@ const CATEGORIES = [
   { name: 'Hội thảo', color: '#3E4C7A' },
   { name: 'Workshop', color: '#74405C' },
   { name: 'Thể thao', color: '#5E6B33' },
-  { name: 'Nghệ thuật', color: '#A6751E' },
+  { name: 'Nghệ thuật', color: '#96650F' }, // đậm hơn để chữ trắng trên lịch đạt 4.5:1
   { name: 'Tình nguyện', color: '#8A5A3B' },
   { name: 'Khác', color: '#5C6470' },
 ];

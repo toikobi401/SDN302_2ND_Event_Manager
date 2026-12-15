@@ -1,29 +1,41 @@
 // Chủ sở hữu: TV2 — xem docs/phan-cong-nghiep-vu.md
 // Dùng chung cho /events/new và /events/:id/edit. Khoá trường theo BR-21, BR-22, BR-26; nút Đóng đăng ký (BR-23).
+// API thật nối 15/12/2026 (TV3 viết hộ).
 import { useEffect, useState } from 'react';
 import { Alert, Button, Col, Form, Row, Spinner } from 'react-bootstrap';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { errMsg } from '../api';
+import api, { assetUrl, errMsg } from '../api';
+import { useCategories } from '../CategoriesContext';
 import { useAuth } from '../AuthContext';
 import ConfirmModal from '../components/ConfirmModal';
 import { StatusTag } from '../components/EventBits';
 import PageHeader from '../components/PageHeader';
 import { formatShort, fromLocalInput, toLocalInput } from '../dateUtils';
-import * as mock from '../mocks/api';
-import { PLATFORMS } from '../mocks/data'; // TODO(TV2): danh sách nền tảng lấy theo constants/categories.js của backend
+
+const PLATFORMS = ['Zoom', 'Google Meet', 'Microsoft Teams', 'Khác']; // khớp PLATFORMS ở backend/constants/categories.js (backend kiểm tra enum)
+const TIMES = ['startTime', 'endTime', 'regOpenAt', 'regCloseAt'];
 
 const MAX_COVER = 2 * 1024 * 1024;
 const EMPTY_ONLINE = { platform: 'Zoom', link: '', meetingId: '', password: '', guide: '' };
 
 const blank = () => ({
   title: '', category: '', description: '', startTime: '', endTime: '', mode: 'offline', location: '',
-  online: { ...EMPTY_ONLINE }, regOpenAt: toLocalInput(mock.mockNow()), regCloseAt: '', capacity: '',
+  online: { ...EMPTY_ONLINE }, regOpenAt: toLocalInput(new Date()), regCloseAt: '', capacity: '',
 });
 const fromEvent = (e) => ({
   title: e.title, category: e.category, description: e.description || '', mode: e.mode, location: e.location || '',
   online: { ...EMPTY_ONLINE, ...(e.online || {}) }, capacity: String(e.capacity),
   startTime: toLocalInput(e.startTime), endTime: toLocalInput(e.endTime), regOpenAt: toLocalInput(e.regOpenAt), regCloseAt: toLocalInput(e.regCloseAt),
 });
+
+// Multipart: ảnh ở trường "cover", thông tin online dạng online[link]… (backend dùng multer).
+function toFormData(body, cover) {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(body)) if (k !== 'online' && v !== undefined) fd.append(k, v);
+  if (body.mode === 'online') for (const [k, v] of Object.entries(body.online)) fd.append(`online[${k}]`, v ?? '');
+  if (cover) fd.append('cover', cover);
+  return fd;
+}
 
 function Section({ title, sub, first, children }) {
   return (
@@ -41,7 +53,7 @@ export default function EventForm() {
   const navigate = useNavigate();
   const [event, setEvent] = useState(null);
   const [form, setForm] = useState(blank);
-  const [categories, setCategories] = useState([]);
+  const { categories } = useCategories();
   const [loadError, setLoadError] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -51,14 +63,9 @@ export default function EventForm() {
   const [confirm, setConfirm] = useState(null); // 'close' | 'delete'
 
   useEffect(() => {
-    // TODO(TV2): danh mục lấy từ GET /api/public/categories (BR-17)
-    mock.getCategories().then(setCategories);
-  }, []);
-
-  useEffect(() => {
     if (!id) return;
-    // TODO(TV2): api.get(`/public/events/${id}`) — người tạo / admin nhận đủ thông tin online
-    mock.getEvent(id).then((e) => { setEvent(e); setForm(fromEvent(e)); }, (err) => setLoadError(errMsg(err)));
+    // Người tạo / admin nhận đủ thông tin online (BR-16)
+    api.get(`/public/events/${id}`).then(({ data: e }) => e).then((e) => { setEvent(e); setForm(fromEvent(e)); }, (err) => setLoadError(errMsg(err)));
   }, [id]);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
@@ -69,7 +76,7 @@ export default function EventForm() {
     return <Alert variant="danger">Bạn không có quyền sửa sự kiện này. Chỉ người tạo sự kiện hoặc admin được sửa (BR-12).</Alert>;
   }
 
-  const now = mock.mockNow();
+  const now = new Date();
   const started = !!event && now >= new Date(event.startTime); // BR-26
   const opened = !!event && now >= new Date(event.regOpenAt); // BR-21
   const set = (k) => (ev) => setForm((f) => ({ ...f, [k]: ev.target.value }));
@@ -88,15 +95,15 @@ export default function EventForm() {
   const submit = async (ev) => {
     ev.preventDefault();
     setError(''); setSaving(true);
-    const body = {
-      ...form,
-      startTime: fromLocalInput(form.startTime), endTime: fromLocalInput(form.endTime),
-      regOpenAt: fromLocalInput(form.regOpenAt), regCloseAt: fromLocalInput(form.regCloseAt),
-      capacity: Number(form.capacity),
-    };
+    const body = { ...form, capacity: form.capacity };
+    const orig = event && fromEvent(event);
+    for (const k of TIMES) {
+      // Ô datetime-local chỉ tới phút: mốc không đổi thì không gửi, kẻo bị coi là sửa Mở ĐK / lùi Đóng ĐK (BR-21, BR-22)
+      if (orig && form[k] === orig[k]) delete body[k]; else body[k] = fromLocalInput(form[k]);
+    }
     try {
-      // TODO(TV2): gửi FormData (multipart, file ở trường "cover"): POST /api/events hoặc PUT /api/events/:id
-      const saved = id ? await mock.updateEvent(id, body, cover) : await mock.createEvent(body, cover);
+      const fd = toFormData(body, cover);
+      const { data: saved } = id ? await api.put(`/events/${id}`, fd) : await api.post('/events', fd);
       navigate(`/events/${saved._id}`);
     } catch (err) {
       setError(errMsg(err));
@@ -107,14 +114,12 @@ export default function EventForm() {
   };
 
   const closeNow = async () => {
-    // TODO(TV2): api.post(`/events/${id}/close`)
-    const e = await mock.closeRegistration(id);
+    const { data: e } = await api.post(`/events/${id}/close`); // BR-23
     setEvent(e);
     setForm((f) => ({ ...f, regCloseAt: toLocalInput(e.regCloseAt) }));
   };
   const remove = async () => {
-    // TODO(TV2): api.delete(`/events/${id}`)
-    await mock.deleteEvent(id);
+    await api.delete(`/events/${id}`); // BR-15
     navigate('/my-schedule');
   };
 
@@ -183,7 +188,7 @@ export default function EventForm() {
                   )}
                 </Section>
 
-                <Section title="Đăng ký" sub="Thứ tự: Mở đăng ký < Đóng đăng ký ≤ Bắt đầu < Kết thúc.">
+                <Section title="Đăng ký" sub="Thứ tự: Mở đăng ký < Đóng đăng ký < Bắt đầu < Kết thúc.">
                   <Row className="g-3">
                     <Col sm={6}>
                       <Form.Group controlId="ef-open">
@@ -198,8 +203,8 @@ export default function EventForm() {
                         <Form.Control type="datetime-local" value={form.regCloseAt} onChange={set('regCloseAt')}
                           min={event ? toLocalInput(event.regCloseAt) : form.regOpenAt || undefined} max={form.startTime || undefined} />
                         <Form.Text>{event
-                          ? `Chỉ được gia hạn: chọn mốc sau ${formatShort(event.regCloseAt)}, muộn nhất đúng giờ bắt đầu. Gia hạn sang mốc sau hiện tại = mở lại đăng ký (BR-22, BR-24).`
-                          : 'Sau giờ mở, muộn nhất đúng giờ bắt đầu sự kiện. Sau khi tạo chỉ được gia hạn; muốn đóng sớm thì dùng nút Đóng đăng ký.'}</Form.Text>
+                          ? `Chỉ được gia hạn: chọn mốc sau ${formatShort(event.regCloseAt)}, phải trước giờ bắt đầu. Gia hạn sang mốc sau hiện tại = mở lại đăng ký (BR-22, BR-24).`
+                          : 'Sau giờ mở và trước giờ bắt đầu sự kiện (BR-50). Sau khi tạo chỉ được gia hạn; muốn đóng sớm thì dùng nút Đóng đăng ký.'}</Form.Text>
                       </Form.Group>
                     </Col>
                   </Row>
@@ -221,7 +226,7 @@ export default function EventForm() {
 
                 <Section title="Ảnh bìa" sub="JPG hoặc PNG, tối đa 2 MB. Không có ảnh thì dùng nền màu theo danh mục.">
                   {(preview || event?.coverUrl) && (
-                    <img src={preview || event.coverUrl} alt="Xem trước ảnh bìa" style={{ maxWidth: 320, border: '1px solid var(--rule)', borderRadius: 'var(--r)' }} />
+                    <img src={preview || assetUrl(event.coverUrl)} alt="Xem trước ảnh bìa" style={{ maxWidth: 320, border: '1px solid var(--rule)', borderRadius: 'var(--r)' }} />
                   )}
                   <Form.Group controlId="ef-cover">
                     <Form.Label>{event?.coverUrl ? 'Đổi ảnh bìa' : 'Chọn ảnh bìa'}</Form.Label>
@@ -259,7 +264,7 @@ export default function EventForm() {
               <h2 className="cap cap-ink mb-2">Lưu ý</h2>
               <ul className="mb-0 ps-3 d-flex flex-column gap-1">
                 <li>Kết thúc phải sau bắt đầu.</li>
-                <li>Mở đăng ký &lt; Đóng đăng ký ≤ giờ bắt đầu.</li>
+                <li>Mở đăng ký &lt; Đóng đăng ký &lt; giờ bắt đầu.</li>
                 <li>Sau khi tạo: Đóng đăng ký chỉ được gia hạn; đóng sớm bằng nút riêng.</li>
                 <li>Sự kiện đã bắt đầu thì không sửa được nữa.</li>
               </ul>

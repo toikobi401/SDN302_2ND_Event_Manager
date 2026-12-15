@@ -8,7 +8,7 @@ export default function ProtectedRoute({ adminOnly = false, children }) {
   const { user, loading } = useAuth();
   const location = useLocation();
   if (loading) return <div className="py-5 text-center"><Spinner animation="border" role="status"><span className="visually-hidden">Đang tải…</span></Spinner></div>;
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if (adminOnly && user.role !== 'admin') return <Navigate to="/events" replace />;
   return children;
 }

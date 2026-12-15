@@ -26,6 +26,8 @@ function toEventJSON(event, { registeredCount = 0, isRegistered = false, viewer 
     mode: e.mode, capacity: e.capacity, registeredCount, coverUrl: e.coverImage || null,
     createdBy: e.createdBy && e.createdBy.name !== undefined ? { _id: e.createdBy._id, name: e.createdBy.name } : { _id: ownerId },
     status, isRegistered: !!isRegistered,
+    // BR-52: người xem có trong ban tổ chức (không trả danh sách ban tổ chức ra ngoài)
+    isOrganizer: !!viewer && (e.organizers || []).some((o) => idOf(o) === idOf(viewer)),
   };
   if (e.mode === 'offline') out.location = e.location;
   else out.online = onlineFor(e.online, { manager, isRegistered, status });

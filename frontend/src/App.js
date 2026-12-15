@@ -1,10 +1,8 @@
 // Chủ sở hữu: TV1 — xem docs/phan-cong-nghiep-vu.md
 import { Container } from 'react-bootstrap';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { useAuth } from './AuthContext';
 import { CategoriesProvider } from './CategoriesContext';
 import AppNav from './components/AppNav';
-import { syncMockUser } from './mocks/api';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -19,10 +17,9 @@ import AdminEvents from './pages/AdminEvents';
 import EventRegister from './pages/EventRegister';
 import MyRegistrations from './pages/MyRegistrations';
 import Participants from './pages/Participants';
+import CheckIn from './pages/CheckIn';
 
 export default function App() {
-  // TODO(cả nhóm): bỏ dòng này cùng src/mocks khi mọi trang gọi API thật. Gán trong lúc render để effect của trang con thấy ngay.
-  syncMockUser(useAuth().user);
   return (
     <CategoriesProvider>
       <AppNav />
@@ -39,6 +36,7 @@ export default function App() {
           <Route path="/events/:id/edit" element={<ProtectedRoute><EventForm /></ProtectedRoute>} />
           <Route path="/events/:id/register" element={<ProtectedRoute><EventRegister /></ProtectedRoute>} />
           <Route path="/events/:id/participants" element={<ProtectedRoute><Participants /></ProtectedRoute>} />
+          <Route path="/events/:id/checkin" element={<ProtectedRoute><CheckIn /></ProtectedRoute>} />
           <Route path="/my-registrations" element={<ProtectedRoute><MyRegistrations /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="/admin/events" element={<ProtectedRoute adminOnly><AdminEvents /></ProtectedRoute>} />

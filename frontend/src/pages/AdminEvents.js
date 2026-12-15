@@ -3,12 +3,11 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, Form, Nav, Spinner, Table } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { errMsg } from '../api';
+import api, { errMsg } from '../api';
 import ConfirmModal from '../components/ConfirmModal';
 import { CategoryLabel, StatusTag } from '../components/EventBits';
 import PageHeader from '../components/PageHeader';
 import { formatDate, formatShort, formatTime } from '../dateUtils';
-import * as mock from '../mocks/api';
 
 const windowLine = (e) => ({
   open: `Đăng ký đến ${formatShort(e.regCloseAt)}`, full: `Đăng ký đến ${formatShort(e.regCloseAt)}`,
@@ -27,27 +26,24 @@ export default function AdminEvents() {
 
   useEffect(() => {
     let alive = true;
-    // TODO(TV2): api.get('/events', { params: { tab, q, owner } })
-    mock.listEvents({ tab, q, owner }).then((d) => alive && setList(d), (err) => alive && setError(errMsg(err)));
+    api.get('/events', { params: { tab, q, owner } }).then(({ data }) => alive && setList(data), (err) => alive && setError(errMsg(err)));
     return () => { alive = false; };
   }, [tab, q, owner, tick]);
 
   useEffect(() => {
     // Số đếm của tab và danh sách người tạo lấy từ toàn bộ sự kiện.
-    // TODO(TV2): api.get('/events') (không lọc) hoặc để backend trả sẵn số đếm
-    mock.listEvents().then(setAll, () => {});
+    api.get('/events').then(({ data }) => setAll(data), () => {});
   }, [tick]);
 
-  const now = mock.mockNow();
+  const now = new Date();
   const counts = { upcoming: all.filter((e) => new Date(e.endTime) > now).length, past: all.filter((e) => new Date(e.endTime) <= now).length };
   const owners = [...new Map(all.map((e) => [e.createdBy._id, e.createdBy.name])).entries()];
   const reload = () => setTick((t) => t + 1);
 
   const doConfirm = async () => {
     const { kind, event } = confirm;
-    // TODO(TV2): api.post(`/events/${id}/close`) hoặc api.delete(`/events/${id}`)
-    if (kind === 'close') await mock.closeRegistration(event._id);
-    else await mock.deleteEvent(event._id);
+    if (kind === 'close') await api.post(`/events/${event._id}/close`); // BR-23
+    else await api.delete(`/events/${event._id}`); // BR-15
     reload();
   };
 

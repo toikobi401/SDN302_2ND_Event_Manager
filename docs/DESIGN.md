@@ -50,14 +50,14 @@ body { font-variant-numeric: tabular-nums; }
 
 Ngoài 4 việc đó, mọi thứ dùng màu mực.
 
-**Danh mục (BR-17):** chỉ hiện bằng một ô vuông 8px kèm chữ, không tô nền thẻ.
+**Danh mục (BR-17):** hiện bằng một ô vuông 8px kèm chữ, không tô nền thẻ. Ngoại lệ duy nhất: trên **Lịch**, khối và nhãn sự kiện tô nền màu danh mục, chữ trắng; ★ = bạn tổ chức, ✓ = đã đăng ký, đã kết thúc thì mờ (15/12/2026).
 
 | Danh mục | Màu | Nền poster |
 |---|---|---|
 | Hội thảo | `#3E4C7A` | `#E6E8EF` |
 | Workshop | `#74405C` | `#EEE5EA` |
 | Thể thao | `#5E6B33` | `#E8EADF` |
-| Nghệ thuật | `#A6751E` | `#F2EAD9` |
+| Nghệ thuật | `#96650F` | `#F2EAD9` |
 | Tình nguyện | `#8A5A3B` | `#EFE6DE` |
 | Khác | `#5C6470` | `#E9E8E4` |
 
@@ -83,8 +83,9 @@ Frontend lấy tên/màu danh mục từ `GET /api/public/categories`, không kh
 | Form tạo/sửa | Một mặt giấy, kẻ đậm ở đầu, các phần ngăn bằng đường kẻ | Mỗi phần một Card |
 | Bảng | `Table size="sm"`; tiêu đề cột in hoa nhỏ, kẻ dưới màu mực | Bảng thưa, viền khắp nơi |
 | Ảnh bìa trống | Poster chữ: danh mục + ngày mono cỡ 40 trên nền màu danh mục | Icon ảnh nằm giữa khung |
+| Ảnh bìa có ảnh | Hàng ở chế độ Chi tiết: ảnh làm nền cả hàng, phủ lớp màu giấy 84%; dải 280px đầu trang Chi tiết: nhãn và ngày đặt trên nền giấy | Chữ đặt thẳng lên ảnh không có lớp phủ |
 | Avatar | Chữ cái màu mực trên nền giấy, viền mảnh | Màu nền ngẫu nhiên |
-| Lịch tháng | Ô sự kiện: nền mực = bạn tổ chức; viền mực = đã đăng ký; viền nhạt = sự kiện khác | Tô màu theo xanh/đỏ |
+| Lịch tháng | Ô và khối sự kiện tô nền màu danh mục, chữ trắng; ★ = bạn tổ chức, ✓ = đã đăng ký; đã kết thúc mờ 55%; chú thích 6 màu dưới lịch | Tô màu theo xanh/đỏ; chỉ phân biệt bằng màu |
 | Menu | Mục đang chọn gạch chân 2px màu mực; logo là con dấu ngày `14.12` | Nền xanh cho mục đang chọn |
 
 ## Văn bản

@@ -22,14 +22,14 @@ const eventSchema = new mongoose.Schema(
       required: [true, 'Vui lòng nhập thời gian kết thúc'],
       validate: { validator(v) { return !this.startTime || v > this.startTime; }, message: 'Thời gian kết thúc phải sau thời gian bắt đầu' },
     },
-    // BR-19: Mở ĐK < Đóng ĐK ≤ Bắt đầu
+    // BR-19, BR-50: Mở ĐK < Đóng ĐK < Bắt đầu (không được bằng)
     regOpenAt: { type: Date, required: [true, 'Vui lòng nhập thời điểm mở đăng ký'] },
     regCloseAt: {
       type: Date,
       required: [true, 'Vui lòng nhập thời điểm đóng đăng ký'],
       validate: [
         { validator(v) { return !this.regOpenAt || v > this.regOpenAt; }, message: 'Thời điểm đóng đăng ký phải sau thời điểm mở đăng ký' },
-        { validator(v) { return !this.startTime || v <= this.startTime; }, message: 'Đăng ký phải đóng trước hoặc đúng giờ bắt đầu sự kiện' },
+        { validator(v) { return !this.startTime || v < this.startTime; }, message: 'Đăng ký phải đóng trước giờ bắt đầu sự kiện' },
       ],
     },
     mode: { type: String, enum: { values: ['offline', 'online'], message: 'Hình thức không hợp lệ' }, required: [true, 'Vui lòng chọn hình thức'] },
@@ -53,6 +53,8 @@ const eventSchema = new mongoose.Schema(
     },
     coverImage: { type: String, default: null }, // đường dẫn file trong /uploads
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    // BR-52: ban tổ chức (không gồm người tạo); chỉ người tạo thêm/bớt, qua organizerController
+    organizers: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], default: [] },
   },
   { timestamps: true }
 );

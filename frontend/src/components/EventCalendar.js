@@ -3,33 +3,50 @@
 import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useAuth } from '../AuthContext';
+import { useCategories } from '../CategoriesContext';
 import { dayKey, formatTime, weekday } from '../dateUtils';
+import { categoryOf } from './EventBits';
 import { EventRow } from './EventList';
 
 const HP = 48; // px cho 1 giờ trên dòng giờ
+const MIN_BLK = 26; // px: khối ngắn nhất vẫn đọc được tên
 const WEEK = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const d = (x) => new Date(x);
 
-// Xếp làn cho các sự kiện trùng giờ: mỗi sự kiện vào làn đầu tiên đã trống
-function lanes(list) {
-  const ends = [];
-  const placed = list.map((e) => {
-    let l = ends.findIndex((t) => t <= d(e.startTime));
-    if (l < 0) { l = ends.length; ends.push(d(e.endTime)); } else ends[l] = d(e.endTime);
-    return { e, l };
-  });
-  return { placed, count: Math.max(1, ends.length) };
+// Các sự kiện chồng giờ nhau (kể cả chồng gián tiếp) là một nhóm: trong khung giờ của nhóm, mỗi sự kiện một cột
+// nằm cạnh nhau; nhóm khác và sự kiện không trùng ai thì rộng hết dòng. Trả [{ e, l: cột, n: số cột của nhóm }].
+// Khối ngắn được nới tới MIN_BLK, nên tính chồng theo giờ kết thúc khi đã nới để khối không đè lên nhau.
+export function lanes(list) {
+  const end = (e) => Math.max(+d(e.endTime), +d(e.startTime) + (MIN_BLK / HP) * 36e5);
+  const sorted = [...list].sort((a, b) => d(a.startTime) - d(b.startTime) || end(b) - end(a));
+  const placed = [];
+  let group = [], cols = [], groupEnd = -Infinity;
+  const close = () => { for (const p of group) p.n = cols.length; group = []; cols = []; };
+  for (const e of sorted) {
+    const s = +d(e.startTime);
+    if (s >= groupEnd) { close(); groupEnd = -Infinity; }
+    let l = cols.findIndex((t) => t <= s);
+    if (l < 0) { l = cols.length; cols.push(end(e)); } else cols[l] = end(e);
+    groupEnd = Math.max(groupEnd, end(e));
+    const p = { e, l };
+    group.push(p); placed.push(p);
+  }
+  close();
+  return placed;
 }
 
-export default function EventCalendar({ events, onChanged, now }) {
+export default function EventCalendar({ events, onChanged, viewOnly }) {
   const { user } = useAuth();
-  const today = now || new Date();
+  const today = new Date();
   const [ym, setYm] = useState([today.getFullYear(), today.getMonth()]);
   const [sel, setSel] = useState(dayKey(today));
   const [selId, setSelId] = useState(null);
   const [y, m] = ym;
 
-  const kind = (e) => (user && e.createdBy._id === user._id ? 'own' : e.isRegistered ? 'reg' : '');
+  const { categories } = useCategories();
+  // Màu theo danh mục (BR-17), chữ trắng; quan hệ với người xem hiện bằng ★ (tổ chức) / ✓ (đã đăng ký)
+  const mark = (e) => (user && e.createdBy._id === user._id ? '★ ' : e.isRegistered ? '✓ ' : '');
+  const paint = (e) => { const c = categoryOf(e.category, categories).color; return { background: c, borderColor: c }; };
   const byDay = {};
   for (const e of events) { const k = dayKey(e.startTime); (byDay[k] = byDay[k] || []).push(e); }
 
@@ -40,8 +57,10 @@ export default function EventCalendar({ events, onChanged, now }) {
   const dayEvs = byDay[sel] || [];
   const selected = dayEvs.find((e) => e._id === selId) || dayEvs[0];
   const startH = Math.min(8, ...dayEvs.map((e) => d(e.startTime).getHours()));
-  const endH = Math.max(18, ...dayEvs.map((e) => Math.ceil(d(e.endTime).getHours() + d(e.endTime).getMinutes() / 60)));
-  const { placed, count } = lanes(dayEvs);
+  // BR-29: sự kiện kéo sang hôm sau chỉ hiện ở ngày bắt đầu, khối dừng ở 24:00
+  const endHour = (e) => (dayKey(e.endTime) === sel ? d(e.endTime).getHours() + d(e.endTime).getMinutes() / 60 : 24);
+  const endH = Math.max(18, ...dayEvs.map((e) => Math.ceil(endHour(e))));
+  const placed = lanes(dayEvs);
   const selDate = new Date(`${sel}T00:00`);
   const move = (n) => setYm(([yy, mm]) => (mm + n < 0 ? [yy - 1, 11] : mm + n > 11 ? [yy + 1, 0] : [yy, mm + n]));
   const pick = (k) => { setSel(k); setSelId(null); };
@@ -67,7 +86,7 @@ export default function EventCalendar({ events, onChanged, now }) {
                 aria-label={`${c.getDate()} tháng ${m + 1}, ${list.length ? `${list.length} sự kiện` : 'không có sự kiện'}`} onClick={() => pick(k)}>
                 <span className={`cal-num${k === dayKey(today) ? ' today' : ''}`}>{c.getDate()}</span>
                 {list.slice(0, 2).map((e) => (
-                  <span key={e._id} className={`chip ${kind(e)}${e.status === 'ended' ? ' ended' : ''}`}>{formatTime(e.startTime)} {e.title}</span>
+                  <span key={e._id} className={`chip cat${e.status === 'ended' ? ' ended' : ''}`} style={paint(e)}>{mark(e)}{formatTime(e.startTime)} {e.title}</span>
                 ))}
                 {list.length > 2 && <span className="cap ps-1">+{list.length - 2} nữa</span>}
               </button>
@@ -75,9 +94,10 @@ export default function EventCalendar({ events, onChanged, now }) {
           })}
         </div>
         <div className="d-flex flex-wrap gap-3 mt-2 text-ink-2" style={{ fontSize: 13 }}>
-          <span className="d-inline-flex align-items-center gap-2"><span className="chip own" style={{ width: 14, height: 14, padding: 0 }} />Bạn tổ chức</span>
-          <span className="d-inline-flex align-items-center gap-2"><span className="chip reg" style={{ width: 14, height: 14, padding: 0 }} />Đã đăng ký</span>
-          <span className="d-inline-flex align-items-center gap-2"><span className="chip" style={{ width: 14, height: 14, padding: 0 }} />Sự kiện khác</span>
+          {categories.map((c) => <span key={c.name} className="d-inline-flex align-items-center gap-2"><span className="swatch" style={{ width: 12, height: 12, background: c.color }} />{c.name}</span>)}
+          <span aria-hidden="true" style={{ color: 'var(--rule-strong)' }}>/</span>
+          <span>★ Bạn tổ chức</span><span>✓ Đã đăng ký</span><span>Mờ = đã kết thúc</span>
+          <span className="d-inline-flex align-items-center gap-2"><span className="swatch" style={{ width: 12, height: 12, borderRadius: '50%', background: 'var(--accent)' }} />Hôm nay</span>
         </div>
       </section>
 
@@ -95,20 +115,20 @@ export default function EventCalendar({ events, onChanged, now }) {
                 <div key={i} className="hour" style={{ top: i * HP }}><span>{String(startH + i).padStart(2, '0')}:00</span><i /></div>
               ))}
               <div className="lanes">
-                {placed.map(({ e, l }) => {
-                  const s = d(e.startTime), top = ((s.getHours() - startH) * 60 + s.getMinutes()) / 60 * HP;
+                {placed.map(({ e, l, n }) => {
+                  const s = d(e.startTime), sh = s.getHours() + s.getMinutes() / 60, top = (sh - startH) * HP;
                   return (
                     <button key={e._id} type="button" aria-pressed={e === selected}
-                      className={`blk ${kind(e)}${e === selected ? ' sel' : ''}`} onClick={() => setSelId(e._id)}
-                      style={{ top, height: Math.max(26, (d(e.endTime) - s) / 36e5 * HP - 3), left: `calc(${(l * 100) / count}% + 2px)`, width: `calc(${100 / count}% - 4px)` }}>
-                      <span className="fw-semibold text-truncate" style={{ fontSize: 14 }}>{e.title}</span>
+                      className={`blk cat${e === selected ? ' sel' : ''}${e.status === 'ended' ? ' ended' : ''}`} onClick={() => setSelId(e._id)}
+                      style={{ ...paint(e), top, height: Math.max(MIN_BLK, (endHour(e) - sh) * HP - 3), left: `calc(${(l * 100) / n}% + 2px)`, width: `calc(${100 / n}% - 4px)` }}>
+                      <span className="fw-semibold text-truncate" style={{ fontSize: 14 }}>{mark(e)}{e.title}</span>
                       <span className="mono" style={{ fontSize: 12 }}>{formatTime(e.startTime)} đến {formatTime(e.endTime)}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
-            {selected && <div style={{ borderTop: '1px solid var(--ink)' }}><EventRow event={selected} onChanged={onChanged} /></div>}
+            {selected && <div style={{ borderTop: '1px solid var(--ink)' }}><EventRow event={selected} onChanged={onChanged} viewOnly={viewOnly} /></div>}
           </>
         )}
       </section>

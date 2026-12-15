@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const app = require('../app');
-const { uploadCover, UPLOAD_DIR } = require('../middleware/upload');
+const { uploadCover, removeUpload, UPLOAD_DIR } = require('../middleware/upload');
 
 const t = express();
 t.post('/t', uploadCover, (req, res) => res.json({ cover: req.body.coverImage ?? null, title: req.body.title }));
@@ -74,4 +74,14 @@ test('upload xong nhưng handler báo lỗi → error handler xoá ảnh vừa l
 test('/uploads không lộ file ẩn, không liệt kê thư mục', async () => {
   assert.notEqual((await fetch(url + '/uploads/.gitkeep')).status, 200);
   assert.notEqual((await fetch(url + '/uploads/')).status, 200);
+});
+
+test('removeUpload không xoá ảnh của dữ liệu mẫu (sample-*), vẫn xoá ảnh người dùng upload', async () => {
+  const sample = path.join(UPLOAD_DIR, 'sample-test-giu-lai.jpg'), own = path.join(UPLOAD_DIR, 'test-xoa-di.png');
+  fs.writeFileSync(sample, 'x'); fs.writeFileSync(own, 'x');
+  removeUpload('/uploads/sample-test-giu-lai.jpg'); removeUpload('/uploads/test-xoa-di.png');
+  await new Promise((ok) => setTimeout(ok, 50));
+  assert.ok(fs.existsSync(sample));
+  assert.ok(!fs.existsSync(own));
+  fs.rmSync(sample);
 });

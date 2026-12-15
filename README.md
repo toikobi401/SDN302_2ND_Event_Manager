@@ -27,7 +27,7 @@ npm start                # http://localhost:3000, gọi thẳng API ở :5000
 
 ## Dữ liệu mẫu
 
-`backend/db/` chứa dữ liệu mẫu cho 3 collection (`users.json`, `events.json`, `registrations.json`, định dạng MongoDB Extended JSON). Các mốc thời gian tính theo ngày 14/12/2026, khi đó 7 sự kiện có đủ các trạng thái: đã kết thúc, đang mở, hết chỗ, đã đóng đăng ký, chưa mở đăng ký.
+`backend/db/` chứa dữ liệu mẫu cho 3 collection (`users.json`, `events.json`, `registrations.json`, định dạng MongoDB Extended JSON). Các mốc thời gian tính theo ngày 14/12/2026, khi đó 9 sự kiện có đủ các trạng thái: đã kết thúc, đang mở, hết chỗ, đã đóng đăng ký, chưa mở đăng ký. Ngày 18/12 có 3 sự kiện chồng giờ (14:00–17:00) để xem lịch chia cột. 7 sự kiện có ảnh bìa thật ở `backend/uploads/sample-*.jpg` (ảnh Wikimedia Commons, nguồn và giấy phép ở [backend/db/cover-credits.md](backend/db/cover-credits.md)); xoá hay đổi ảnh của sự kiện mẫu không xoá các file này. 2 sự kiện còn lại để trống ảnh để thấy nền màu danh mục kèm ô ngày.
 
 Nhập bằng **MongoDB Compass**: tạo DB `event_manager` → collection `users` → *Add Data → Import JSON* → chọn `users.json`; làm tương tự với `events` và `registrations`. Sau đó tạo 2 index unique cho `registrations`: `{ event: 1, user: 1 }` và `{ event: 1, seat: 1 }` (BR-36; backend cũng tự tạo khi khởi động).
 Hoặc dòng lệnh (cần MongoDB Database Tools):
@@ -43,11 +43,11 @@ mongosh "mongodb://127.0.0.1:27017/event_manager" --eval 'db.registrations.creat
 | Tài khoản | Mật khẩu | Tình huống để demo |
 |---|---|---|
 | admin@example.com | admin123 | admin, tạo 2 sự kiện (1 đang mở, 1 chưa mở đăng ký) |
-| an@example.com | 123456 | tạo 3 sự kiện (1 đã kết thúc, 1 đang mở, 1 hết chỗ); đã đăng ký 2 sự kiện |
-| binh@example.com | 123456 | tạo 1 sự kiện đã đóng đăng ký (để thử gia hạn mở lại); đã đăng ký 3 sự kiện |
-| chi@example.com | 123456 | không tạo sự kiện, đã đăng ký 5 sự kiện (có 1 sự kiện online Zoom) |
-| dung@example.com | 123456 | **bị khoá 35 ngày** → admin xoá được; có 1 sự kiện và 1 lượt đăng ký để thấy dọn dữ liệu |
-| ha@example.com | 123456 | **bị khoá 5 ngày** → nút Xoá hiện "còn 25 ngày" |
+| user01@example.com | 123456 | tạo 3 sự kiện (1 đã kết thúc, 1 đang mở, 1 hết chỗ); đã đăng ký 2 sự kiện |
+| user02@example.com | 123456 | tạo 2 sự kiện: 1 đã đóng đăng ký (để thử gia hạn mở lại), 1 đang mở trùng giờ ngày 18/12; đã đăng ký 3 sự kiện |
+| user03@example.com | 123456 | tạo 1 sự kiện đang mở trùng giờ ngày 18/12; đã đăng ký 5 sự kiện (có 1 sự kiện online Zoom) |
+| user04@example.com | 123456 | **bị khoá 35 ngày** → admin xoá được; có 1 sự kiện và 1 lượt đăng ký để thấy dọn dữ liệu |
+| user05@example.com | 123456 | **bị khoá 5 ngày** → nút Xoá hiện "còn 25 ngày" |
 
 Ngày khoá tính theo mốc 14/12/2026; dùng sau ngày đó thì số ngày sẽ khác. Dùng dữ liệu mẫu thì không cần `npm run seed`.
 
@@ -55,7 +55,7 @@ Ngày khoá tính theo mốc 14/12/2026; dùng sau ngày đó thì số ngày s�
 
 Xác thực (BR-08): access JWT có hạn 15 phút, refresh token có hạn tối đa 7 ngày và được trình duyệt lưu trong cookie HttpOnly. Đặt `FRONTEND_ORIGIN` trong backend nếu frontend không chạy tại `http://localhost:3000`. Các request frontend dùng `src/api.js` để tự refresh và thử lại một lần khi access token hết hạn.
 
-Test Login bằng Thunder Client: `POST http://localhost:5000/api/auth/login`, JSON `{ "email": "an@example.com", "password": "123456" }`. Sau đó gọi `POST /api/auth/refresh` hoặc `POST /api/auth/logout` trên cùng host với cookie jar đang bật; refresh token không gửi trong JSON. `GET /api/auth/me` dùng header `Authorization: Bearer <token>`.
+Test Login bằng Thunder Client: `POST http://localhost:5000/api/auth/login`, JSON `{ "email": "user01@example.com", "password": "123456" }`. Sau đó gọi `POST /api/auth/refresh` hoặc `POST /api/auth/logout` trên cùng host với cookie jar đang bật; refresh token không gửi trong JSON. `GET /api/auth/me` dùng header `Authorization: Bearer <token>`.
 
 ## Frontend TV1
 

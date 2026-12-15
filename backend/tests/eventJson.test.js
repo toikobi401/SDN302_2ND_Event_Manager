@@ -21,7 +21,7 @@ test('getEventStatus: đủ 6 trạng thái, đúng thứ tự xét', () => {
 
 test('toEventJSON: hình dạng chung, không lộ coverImage', () => {
   const j = toEventJSON(ev({ coverImage: '/uploads/a.png' }), { registeredCount: 1, isRegistered: true, now });
-  assert.deepEqual(Object.keys(j).sort(), ['_id', 'capacity', 'category', 'coverUrl', 'createdBy', 'description', 'endTime', 'isRegistered', 'location', 'mode', 'regCloseAt', 'regOpenAt', 'registeredCount', 'startTime', 'status', 'title'].sort());
+  assert.deepEqual(Object.keys(j).sort(), ['_id', 'capacity', 'category', 'coverUrl', 'createdBy', 'description', 'endTime', 'isOrganizer', 'isRegistered', 'location', 'mode', 'regCloseAt', 'regOpenAt', 'registeredCount', 'startTime', 'status', 'title'].sort());
   assert.equal(j.coverUrl, '/uploads/a.png');
   assert.deepEqual(j.createdBy, { _id: 'owner', name: 'Chủ' });
 });
