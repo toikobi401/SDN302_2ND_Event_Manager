@@ -132,7 +132,7 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 - [ ] Test: đăng ký có gửi `role` vẫn ra `user`; email trùng khác hoa thường → 409; token của user vừa bị khoá → 403; đổi mật khẩu sai mật khẩu hiện tại → 400.
 - [x] Test: xoá tài khoản khoá 29 ngày hoặc thiếu 1 ms so với 30 ngày → 400; đúng 30 ngày → xoá đúng phạm vi BR-44, dọn phiên và ảnh bìa, giữ dữ liệu tài khoản khác (`tests/usersDelete.test.js`).
 - [x] Test: khách/user chưa đăng ký chỉ thấy nền tảng online; người đã đăng ký thấy hướng dẫn, chỉ nhận `link`/`meetingId`/`password` khi Bắt đầu ≤ now < Kết thúc. Người tạo/admin luôn thấy đủ; id sai/không tồn tại trả 404 (`tests/publicEventDetail.test.js`, BR-16, BR-18, BR-49).
-- [ ] Bằng tay: khách mở trang Chi tiết → bấm Đăng ký → đăng nhập → quay lại đúng sự kiện.
+- [x] Bằng tay: khách mở trang Chi tiết → bấm Đăng ký → đăng nhập → quay lại đúng sự kiện (e2e Playwright 15/12/2026).
 
 ---
 
@@ -167,12 +167,14 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 - **Component dùng chung:** `ConfirmModal`, `dateUtils` (`toLocalInput`, `formatTime`, `groupByDay`).
 
 **File sở hữu**
-- Backend: `models/Event.js`, `constants/categories.js`, `middleware/upload.js`, `tests/upload.test.js`, `utils/eventStatus.js`, `utils/eventJson.js`, `controllers/eventController.js`, `routes/events.js`, `tests/events.test.js`, `tests/eventTime.test.js`, `db/events.json`.
+- Backend: `models/Event.js`, `constants/categories.js`, `middleware/upload.js`, `tests/upload.test.js`, `utils/eventStatus.js`, `utils/eventJson.js`, `controllers/eventController.js`, `routes/events.js`, `tests/events.test.js` (gồm cả quy tắc thời gian), `db/events.json`.
 - Frontend: `pages/EventForm.js`, `pages/AdminEvents.js`, `components/ConfirmModal.js`, `dateUtils.js`, `dateUtils.test.js`.
+
+> **Trạng thái 15/12/2026:** TV3 viết hộ 5 API sự kiện (`eventController.js`, 8 test trong `tests/events.test.js`) và nối `EventForm`, `AdminEvents` với API thật. Form gửi multipart: ảnh ở trường `cover`, thông tin online dạng `online[link]`…; khi sửa, mốc thời gian nào không đổi thì không gửi (ô `datetime-local` chỉ tới phút, gửi lại sẽ bị coi là sửa Mở ĐK / lùi Đóng ĐK). Giảm số chỗ thì backend dồn số ghế (`seat`) về trong khoảng 1…capacity (BR-36).
 
 **Nghiệm thu**
 - [x] Test `getEventStatus`: đủ 6 trạng thái, đúng thứ tự xét trong BR-27.
-- [ ] Test các quy tắc thời gian:
+- [x] Test các quy tắc thời gian (`tests/events.test.js`):
   - Đóng ĐK sau giờ bắt đầu → 400.
   - Sửa lùi Đóng ĐK → 400; gia hạn → 200.
   - Đóng sớm khi chưa mở → 400.
@@ -180,9 +182,9 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
   - Dời giờ bắt đầu sớm hơn Đóng ĐK → 400.
   - Sửa sự kiện đã bắt đầu → 400.
   - Sửa Mở ĐK khi đã mở → 400.
-- [ ] Test: giảm số chỗ dưới số đã đăng ký → 400; người khác sửa → 403.
-- [ ] Test `toEventJSON`: không lộ `online.link`/`password`/`meetingId` cho người không có quyền, và cho người đã đăng ký khi sự kiện chưa bắt đầu hoặc đã kết thúc (BR-49).
-- [ ] Bằng tay: `datetime-local` không lệch múi giờ khi sửa; upload ảnh > 2 MB bị từ chối.
+- [x] Test: giảm số chỗ dưới số đã đăng ký → 400; người khác sửa → 403.
+- [x] Test `toEventJSON` (`tests/eventJson.test.js`, `tests/publicEventDetail.test.js`): không lộ `online.link`/`password`/`meetingId` cho người không có quyền, và cho người đã đăng ký khi sự kiện chưa bắt đầu hoặc đã kết thúc (BR-49).
+- [x] Bằng tay: `datetime-local` không lệch múi giờ khi sửa; upload ảnh > 2 MB bị từ chối (e2e Playwright 15/12/2026).
 - [x] `db/events.json` có đủ các trường mới. Có ít nhất một sự kiện cho mỗi trạng thái: chưa mở, đang mở, hết chỗ, đã đóng, đã kết thúc.
 
 ---
@@ -191,7 +193,7 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 
 **Quy tắc phụ trách:** BR-31…40.
 
-> **Trạng thái 15/12/2026:** backend xong (`registrationController`, `registrationStats`, 11 test). BR-36 dùng số ghế `seat` với index unique `{ event, seat }`. TV3 viết trước `utils/eventStatus.js` và `utils/eventJson.js` của TV2 theo đúng chữ ký ở mục 1 (có test `tests/eventJson.test.js`); TV2 dùng tiếp, sửa thì giữ chữ ký. Frontend TV3 đã gọi API thật cho `/events/mine`, `/registrations/mine`, đăng ký / sửa / huỷ, người tham gia. Form đăng ký lần đầu đã lấy chi tiết từ `GET /public/events/:id` của TV1 với id thật. Trang Sự kiện và nút Xoá còn chờ API của TV2. Trong lúc chờ, sự kiện có id giả (`e1`…) thì mọi thao tác đi qua mock, id thật thì đi qua API (`isMockId` trong `src/mocks/api.js`).
+> **Trạng thái 15/12/2026:** backend xong (`registrationController`, `registrationStats`, 11 test). BR-36 dùng số ghế `seat` với index unique `{ event, seat }`. TV3 viết trước `utils/eventStatus.js` và `utils/eventJson.js` của TV2 theo đúng chữ ký ở mục 1 (có test `tests/eventJson.test.js`); TV2 dùng tiếp, sửa thì giữ chữ ký. Frontend TV3 đã gọi API thật cho `/events/mine`, `/registrations/mine`, đăng ký / sửa / huỷ, người tham gia. Form đăng ký lần đầu đã lấy chi tiết từ `GET /public/events/:id` của TV1 với id thật. Trang Sự kiện và nút Xoá dùng `GET /events`, `DELETE /events/:id` (15/12/2026); đã bỏ `isMockId`. Không còn trang nào dùng `src/mocks/` khi chạy thật; thư mục này chỉ phục vụ test giao diện (`testing/fakeApi.js`, `testing/fakeAuth.js`).
 - Ai được đăng ký: chỉ khi sự kiện đang mở, không phải sự kiện của mình, không phải admin, mỗi người một lượt (BR-31).
 - Form: SĐT bắt buộc, ghi chú tối đa 300 ký tự (BR-32).
 - Sửa thông tin đăng ký khi đăng ký chưa đóng (BR-34); huỷ trước giờ bắt đầu và trả lại chỗ (BR-35).
@@ -231,4 +233,4 @@ BR-08: `signToken(id, sessionId)` cần id phiên hợp lệ. Test của các th
 - [x] Test: sửa thông tin sau khi đóng đăng ký (hết hạn và đóng sớm) → 400 `Đăng ký đã đóng, không sửa được thông tin`; mở lại (TV2 gia hạn) thì sửa được; huỷ sau giờ bắt đầu → 400.
 - [x] Test: người không phải người tạo gọi `/participants` → 403.
 - [x] `db/registrations.json` khớp với `db/events.json`.
-- [ ] Bằng tay (còn chờ TV2 nối `GET /events` để cả app dùng chung id thật): chuyển Chi tiết ↔ Lịch; chọn ngày trong lịch → hiện dòng giờ; bấm vào khối sự kiện → hiện thẻ chi tiết với đúng các nút theo quyền.
+- [x] Bằng tay (e2e Playwright 15/12/2026): chuyển Chi tiết ↔ Lịch; chọn ngày trong lịch → hiện dòng giờ; bấm vào khối sự kiện → hiện thẻ chi tiết với đúng các nút theo quyền.

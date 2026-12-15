@@ -68,6 +68,7 @@ Cách nhập dữ liệu mẫu và danh sách tài khoản demo: xem [README.md]
 
 ## Trạng thái hiện tại
 
-- Backend: model `User`, `Event`, `Registration`; upload ảnh bìa (`middleware/upload.js`); seed; routes đã nối sẵn. Controller và middleware `auth` vẫn là stub trả `501`. `npm test` có test cho upload và model Registration.
-- Frontend: **mockup đầy đủ mọi trang** theo canvas và `docs/DESIGN.md`, chạy trên dữ liệu giả `src/mocks/` (API giả áp dụng đúng BR, mốc giờ cố định 14/12/2026 10:00). Chỗ cần nối API thật đánh dấu `TODO(TVx)`; tìm bằng `grep -rn "TODO(TV" frontend/src`. Đăng nhập thử bằng khối "Tài khoản demo" ở trang Đăng nhập. `npm test` có test cho từng phần.
-- Thiết kế UI đã vượt trước code. Spec và plan trong `docs/superpowers/` đã lỗi thời (mục J); giao việc theo `docs/phan-cong-nghiep-vu.md`.
+- Backend: đủ API của 3 phần (tài khoản, sự kiện, đăng ký); `npm test` có test cho từng phần. Không còn route trả `501`.
+- Frontend: mọi trang gọi API thật (15/12/2026). `src/mocks/` chỉ còn phục vụ test giao diện qua `src/testing/fakeApi.js` và `fakeAuth.js` (mốc giờ cố định 14/12/2026 10:00). Khối "Tài khoản demo" ở trang Đăng nhập điền sẵn tài khoản của dữ liệu mẫu.
+- **Test e2e bằng Playwright:** Chrome hiện hộp cảnh báo "mật khẩu bị lộ" với mật khẩu mẫu `123456`, chặn mọi thao tác chuột/phím sau lần đăng nhập đầu. Khi chạy e2e, tạm đổi mật khẩu tài khoản mẫu trong DB máy mình sang mật khẩu mạnh rồi nạp lại dữ liệu mẫu sau khi xong.
+- Thiết kế UI có thể vẫn vượt trước code ở vài trạng thái. Spec và plan trong `docs/superpowers/` đã lỗi thời (mục J); giao việc theo `docs/phan-cong-nghiep-vu.md`.
