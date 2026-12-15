@@ -16,6 +16,9 @@ exports.openEvents = async (req, res) => {
 
 // GET /api/public/events/:id — ẩn thông tin họp online theo BR-16
 exports.eventDetail = async (req, res) => {
-  res.status(501).json({ message: 'Chưa cài đặt (TV1: eventDetail)' });
+  const event = await publicService.eventDetail(req.params.id, req.user);
+  // BR-16, BR-49: dữ liệu thay đổi theo người xem và thời điểm, không cache response.
+  res.set('Cache-Control', 'no-store');
+  return res.json(event);
 };
 

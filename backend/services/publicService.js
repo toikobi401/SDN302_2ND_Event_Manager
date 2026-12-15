@@ -44,4 +44,21 @@ async function openEvents(query = {}, viewer = null) {
   })).filter((event) => event.status === 'open');
 }
 
-module.exports = { categories, openEvents };
+async function eventDetail(id, viewer = null) {
+  const now = new Date();
+  const event = await Event.findById(id).populate('createdBy', 'name').lean();
+  // BR-18: id sai định dạng rơi xuống CastError; id không tồn tại cũng trả 404.
+  if (!event) {
+    const error = new Error('Không tìm thấy');
+    error.status = 404;
+    throw error;
+  }
+  const { counts, mine } = await registrationStats([event._id], viewer?._id);
+  // BR-02, BR-16, BR-27, BR-49: xem mọi trạng thái, thông tin online theo quyền và giờ server.
+  return toEventJSON(event, {
+    registeredCount: counts.get(String(event._id)) || 0,
+    isRegistered: mine.has(String(event._id)), viewer, now,
+  });
+}
+
+module.exports = { categories, openEvents, eventDetail };
